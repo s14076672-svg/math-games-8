@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Games 8 — подготовка</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#69758b;--blue:#4263eb;--line:#e7eaf2;--green:#15966a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Arial}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650}button.secondary{background:#edf1ff;color:#304fc5}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1120px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{font-weight:850;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--blue)}.pill{font-size:12px;background:#e8edff;color:#3654c9;border-radius:99px;padding:5px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #24345b08}.login{max-width:430px;margin:8vh auto}.login h1{font-size:28px;line-height:1.15;margin:10px 0}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#8ba0ff}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active{background:#eaf0ff;color:#2f50cf}.content{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{font-size:27px;display:block}.stat small{color:var(--muted)}.section-title{font-size:24px;margin:0 0 6px}.item{padding:16px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{display:inline-block;font-size:11px;padding:4px 8px;border-radius:8px;background:#f0f3f9;color:#58657d;margin-right:6px}.hint{background:#fff8e6;border:1px solid #f4e3b4;border-radius:12px;padding:12px;margin:8px 0}.notice{font-size:13px;background:#fff7e8;border:1px solid #f2dfb6;color:#74551a;padding:12px;border-radius:12px;margin-top:14px}.success{color:var(--green)}.hidden{display:none!important}.rank{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.bubble{background:#edf1ff;border-radius:14px;padding:12px;margin:8px 0;max-width:85%}.bubble.me{background:#e5f7ef;margin-left:auto}.filelabel{display:inline-flex;gap:8px;align-items:center;background:#edf1ff;color:#304fc5;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:650}.foot{font-size:12px;color:var(--muted);margin-top:24px}
+@media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.nav button{text-align:center;padding:9px}.stats{grid-template-columns:1fr 1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">✦ <span>MATH</span> GAMES 8</div><span class="pill">Подготовка к математическим играм</span></header>
+<section id="login" class="card login">
+ <div class="pill">УЧЕБНАЯ ПЛАТФОРМА · 8 КЛАСС</div><h1>Добро пожаловать!</h1><p class="muted">Войди, чтобы продолжить подготовку.</p>
+ <label>Логин</label><input id="username" autocomplete="username" placeholder="Введите логин">
+ <label>Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль">
+ <button style="width:100%;margin-top:18px" onclick="login()">Войти</button>
+ <div id="loginerr" class="muted" style="margin-top:10px"></div>
+</section>
+<section id="app" class="hidden">
+ <div class="row" style="margin-bottom:18px"><div><div class="muted" id="welcome">Личный кабинет</div><h1 style="margin:0">Тренировочный центр</h1></div><div class="grow"></div><span class="pill" id="rolepill">Ученик</span><button class="ghost" onclick="logout()">Выйти</button></div>
+ <div class="layout">
+  <nav class="card nav">
+   <button class="active" data-page="home" onclick="page('home',this)">⌂ Главная</button>
+   <button data-page="theory" onclick="page('theory',this)">▤ Теория</button>
+   <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
+   <button data-page="submit" onclick="page('submit',this)">⇧ Сдать решение</button>
+   <button data-page="mentor" onclick="page('mentor',this)">☏ Наставник</button>
+   <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
+   <button id="adminnav" data-page="admin" onclick="page('admin',this)">⚙ Кабинет наставника</button>
+  </nav>
+  <main class="card content" id="content"></main>
+ </div>
+</section>
+
+</div>
+<script>
+const users=['Amiev_amievich','Zhuravl','Tublenus','Mopsik'];
+let current='',currentTask=1,opened={};
+const tasks=[
+{id:1,title:'Линейные уравнения',level:'Базовый',topic:'Алгебра',text:'Решите уравнение: 3(2x − 1) = 4x + 9.',theory:'Чтобы решить линейное уравнение, раскройте скобки, перенесите слагаемые с x в одну сторону, числа — в другую, затем разделите на коэффициент при x.',hints:['Сначала раскройте скобки слева.','Соберите слагаемые с x в левой части.','После упрощения получится 2x = 12.'],answer:'6',points:10},
+{id:2,title:'Проценты',level:'Средний',topic:'Арифметика',text:'Цена книги 800 рублей. Сначала её снизили на 10%, затем новую цену повысили на 10%. Какова итоговая цена?',theory:'Чтобы найти p% от числа, умножьте число на p/100. Последовательные изменения процентов применяются к новой цене, а не к первоначальной.',hints:['Найдите 10% от 800.','Вычтите скидку из первоначальной цены.','Затем увеличьте полученную цену на 10%.'],answer:'792',points:15},
+{id:3,title:'Углы треугольника',level:'Средний',topic:'Геометрия',text:'Два угла треугольника равны 48° и 67°. Найдите третий угол.',theory:'Сумма внутренних углов любого треугольника равна 180°.',hints:['Вспомните сумму углов треугольника.','Сложите два известных угла.','Вычтите сумму из 180°.'],answer:'65',points:15}
+];
+const theory=[['Линейные уравнения','Раскрывайте скобки по распределительному закону. Перенос слагаемого через знак равенства меняет его знак. В конце проверьте подстановкой.'],['Проценты','1% — это одна сотая числа. Увеличение на p%: умножить на (1 + p/100). Уменьшение на p%: умножить на (1 − p/100).'],['Треугольники','Сумма внутренних углов треугольника — 180°. В равнобедренном треугольнике углы при основании равны.']];
+function login(){let u=document.getElementById('username').value.trim();let p=document.getElementById('password').value; if(!users.includes(u)||!p){document.getElementById('loginerr').textContent='Проверь логин и пароль.';return} current=u;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('welcome').textContent='Привет, '+u+'!';document.getElementById('rolepill').textContent=u==='Mopsik'?'Наставник · администратор':'Ученик';document.getElementById('adminnav').classList.toggle('hidden',u!=='Mopsik');page('home',document.querySelector('[data-page=home]'))}
+function logout(){current='';document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('password').value=''}
+function page(name,btn){document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===btn));let c=document.getElementById('content');if(name==='home')c.innerHTML=`<h2 class="section-title">Твой прогресс</h2><p class="muted">Продолжай тренироваться — каждый шаг приближает к результату.</p><div class="stats"><div class="card stat"><strong>3</strong><small>задачи в подборке</small></div><div class="card stat"><strong>${Object.keys(getSubs()).length}</strong><small>отправлено решений</small></div><div class="card stat"><strong>0</strong><small>баллов в демо-рейтинге</small></div></div><h3>Продолжить подготовку</h3>${tasks.map(t=>`<div class="item"><span class="tag">${t.topic}</span><span class="tag">${t.level}</span><b>${t.title}</b><p class="muted">${t.text}</p><button class="secondary" onclick="openTask(${t.id})">Открыть задачу</button></div>`).join('')}`;
+if(name==='theory')c.innerHTML=`<h2 class="section-title">Теория</h2><p class="muted">Краткие конспекты перед решением задач.</p>${theory.map(x=>`<div class="item"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}`;
+if(name==='tasks')c.innerHTML=`<h2 class="section-title">Задачи</h2><p class="muted">Открой задачу, используй до трёх подсказок и отправь решение.</p>${tasks.map(t=>`<div class="item"><span class="tag">${t.topic}</span><span class="tag">${t.level}</span><h3>${t.title}</h3><p>${t.text}</p><button onclick="openTask(${t.id})">Решать · ${t.points} баллов</button></div>`).join('')}`;
+if(name==='submit')c.innerHTML=`<h2 class="section-title">Сдать решение</h2><label>Задача</label><select id="subtask">${tasks.map(t=>`<option value="${t.id}">${t.title}</option>`)}</select><label>Решение или ответ</label><textarea id="solution" placeholder="Напиши ход решения или ответ..."></textarea><label class="filelabel">📷 Прикрепить фото <input id="photo" type="file" accept="image/*" capture="environment" hidden></label><p class="muted" id="filename">Фото не выбрано</p><button onclick="submitTask()">Отправить наставнику</button><p class="muted" id="submitmsg"></p>`;
+if(name==='mentor')c.innerHTML=`<h2 class="section-title">Чат с наставником</h2><p class="muted">Отправь вопрос, текст или фотографию решения.</p><div id="chatbox">${(JSON.parse(localStorage.getItem('chat_'+current)||'[]')).map(m=>`<div class="bubble ${m.from===current?'me':''}"><b>${m.from}</b><br>${esc(m.text)}${m.photo?' · 📷 '+m.photo:''}</div>`).join('')}</div><label>Сообщение</label><textarea id="chattext" placeholder="Напиши наставнику..."></textarea><label class="filelabel">📷 Добавить фото <input id="chatphoto" type="file" accept="image/*" capture="environment" hidden></label><button style="margin-top:12px" onclick="sendChat()">Отправить</button>`;
+if(name==='rating')c.innerHTML=`<h2 class="section-title">Рейтинг группы</h2>${users.filter(x=>x!=='Mopsik').map((u,i)=>`<div class="rank"><b>${i+1}. ${u}</b><span>0 баллов</span></div>`).join('')}`;
+if(name==='admin')c.innerHTML=`<h2 class="section-title">Кабинет наставника</h2><p class="muted">Здесь будет управление группой и проверка решений.</p><h3>Участники</h3>${users.filter(x=>x!=='Mopsik').map(u=>`<div class="rank"><b>${u}</b><span>Ученик</span></div>`).join('')}<h3>Отправленные решения на этом устройстве</h3>${Object.entries(getSubs()).map(([k,v])=>`<div class="item"><b>${v.user} · ${v.title}</b><p>${esc(v.text)}</p>${v.photo?'<span class="tag">Есть фото</span>':''}</div>`).join('')||'<p class="muted">Пока решений нет.</p>'}`;
+}
+function openTask(id){currentTask=id;let t=tasks.find(x=>x.id===id);page('tasks',document.querySelector('[data-page=tasks]'));let c=document.getElementById('content');c.innerHTML=`<button class="ghost" onclick="page('tasks',document.querySelector('[data-page=tasks]'))">← Все задачи</button><span class="tag">${t.topic}</span><span class="tag">${t.level}</span><h2>${t.title}</h2><p style="font-size:18px">${t.text}</p><h3>Теория</h3><p>${t.theory}</p><h3>Подсказки</h3><div id="hints"></div><button class="secondary" onclick="hint(${id})">Открыть следующую подсказку</button><h3 style="margin-top:24px">Твоё решение</h3><textarea id="taskanswer" placeholder="Запиши решение..."></textarea><label class="filelabel">📷 Сфотографировать решение <input id="taskphoto" type="file" accept="image/*" capture="environment" hidden></label><p class="muted" id="taskfilename">Фото не выбрано</p><button onclick="submitFromTask(${id})">Сдать задачу</button>`;document.getElementById('taskphoto').onchange=e=>document.getElementById('taskfilename').textContent=e.target.files[0]?.name||'Фото не выбрано';}
+function hint(id){let n=(opened[id]||0);if(n>=3)return;opened[id]=n+1;let t=tasks.find(x=>x.id===id);document.getElementById('hints').innerHTML=t.hints.slice(0,opened[id]).map((h,i)=>`<div class="hint"><b>Подсказка ${i+1}:</b> ${h}</div>`).join('');if(opened[id]===3)event.target.disabled=true}
+function getSubs(){return JSON.parse(localStorage.getItem('subs')||'{}')}
+function saveSub(t,text,photo){let s=getSubs();s[Date.now()]={user:current,title:t.title,text,photo:photo||''};localStorage.setItem('subs',JSON.stringify(s))}
+function submitTask(){let t=tasks.find(x=>x.id==document.getElementById('subtask').value),txt=document.getElementById('solution').value.trim(),f=document.getElementById('photo').files[0];if(!txt&&!f){document.getElementById('submitmsg').textContent='Добавь текст решения или фотографию.';return}saveSub(t,txt,f?.name);document.getElementById('submitmsg').textContent='Решение сохранено в демо на этом устройстве.';document.getElementById('solution').value=''}
+function submitFromTask(id){let txt=document.getElementById('taskanswer').value.trim(),f=document.getElementById('taskphoto').files[0],t=tasks.find(x=>x.id===id);if(!txt&&!f){alert('Добавь решение или фото.');return}saveSub(t,txt,f?.name);alert('Решение сохранено в демо на этом устройстве.');page('home',document.querySelector('[data-page=home]'))}
+function sendChat(){let text=document.getElementById('chattext').value.trim(),f=document.getElementById('chatphoto').files[0];if(!text&&!f)return;let a=JSON.parse(localStorage.getItem('chat_'+current)||'[]');a.push({from:current,text,photo:f?.name||''});localStorage.setItem('chat_'+current,JSON.stringify(a));page('mentor',document.querySelector('[data-page=mentor]'))}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script>
+</body></html>
