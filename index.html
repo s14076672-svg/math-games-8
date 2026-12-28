@@ -16,6 +16,44 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 .topic-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.topic-tab{background:#f0f3f9;color:#4a5568;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600}.topic-tab.active{background:var(--blue);color:#fff}
 .hint{background:#fff8e6;border:1px solid #f4e3b4;border-radius:12px;padding:12px 14px;margin:8px 0}.notice{font-size:13px;background:#fff7e8;border:1px solid #f2dfb6;color:#74551a;padding:12px 14px;border-radius:12px;margin-top:14px}.formula-box{background:#f8faff;border:1px solid #dfe6f6;border-radius:14px;padding:14px 16px;margin:12px 0;overflow-x:auto}.theory-step{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:12px 0}.success{color:var(--green)}.hidden{display:none!important}.rank{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.bubble{background:#edf1ff;border-radius:14px;padding:12px;margin:8px 0;max-width:85%}.bubble.me{background:#e5f7ef;margin-left:auto}.filelabel{display:inline-flex;gap:8px;align-items:center;background:#edf1ff;color:#304fc5;padding:10px 14px;border-radius:11px;cursor:pointer;font-weight:650}.foot{font-size:12px;color:var(--muted);margin-top:24px}
 
+.chat-layout{display:grid;grid-template-columns:220px 1fr;gap:14px;min-height:420px}
+@media(max-width:760px){.chat-layout{grid-template-columns:1fr}}
+.chat-contacts{border:1px solid var(--line);border-radius:14px;padding:10px;max-height:520px;overflow:auto;background:var(--card)}
+.chat-contact{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:transparent;color:var(--ink);border:0;margin:2px 0;font-weight:600}
+.chat-contact:hover{background:#edf1ff}
+.chat-contact.active{background:var(--blue);color:#fff}
+.chat-contact .meta{font-size:11px;font-weight:500;opacity:.75;margin-left:auto}
+.chat-panel{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;min-height:420px;background:var(--card)}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;flex-wrap:wrap}
+.chat-log{flex:1;overflow:auto;max-height:360px;padding:4px 2px 12px}
+.chat-compose{display:flex;gap:8px;align-items:flex-end;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.chat-compose textarea{min-height:52px;margin:0;flex:1}
+.chat-compose button{flex:none}
+.bubble time{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.ban-pill{font-size:11px;background:#feeceb;color:#c02828;border-radius:8px;padding:2px 7px}
+[data-theme="dark"] .chat-contact:hover{background:#293449}
+[data-theme="dark"] .chat-contact.active{background:var(--blue);color:#fff}
+
+
+.rating-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0;overflow-x:auto;display:block}
+.rating-table table{width:100%;border-collapse:collapse;min-width:640px}
+.rating-table th,.rating-table td{border:1px solid var(--line);padding:8px 10px;text-align:center;vertical-align:middle}
+.rating-table th{background:#f0f3f9;font-weight:700;font-size:12px;color:#3a4660}
+.rating-table td.name-cell{text-align:left;min-width:140px}
+.rating-table tr.me-row{background:#eef6ff}
+.rating-table .ok{color:var(--green);font-weight:700}
+.rating-table .bad{color:var(--red);font-weight:700}
+.rating-table .part{color:var(--amber);font-weight:700}
+.rating-table .zero{color:var(--muted)}
+.task-status{display:inline-block;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;margin-left:6px}
+.task-status.done{background:#e6f6ef;color:#117a54}
+.task-status.not_done{background:#feeceb;color:#c02828}
+.task-status.partial{background:#fff3e0;color:#b45309}
+.task-status.pending{background:#f0f3f9;color:#58657d}
+[data-theme="dark"] .rating-table th{background:#293449;color:#e5e7eb}
+[data-theme="dark"] .rating-table tr.me-row{background:#1e2a44}
+
+
 /* Красивая запись дробей и математических формул */
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:0.92em;margin:0 2px}
 .frac > span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;line-height:1.15}
@@ -136,7 +174,7 @@ button, .filelabel { min-height: 44px; }
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
    <button data-page="submit" onclick="page('submit',this)">⇧ Сдать решение</button>
-   <button data-page="mentor" onclick="page('mentor',this)">☏ Наставник</button>
+   <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
    <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
    <button id="adminnav" data-page="admin" onclick="page('admin',this)">⚙ Кабинет наставника</button>
@@ -238,7 +276,72 @@ async function cloudLoadSubmissions() {
 }
 
 // Отдельные отметки наставника о выполнении задач, даже без отправки решения.
+
 function getTaskProgress() { return JSON.parse(localStorage.getItem('math_task_progress') || '{}'); }
+
+function setLocalTaskProgress(username, task, state) {
+  const progress = getTaskProgress();
+  const key = username + '|' + task.id;
+  progress[key] = {
+    username,
+    task_id: String(task.id),
+    task_title: task.title,
+    topic_id: task.topicId || '',
+    state,
+    updated_at: new Date().toISOString(),
+    updated_by: current || 'Mopsik'
+  };
+  localStorage.setItem('math_task_progress', JSON.stringify(progress));
+  return progress[key];
+}
+
+/** Итоговое состояние задачи ученика: отметка наставника важнее, иначе — по проверке решения */
+function getUserTaskState(username, taskId) {
+  const progress = getTaskProgress();
+  const key = username + '|' + taskId;
+  const row = progress[key];
+  if (row && row.state && row.state !== 'unset') return row.state; // done | not_done | partial
+  const subs = Object.values(getSubs()).filter(s => s.user === username && Number(s.taskId) === Number(taskId));
+  if (!subs.length) return 'unset';
+  if (subs.some(s => s.status === 'correct')) return 'done';
+  if (subs.some(s => s.status === 'partial')) return 'partial';
+  if (subs.some(s => s.status === 'wrong')) return 'not_done';
+  return 'pending'; // отправлено, ждёт проверки
+}
+
+function taskStatusBadge(state) {
+  if (state === 'done') return '<span class="task-status done">✓ Решена</span>';
+  if (state === 'not_done') return '<span class="task-status not_done">✗ Не решена</span>';
+  if (state === 'partial') return '<span class="task-status partial">◐ Частично</span>';
+  if (state === 'pending') return '<span class="task-status pending">◷ На проверке</span>';
+  return '';
+}
+
+function ratingTopics() {
+  // Основные темы без «задач дня»-пустышек + одна сводная колонка для daily
+  const main = topics.filter(t => !t.daily);
+  const hasDaily = tasks.some(t => getTopicById(t.topicId).daily);
+  const list = main.map(t => ({ id: t.id, title: t.title, short: t.title.split(':')[0].slice(0, 22) }));
+  if (hasDaily) list.push({ id: '__daily__', title: 'Задачи дня', short: 'Задачи дня' });
+  return list;
+}
+
+function countUserTopicStats(username, topicRef) {
+  let done = 0, wrong = 0, partial = 0, pending = 0;
+  const topicTasks = tasks.filter(t => {
+    if (topicRef.id === '__daily__') return getTopicById(t.topicId).daily;
+    return t.topicId === topicRef.id;
+  });
+  for (const t of topicTasks) {
+    const st = getUserTaskState(username, t.id);
+    if (st === 'done') done++;
+    else if (st === 'not_done') wrong++;
+    else if (st === 'partial') partial++;
+    else if (st === 'pending') pending++;
+  }
+  return { done, wrong, partial, pending, total: topicTasks.length };
+}
+
 async function cloudLoadTaskProgress() {
   const rows = await sbRequest('/rest/v1/task_progress?select=*&order=username.asc,task_id.asc');
   const map = {};
@@ -834,8 +937,9 @@ async function connectCloud(u) {
     const localSubs = getSubs();
     for (const [id, item] of Object.entries(localSubs)) if (item.pendingCloud) cloudSubs[id] = item;
     localStorage.setItem('subs', JSON.stringify(cloudSubs));
-    const home = document.querySelector('[data-page=home]');
-    if (current === u && home.classList.contains('active') && !document.getElementById('taskanswer')) page('home', home);
+    try { await withTimeout(cloudLoadTaskProgress(), 12000); } catch (pe) { console.warn('task_progress', pe); }
+    const activeBtn = document.querySelector('.nav button.active');
+    if (current === u && activeBtn) page(activeBtn.dataset.page, activeBtn);
   } catch (e) {
     cloudAvailable = false;
     setCloudWarning(true, 'Облако временно недоступно. Сайт продолжает работать, локальные отправки сохраняются на этом устройстве.');
@@ -889,7 +993,7 @@ async function page(name, btn) {
   if (name === 'tasks') {
     const topicTasks = tasks.filter(t => t.topicId === selectedTopicId);
     c.innerHTML = `<h2 class="section-title">Задачи</h2>${topicSelectorHtml('tasks')}${topicBannerHtml(topic)}<p class="muted">Выбери задачу, изучи условие и отправь решение.</p>
-      ${topicTasks.map(t=>{const sent=mine.filter(x=>Number(x.taskId)===t.id).length;return `<div class="item"><div><span class="tag">Задача ${t.id}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span></div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${sent}</p><button onclick="openTask(${t.id})">Открыть задачу</button></div>`;}).join('') || '<p class="muted">В этой теме пока нет задач.</p>'}`;
+      ${topicTasks.map(t=>{const sent=mine.filter(x=>Number(x.taskId)===t.id).length;const st=getUserTaskState(current,t.id);return `<div class="item"><div><span class="tag">Задача ${t.id}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(st)}</div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${sent}</p><button onclick="openTask(${t.id})">Открыть задачу</button></div>`;}).join('') || '<p class="muted">В этой теме пока нет задач.</p>'}`;
     return;
   }
   if (name === 'submit') {
@@ -901,17 +1005,106 @@ async function page(name, btn) {
     document.getElementById('photo').onchange = e => document.getElementById('submitfilename').textContent = e.target.files[0]?.name || 'Фото не выбрано';
     return;
   }
-  if (name === 'mentor') {
-    const chat = JSON.parse(localStorage.getItem('chat_' + current) || '[]');
-    c.innerHTML = `<h2 class="section-title">Наставник</h2><p class="muted">Напиши наставнику сообщение.</p>
-      ${chat.map(m=>`<div class="bubble ${m.from===current?'me':''}"><b>${esc(m.from===current?'Ты':'Наставник')}</b><p>${esc(m.text)}</p>${m.photo?`<small>Прикреплён файл: ${esc(m.photo)}</small>`:''}</div>`).join('') || '<p class="muted">Сообщений пока нет.</p>'}
-      <label for="chattext">Сообщение</label><textarea id="chattext" placeholder="Напиши сообщение..."></textarea><button onclick="sendChat()">Отправить</button>
-      <p class="notice">Чат в этой версии хранится локально в браузере. Для обмена сообщениями между разными устройствами требуется отдельная таблица чата в Supabase.</p>`;
+  if (name === 'chat') {
+    if (isBannedBy(current, current)) { /* noop */ }
+    const bans = getMyBans();
+    const peers = users.filter(u => u !== current && !bans.includes(u));
+    const activePeer = window._chatPeer || (peers.includes('Mopsik') ? 'Mopsik' : (peers[0] || ''));
+    window._chatPeer = activePeer;
+    const messages = activePeer ? getChatThread(current, activePeer) : [];
+    const bannedList = bans.filter(u => u !== 'Mopsik');
+
+    const contactsHtml = `
+      <button type="button" class="chat-contact ${activePeer==='__all__'?'active':''}" onclick="openChatPeer('__all__')">
+        ${avatarHtml('Общий')}<span>Общий чат</span>
+      </button>
+      ${peers.map(u => {
+        const last = getChatThread(current, u).slice(-1)[0];
+        const preview = last ? (last.text || '').slice(0, 28) : 'Нет сообщений';
+        return `<button type="button" class="chat-contact ${activePeer===u?'active':''}" onclick="openChatPeer('${esc(u)}')">
+          ${avatarHtml(u)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(u)}${u==='Mopsik'?' <span class="tag">наставник</span>':''}</span>
+          <span class="meta">${esc(preview)}</span>
+        </button>`;
+      }).join('') || '<p class="muted" style="padding:8px">Нет доступных собеседников</p>'}
+      ${bannedList.length ? `<div style="margin-top:12px;padding:8px"><small class="muted">В бане (только у тебя):</small>${bannedList.map(u =>
+        `<div class="row" style="margin-top:6px;justify-content:space-between"><span class="ban-pill">${esc(u)}</span><button class="ghost" style="padding:6px 10px" onclick="unbanUser('${esc(u)}')">Разбанить</button></div>`
+      ).join('')}</div>` : ''}`;
+
+    let headTitle = 'Выбери собеседника';
+    let headActions = '';
+    let compose = '<p class="muted">Выбери, кому написать.</p>';
+    let logHtml = '';
+
+    if (activePeer === '__all__') {
+      headTitle = 'Общий чат';
+      const allMsg = getGeneralChat().filter(m => !bans.includes(m.from));
+      logHtml = allMsg.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Пока тихо. Напиши первое сообщение.</p>';
+      compose = chatComposeHtml('__all__');
+    } else if (activePeer) {
+      headTitle = activePeer === 'Mopsik' ? 'Наставник · Mopsik' : activePeer;
+      logHtml = messages.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Начни диалог — напиши сообщение.</p>';
+      compose = chatComposeHtml(activePeer);
+      if (activePeer !== 'Mopsik') {
+        headActions = `<button class="ghost" onclick="banUser('${esc(activePeer)}')">В бан</button>`;
+      } else {
+        headActions = '<span class="tag">Администратора банить нельзя</span>';
+      }
+    }
+
+    c.innerHTML = `<h2 class="section-title">💬 Чат</h2>
+      <p class="muted">Пиши любому участнику. Бан скрывает человека <b>только у тебя</b>. Администратора (Mopsik) забанить нельзя.</p>
+      <div class="chat-layout">
+        <div class="chat-contacts">${contactsHtml}</div>
+        <div class="chat-panel">
+          <div class="chat-head"><div class="rank-main">${activePeer && activePeer!=='__all__' ? avatarHtml(activePeer) : ''}<b>${esc(headTitle)}</b></div><div class="row">${headActions}</div></div>
+          <div class="chat-log" id="chatLog">${logHtml}</div>
+          ${compose}
+        </div>
+      </div>`;
+    const log = document.getElementById('chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
     return;
   }
   if (name === 'rating') {
-    const ranking = users.filter(u=>u!=='Mopsik').map(u=>{const arr=subs.filter(x=>x.user===u);return {user:u,points:arr.reduce((n,x)=>n+(Number(x.points)||0),0),sent:arr.length,correct:arr.filter(x=>x.status==='correct').length};}).sort((a,b)=>b.points-a.points||b.correct-a.correct||b.sent-a.sent);
-    c.innerHTML = `<h2 class="section-title">Рейтинг</h2><p class="muted">Баллы начисляются после проверки наставником.</p>${ranking.map((x,i)=>`<div class="rank"><div class="rank-main"><b>${i+1}.</b>${avatarHtml(x.user)}<b>${esc(x.user)}</b>${x.user===current?'<span class="tag">Это ты</span>':''}</div><div><b>${x.points}</b> баллов <small class="muted">· ${x.sent} отправок</small></div></div>`).join('')}`;
+    const topicCols = ratingTopics();
+    const ranking = users.filter(u => u !== 'Mopsik').map(u => {
+      const arr = subs.filter(x => x.user === u);
+      const points = arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
+      const perTopic = topicCols.map(tc => countUserTopicStats(u, tc));
+      const done = perTopic.reduce((s, x) => s + x.done, 0);
+      const wrong = perTopic.reduce((s, x) => s + x.wrong, 0);
+      const partial = perTopic.reduce((s, x) => s + x.partial, 0);
+      return { user: u, points, done, wrong, partial, sent: arr.length, perTopic };
+    }).sort((a, b) => b.points - a.points || b.done - a.done || b.sent - a.sent);
+
+    const cell = (n, cls) => n ? `<span class="${cls}">${n}</span>` : `<span class="zero">0</span>`;
+    const head = topicCols.map(tc => `<th title="${esc(tc.title)}">${esc(tc.short)}<br><small class="muted">✓ / ✗</small></th>`).join('');
+    const body = ranking.map((x, i) => {
+      const topicCells = x.perTopic.map(st => {
+        const ok = cell(st.done, 'ok');
+        const bad = cell(st.wrong, 'bad');
+        const part = st.partial ? ` <span class="part">(${st.partial}◐)</span>` : '';
+        return `<td>${ok}&nbsp;/&nbsp;${bad}${part}</td>`;
+      }).join('');
+      return `<tr class="${x.user === current ? 'me-row' : ''}">
+        <td>${i + 1}</td>
+        <td class="name-cell"><div class="rank-main">${avatarHtml(x.user)}<b>${esc(x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div></td>
+        <td><b>${x.points}</b></td>
+        <td class="ok">${x.done}</td>
+        <td class="bad">${x.wrong}</td>
+        ${topicCells}
+      </tr>`;
+    }).join('');
+
+    c.innerHTML = `<h2 class="section-title">Рейтинг</h2>
+      <p class="muted">Баллы и отметки появляются после проверки наставником. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
+      <div class="rating-table"><table>
+        <thead><tr>
+          <th>#</th><th>Ученик</th><th>Баллы</th><th>Всего ✓</th><th>Всего ✗</th>${head}
+        </tr></thead>
+        <tbody>${body || '<tr><td colspan="20">Пока нет данных</td></tr>'}</tbody>
+      </table></div>
+      `;
     return;
   }
   if (name === 'settings') {
@@ -939,10 +1132,30 @@ function renderMentorProgressTasks() {
   const student = document.getElementById('progressStudent')?.value || users.find(u=>u!=='Mopsik');
   if (!host || !student) return;
   const progress = getTaskProgress();
-  host.innerHTML = tasks.map(t => {
-    const row = progress[student + '|' + t.id];
-    const state = row?.state || 'unset';
-    return `<div class="item"><b>${esc(t.title)}</b><label>Отметка наставника</label><div class="row"><select id="manual-progress-${t.id}" style="flex:1;min-width:180px"><option value="unset" ${state==='unset'?'selected':''}>Не отмечено</option><option value="done" ${state==='done'?'selected':''}>Решена</option><option value="not_done" ${state==='not_done'?'selected':''}>Не решена</option></select><button type="button" onclick="saveManualTaskProgress('${esc(student)}',${t.id})">Сохранить</button></div>${row?.updated_at ? `<small class="muted">Обновлено: ${new Date(row.updated_at).toLocaleString('ru-RU')}</small>` : ''}</div>`;
+  const byTopic = {};
+  for (const t of tasks) {
+    const tp = getTopicById(t.topicId);
+    const key = tp.daily ? 'Задачи дня' : (tp.title + ' · ' + tp.date);
+    (byTopic[key] = byTopic[key] || []).push(t);
+  }
+  host.innerHTML = Object.entries(byTopic).map(([topicName, list]) => {
+    const rows = list.map(t => {
+      const row = progress[student + '|' + t.id];
+      const state = row?.state || getUserTaskState(student, t.id);
+      const st = (state === 'pending') ? 'unset' : state;
+      return `<div class="item" style="padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b style="flex:1">${esc(t.title)}</b>${taskStatusBadge(getUserTaskState(student, t.id))}</div>
+        <label>Отметка наставника</label>
+        <div class="row"><select id="manual-progress-${t.id}" style="flex:1;min-width:160px">
+          <option value="unset" ${st==='unset'?'selected':''}>Не отмечено</option>
+          <option value="done" ${st==='done'?'selected':''}>Решена</option>
+          <option value="partial" ${st==='partial'?'selected':''}>Частично</option>
+          <option value="not_done" ${st==='not_done'?'selected':''}>Не решена</option>
+        </select>
+        <button type="button" onclick="saveManualTaskProgress('${esc(student)}',${t.id})">Сохранить</button></div>
+        ${row?.updated_at ? `<small class="muted">Обновлено: ${new Date(row.updated_at).toLocaleString('ru-RU')}</small>` : ''}
+      </div>`;
+    }).join('');
+    return `<h4 style="margin:16px 0 6px">${esc(topicName)}</h4>${rows}`;
   }).join('');
 }
 async function saveManualTaskProgress(username, taskId) {
@@ -951,17 +1164,15 @@ async function saveManualTaskProgress(username, taskId) {
   const select = document.getElementById('manual-progress-' + taskId);
   if (!task || !select) return;
   const state = select.value;
-  const progress = getTaskProgress();
-  const key = username + '|' + taskId;
-  progress[key] = {username, task_id:String(taskId), task_title:task.title, state, updated_at:new Date().toISOString(), updated_by:'Mopsik'};
-  localStorage.setItem('math_task_progress', JSON.stringify(progress));
+  setLocalTaskProgress(username, task, state);
   try {
     if (!sbAccessToken) await sbAuthAnonymous();
-    await cloudSaveTaskProgress(username, task, state);
-    const refreshed = getTaskProgress();
-    refreshed[key] = progress[key];
-    localStorage.setItem('math_task_progress', JSON.stringify(refreshed));
-    toast(state === 'done' ? 'Отмечено: задача решена.' : state === 'not_done' ? 'Отмечено: задача не решена.' : 'Отметка очищена.');
+    if (state !== 'unset') await cloudSaveTaskProgress(username, task, state);
+    else {
+      // очистка: пишем unset в облако
+      await cloudSaveTaskProgress(username, task, 'unset');
+    }
+    toast(state === 'done' ? 'Отмечено: задача решена.' : state === 'not_done' ? 'Отмечено: задача не решена.' : state === 'partial' ? 'Отмечено: частично.' : 'Отметка очищена.');
   } catch (e) {
     toast('Отметка сохранена на этом устройстве, но не в облаке: ' + e.message);
   }
@@ -989,7 +1200,7 @@ function openTask(id) {
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === returnPage));
   let c = document.getElementById('content');
   c.innerHTML = `<button class="ghost" style="margin-bottom:12px" onclick="page('${returnPage}',document.querySelector('[data-page=${returnPage}]'))">← ${tp.daily ? 'Задача дня' : 'Все задачи'}</button>` + `
-    <div><span class="tag">Задача ${t.id}</span><span class="tag">${tp.title} · ${tp.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span></div>
+    <div><span class="tag">Задача ${t.id}</span><span class="tag">${tp.title} · ${tp.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(getUserTaskState(current, t.id))}</div>
     <h2 style="margin:8px 0 12px">${t.title}</h2>
     <div style="font-size:17px">${t.text}</div>
     <h3>Идея и теория</h3><p>${t.theory}</p>
@@ -1115,8 +1326,28 @@ async function reviewSubmission(id) {
   const task=tasks.find(t=>t.id===Number(item.taskId));
   item.points=status==='correct'?(task?.points||0):status==='partial'?Math.round((task?.points||0)/2):0;
   item.reviewedAt=new Date().toISOString(); localStorage.setItem('subs',JSON.stringify(subs));
-  try { await sbRequest('/rest/v1/submissions?id=eq.' + encodeURIComponent(item.cloudId || id), {method:'PATCH', headers:{'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify({status:item.status,comment:item.comment,points:item.points,reviewed_at:item.reviewedAt})}); } catch(e) { toast('Не удалось сохранить проверку в облако: ' + e.message); return; }
-  toast('Проверка сохранена.'); page('admin',document.querySelector('[data-page=admin]'));
+  // Синхронизируем отметку выполнения задачи
+  if (task) {
+    const progState = status==='correct' ? 'done' : status==='partial' ? 'partial' : status==='wrong' ? 'not_done' : 'unset';
+    setLocalTaskProgress(item.user, task, progState);
+    try {
+      if (!sbAccessToken) await sbAuthAnonymous();
+      if (progState !== 'unset') await cloudSaveTaskProgress(item.user, task, progState);
+    } catch (pe) { console.warn('progress sync', pe); }
+  }
+  try {
+    await sbRequest('/rest/v1/submissions?id=eq.' + encodeURIComponent(item.cloudId || id), {
+      method:'PATCH',
+      headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({status:item.status,comment:item.comment,points:item.points,reviewed_at:item.reviewedAt})
+    });
+  } catch(e) {
+    toast('Проверка сохранена локально, облако: ' + e.message);
+    page('admin',document.querySelector('[data-page=admin]'));
+    return;
+  }
+  toast('Проверка сохранена. Отметка ученика обновлена.');
+  page('admin',document.querySelector('[data-page=admin]'));
 }
 function getProfiles(){return JSON.parse(localStorage.getItem('math_profiles')||'{}');}
 function avatarHtml(user,big=false){
@@ -1171,15 +1402,92 @@ async function submitFromTask(id) {
     toast(error.message || 'Не удалось сохранить фотографию.');
   }
 }
-function sendChat() {
-  let text = document.getElementById('chattext').value.trim();
-  let f = document.getElementById('chatphoto').files[0];
-  if (!text && !f) return;
-  let a = JSON.parse(localStorage.getItem('chat_' + current) || '[]');
-  a.push({ from: current, text, photo: f?.name || '' });
-  localStorage.setItem('chat_' + current, JSON.stringify(a));
-  page('mentor', document.querySelector('[data-page=mentor]'));
+
+function getChatStore() {
+  return JSON.parse(localStorage.getItem('math_chat_v2') || '{"dm":{},"general":[]}');
 }
+function saveChatStore(store) {
+  localStorage.setItem('math_chat_v2', JSON.stringify(store));
+}
+function dmKey(a, b) {
+  return [a, b].sort().join('|');
+}
+function getChatThread(a, b) {
+  const store = getChatStore();
+  return store.dm[dmKey(a, b)] || [];
+}
+function getGeneralChat() {
+  return getChatStore().general || [];
+}
+function getMyBans() {
+  return JSON.parse(localStorage.getItem('math_bans_' + current) || '[]');
+}
+function setMyBans(list) {
+  localStorage.setItem('math_bans_' + current, JSON.stringify(list));
+}
+function isBannedBy(owner, target) {
+  try {
+    return JSON.parse(localStorage.getItem('math_bans_' + owner) || '[]').includes(target);
+  } catch (e) { return false; }
+}
+function bubbleHtml(m, me) {
+  const mine = m.from === me;
+  const when = m.at ? new Date(m.at).toLocaleString('ru-RU') : '';
+  return `<div class="bubble ${mine ? 'me' : ''}"><b>${esc(mine ? 'Ты' : m.from)}</b><p>${esc(m.text)}</p>${m.photo ? `<small>Файл: ${esc(m.photo)}</small>` : ''}<time>${esc(when)}</time></div>`;
+}
+function chatComposeHtml(peer) {
+  return `<div class="chat-compose">
+    <textarea id="chattext" placeholder="${peer === '__all__' ? 'Сообщение в общий чат...' : 'Сообщение...'}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChatMsg();}"></textarea>
+    <button type="button" onclick="sendChatMsg()">Отправить</button>
+  </div>`;
+}
+function openChatPeer(peer) {
+  window._chatPeer = peer;
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function banUser(username) {
+  if (!current) return;
+  if (username === 'Mopsik') return toast('Администратора банить нельзя.');
+  if (username === current) return;
+  const bans = getMyBans();
+  if (!bans.includes(username)) {
+    bans.push(username);
+    setMyBans(bans);
+  }
+  if (window._chatPeer === username) window._chatPeer = '__all__';
+  toast(username + ' в бане (только у тебя).');
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function unbanUser(username) {
+  setMyBans(getMyBans().filter(u => u !== username));
+  toast(username + ' разбанен.');
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function sendChatMsg() {
+  const textEl = document.getElementById('chattext');
+  const text = (textEl?.value || '').trim();
+  if (!text || !current) return;
+  const peer = window._chatPeer;
+  if (!peer) return toast('Выбери собеседника.');
+  if (peer !== '__all__' && peer !== 'Mopsik' && isBannedBy(current, peer)) {
+    return toast('Этот пользователь у тебя в бане. Сначала разбань.');
+  }
+  // Если тебя забанил собеседник — сообщение всё равно уходит к нему локально, но он его не увидит
+  const msg = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), from: current, to: peer, text, at: new Date().toISOString() };
+  const store = getChatStore();
+  if (peer === '__all__') {
+    store.general = store.general || [];
+    store.general.push(msg);
+  } else {
+    const key = dmKey(current, peer);
+    store.dm[key] = store.dm[key] || [];
+    store.dm[key].push(msg);
+  }
+  saveChatStore(store);
+  page('chat', document.querySelector('[data-page=chat]'));
+}
+function sendChat() { sendChatMsg(); }
+
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -1308,32 +1616,151 @@ async function aiSend(id, text){
 </style>
 <script>
 (function(){
-const FIRST = Date.parse('2026-12-29T00:22:00Z'); // первая новая задача; дальше каждые 24 часа
+const FIRST = Date.parse('2026-12-29T00:35:00Z'); // через ~15 часов от сейчас; дальше каждые 24 часа
 const DAY = 24*60*60*1000;
 const F = (a,b) => frac(a,b);
 const Q = (title, level, points, text, theory, h1, h2, h3) => ({title, level, points, text, theory, hints:[h1,h2,h3]});
 const LIST = [
- Q('Замки Субботина','Средний',15,'В коридоре ОМАВИАТа стоят 12 закрытых кабинок в ряд. Субботин за один ход может открыть любые три подряд идущие кабинки (если какая-то из них уже открыта — она закрывается). Можно ли такими операциями сделать так, чтобы открытыми оказались ровно 10 кабинок?','Важен не порядок ходов, а то, сколько раз (чётное или нечётное число) сделан каждый ход.','Раскрась кабинки по кругу в три цвета.','Что происходит с каждым цветом за один ход?','Подумай, какие две кабинки можно оставить закрытыми, чтобы это не противоречило найденному свойству, и проверь построением.'),
- Q('Сортировка картриджей','Средний',15,'Максим Илюха выложил в ряд 8 разных картриджей для принтера, среди которых есть один «протёкший» и один «запасной». Сколькими способами он может расставить их так, чтобы «протёкший» и «запасной» не стояли на краях и не стояли рядом друг с другом?','Сначала расставь особые предметы, потом все остальные.','Сколько мест не являются крайними?','Из всех пар мест для двух особых картриджей убери соседние. Картриджи различны, порядок важен.','Оставшиеся 6 картриджей расставляются 6! способами.'),
- Q('Дежурство на вахте','Олимпиадный',25,'В зоне 7 активистов (включая Грю, Яблонского, Ромочку и Оляха). Нужно на каждый из 7 дней недели выбрать команду из 3 дежурных так, чтобы любые два человека встретились в одной команде ровно один раз. Докажите, что это возможно (приведите пример расписания).','Всего пар 21, а каждая тройка содержит 3 пары.','Пронумеруй людей числами от 0 до 6.','Найди одну тройку, в которой разности чисел по модулю 7 все разные.','Сдвигай эту тройку на 1 каждый день (после 6 идёт 0).'),
- Q('Очередь в MFC','Средний',15,'В очереди к Чумазой за карри стоят 10 человек, каждый на своём месте. Назовём пару человек «опасной», если между ними ровно одно место. Какое наименьшее количество человек нужно вывести из очереди, чтобы не осталось ни одной «опасной» пары? Места после ухода людей не сдвигаются.','Раздели места на независимые цепочки.','Рассмотри отдельно чётные и нечётные места.','Сколько человек можно оставить в цепочке из 5, чтобы соседи в ней не стояли оба?','Посчитай, сколько остаётся в двух цепочках, и вычти из 10.'),
- Q('Мозговой штурм','Продвинутый',20,'На слайде записано 10 идей с номерами от 1 до 10. Идеи разбивают на 3 группы («дорогостоящие», «легко реализуемые», «перспективные») так, чтобы в каждой группе была хотя бы одна идея, а сумма номеров в «перспективной» группе была нечётной. Сколькими способами можно выбрать состав «перспективной» группы?','Чётность суммы зависит только от количества нечётных чисел.','Сколько способов взять нечётное количество из пяти нечётных номеров?','Чётные номера выбираются как угодно.','Не забудь: для двух других групп должно остаться хотя бы две идеи.'),
- Q('Акция в магазине','Средний',15,'Яблонский продаёт энергетики по 70 рублей и чипсы по 110 рублей. У Илюхи есть ровно 1000 рублей. Сколькими способами он может потратить всю сумму без сдачи, купив хотя бы один энергетик и хотя бы одну пачку чипсов?','Это уравнение в натуральных числах.','Составь уравнение <span class="math mf">70x + 110y = 1000</span> и сократи на 10.','Переменная <span class="math mf">y</span> может быть только от 1 до 8.','Проверь, при каких <span class="math mf">y</span> число <span class="math mf">100 − 11y</span> делится на 7.'),
- Q('Доля с карри','Продвинутый',20,'Чумазая и Колесменная вместе слепили партию лепёшек наан. Одной Чумазой понадобилось бы на 2 часа больше, чем вдвоём, а одной Колесменной — на 8 часов больше, чем вдвоём. За сколько часов они справятся вместе?','Складываются производительности, а не времена.','Пусть вместе они работают <span class="math mf">t</span> часов.',`Получается ${F('1','t + 2')} + ${F('1','t + 8')} = ${F('1','t')}.`,'Приведи к общему знаменателю и упрости.'),
- Q('Калибр Грю','Средний',15,'Для чисел <span class="math mf">a</span> и <span class="math mf">b</span> известно, что:<div class="formula-box math">a + b = 10,&emsp; a<sup>2</sup> + b<sup>2</sup> = 58</div>Вычислите:<div class="formula-box math">a<sup>3</sup> + b<sup>3</sup>&emsp;и&emsp;a<sup>4</sup> + b<sup>4</sup></div>','Используй формулы сокращённого умножения.','Найди <span class="math mf">ab</span> из квадрата суммы.','a<sup>3</sup> + <span class="math mf">b<sup>3</sup> = (a + b)<sup>3</sup> − 3ab(a + b)</span>.','a<sup>4</sup> + <span class="math mf">b<sup>4</sup> = (a<sup>2</sup> + b<sup>2</sup>)<sup>2</sup> − 2(ab)<sup>2</sup></span>.'),
- Q('Баланс на вахте','Средний',15,'Натуральное число <span class="math mf">n</span> (количество косяков Субботина за месяц) при делении на 5 даёт остаток 3, а при делении на 7 — остаток 4. Какой остаток даёт число <span class="math mf">n<sup>2</sup> + 2n</span> при делении на 35?','Достаточно найти остаток самого <span class="math mf">n</span> при делении на 35.','Выпиши числа с остатком 4 при делении на 7.','Найди среди них число с остатком 3 при делении на 5.','Подставь найденный остаток в выражение.'),
- Q('Расход топлива для дрона','Продвинутый',20,'Дрон летит до крыши MFC со скоростью <span class="math mf">v</span> км/ч, а обратно — со скоростью <span class="math mf">v + 4</span> км/ч. Расстояние в одну сторону 12 км. Весь путь туда и обратно занял ровно 2 часа 30 минут. Найдите <span class="math mf">v</span>.','Время равно расстоянию, делённому на скорость.','2 часа 30 минут — это 2,5 часа.',`Составь уравнение ${F('12','v')} + ${F('12','v + 4')} = 2,5.`,'Получи квадратное уравнение и возьми положительный корень.'),
- Q('Система на пересдаче','Продвинутый',20,'Решите в натуральных числах уравнение (<span class="math mf">x</span> — число выбитых дверей, <span class="math mf">y</span> — число оставшихся ключей у Субботина):<div class="formula-box math">xy + 2x + 3y = 20</div>','Разложи левую часть на множители.','Прибавь к обеим частям одно и то же число.','Должно получиться <span class="math mf">(x + 3)(y + 2)</span>.','Переберите делители и учтите, что <span class="math mf">x</span> и <span class="math mf">y</span> натуральные. Ответ может оказаться неожиданным.'),
- Q('Разложение от химички','Олимпиадный',25,'Разложите на два множителя выражение<div class="formula-box math">x<sup>4</sup> + 4y<sup>4</sup></div>Множители должны иметь целые коэффициенты. Затем докажите, что при любом натуральном <span class="math mf">x > 1</span> число <span class="math mf">x<sup>4</sup> + 4</span> составное.','Тождество Софи Жермен: выдели полный квадрат.','Прибавь и вычти <span class="math mf">4x<sup>2</sup>y<sup>2</sup></span>.','Получится разность квадратов.','Для составного числа нужно показать, что оба множителя больше 1.'),
- Q('Дробный замес','Средний',15,`Найдите все целые значения <span class="math mf">n</span>, при которых дробь ${F('3n + 11','n + 2')} является целым числом.`,'Выдели целую часть.','Представь <span class="math mf">3n + 11</span> как <span class="math mf">3(n + 2)</span> плюс число.','Знаменатель должен быть делителем этого числа.','Не забудь отрицательные делители.'),
- Q('Неравенство Колесменной','Олимпиадный',25,`Докажите, что для любых положительных <span class="math mf">x</span> и <span class="math mf">y</span>:<div class="formula-box math">${F('x','y')} + ${F('y','x')} ≥ 2</div>и с его помощью докажите, что для любых положительных <span class="math mf">a</span>, <span class="math mf">b</span>, c:<div class="formula-box math">(a + b + c)<span style="font-size:1.6em;vertical-align:middle">(</span>${F('1','a')} + ${F('1','b')} + ${F('1','c')}<span style="font-size:1.6em;vertical-align:middle">)</span> ≥ 9</div>`,'Квадрат любого числа неотрицателен.','Начни с <span class="math mf">(x − y)<sup>2</sup> ≥ 0</span>.','Раскрой скобки во втором неравенстве.','Сгруппируй слагаемые в три пары взаимно обратных дробей.'),
- Q('Степени бардака','Средний',15,'Какой цифрой оканчивается число<div class="formula-box math">2<sup>2026</sup> + 3<sup>2026</sup> ?</div>','Последние цифры степеней повторяются по кругу.','Выпиши последние цифры первых степеней двойки и тройки.','Найди длину периода.','Возьми остаток от деления 2026 на длину периода.'),
- Q('Рукопожатия после MFC','Средний',15,'В ОМАВИАТе 9 человек. Можно ли, чтобы каждый пожал руку ровно 3 другим и при этом не было замкнутых «троек» (когда все трое пожали руки друг другу)?','Представь людей точками, а рукопожатия — отрезками.','Сколько всего «участий» в рукопожатиях?','Каждое рукопожатие считается дважды.','Проверь чётность.'),
- Q('Тайна замка','Базовый',10,'На замке Субботина код из 3 разных цифр. Все три цифры простые, их сумма чётная, а само трёхзначное число делится на 5. Сколько всего таких кодов существует?','Начни с самого сильного условия.','Простые цифры: 2, 3, 5, 7.','Определи последнюю цифру по делимости на 5.','Подбери две другие цифры по чётности суммы и учти их порядок.'),
- Q('Вес картриджа','Средний',15,'У Илюхи 9 внешне одинаковых картриджей, один из них пустой (легче остальных). Как за 2 взвешивания на чашечных весах без гирь гарантированно найти пустой картридж?','У взвешивания три исхода.','Раздели картриджи на три равные группы.','Что скажет равновесие о третьей группе?','Повтори тот же приём внутри найденной группы.'),
- Q('Полоса препятствий','Продвинутый',20,`В коридоре шириной 1 м и длиной 10 м расставлены 11 стульев (считаем их точками). Докажите, что найдутся два стула на расстоянии не более ${sqrt('2')} м друг от друга.`,'Принцип Дирихле.','Раздели коридор на равные квадраты.','Стульев на один больше, чем квадратов.','Найди наибольшее расстояние между точками одного квадрата.'),
- Q('Сумма от физика','Средний',15,`Вычислите без калькулятора:<div class="formula-box math">${F('1','1 · 2')} + ${F('1','2 · 3')} + ${F('1','3 · 4')} + … + ${F('1','99 · 100')}</div>`,'Разложи каждое слагаемое в разность двух дробей.',`Проверь: ${F('1','n(n + 1)')} = ${F('1','n')} − ${F('1','n + 1')}.`,'Запиши несколько первых и последних слагаемых.','Посмотри, какие дроби сокращаются.')
-];
+ Q('Замки Субботина','Средний',15,
+  'В коридоре ОМАВИАТа стоят 12 закрытых кабинок в ряд. Субботин за один ход может открыть любые три подряд идущие кабинки (если какая-то из них уже открыта — она закрывается). Можно ли такими операциями сделать так, чтобы открытыми оказались ровно 10 кабинок?',
+  'Важен не порядок ходов, а то, сколько раз (чётное или нечётное число) сделан каждый ход.',
+  'Раскрась кабинки по кругу в три цвета.',
+  'Что происходит с каждым цветом за один ход?',
+  'Подумай, какие две кабинки можно оставить закрытыми, чтобы это не противоречило найденному свойству, и проверь построением.'),
+
+ Q('Сортировка картриджей','Средний',15,
+  'Максим Илюха выложил в ряд 8 разных картриджей для принтера, среди которых есть один «протёкший» и один «запасной». Сколькими способами он может расставить их так, чтобы «протёкший» и «запасной» не стояли на краях и не стояли рядом друг с другом?',
+  'Сначала расставь особые предметы, потом все остальные.',
+  'Сколько мест не являются крайними?',
+  'Из всех пар мест для двух особых картриджей убери соседние. Картриджи различны, порядок важен.',
+  'Оставшиеся 6 картриджей расставляются 6! способами.'),
+
+ Q('Дежурство на вахте','Олимпиадный',25,
+  'В зоне 7 активистов (включая Грю, Яблонского, Ромочку и Оляха). Нужно на каждый из 7 дней недели выбрать команду из 3 дежурных так, чтобы любые два человека встретились в одной команде ровно один раз. Докажите, что это возможно (приведите пример расписания).',
+  'Всего пар 21, а каждая тройка содержит 3 пары.',
+  'Пронумеруй людей числами от 0 до 6.',
+  'Найди одну тройку, в которой разности чисел по модулю 7 все разные.',
+  'Сдвигай эту тройку на 1 каждый день (после 6 идёт 0).'),
+
+ Q('Очередь в MFC','Средний',15,
+  'В очереди к Чумазой за карри стоят 10 человек, каждый на своём месте. Назовём пару человек «опасной», если между ними ровно одно место. Какое наименьшее количество человек нужно вывести из очереди, чтобы не осталось ни одной «опасной» пары? Места после ухода людей не сдвигаются.',
+  'Раздели места на независимые цепочки.',
+  'Рассмотри отдельно чётные и нечётные места.',
+  'Сколько человек можно оставить в цепочке из 5, чтобы соседи в ней не стояли оба?',
+  'Посчитай, сколько остаётся в двух цепочках, и вычти из 10.'),
+
+ Q('Мозговой штурм','Продвинутый',20,
+  'На слайде записано 10 идей с номерами от 1 до 10. Идеи разбивают на 3 группы («дорогостоящие», «легко реализуемые», «перспективные») так, чтобы в каждой группе была хотя бы одна идея, а сумма номеров в «перспективной» группе была нечётной. Сколькими способами можно выбрать состав «перспективной» группы?',
+  'Чётность суммы зависит только от количества нечётных чисел.',
+  'Сколько способов взять нечётное количество из пяти нечётных номеров?',
+  'Чётные номера выбираются как угодно.',
+  'Не забудь: для двух других групп должно остаться хотя бы две идеи.'),
+
+ Q('Акция в «Красное & Белое»','Средний',15,
+  'Яблонский продаёт энергетики по 70 рублей и чипсы по 110 рублей. У Илюхи есть ровно 1000 рублей. Сколькими способами он может потратить всю сумму без сдачи, купив хотя бы один энергетик и хотя бы одну пачку чипсов?',
+  'Это уравнение в натуральных числах.',
+  'Составь уравнение <span class="math">70x + 110y = 1000</span> и сократи на 10.',
+  'Переменная <span class="math">y</span> может быть только от 1 до 8.',
+  'Проверь, при каких <span class="math">y</span> число <span class="math">100 − 11y</span> делится на 7.'),
+
+ Q('Доля с карри','Продвинутый',20,
+  'Чумазая и Колесменная вместе слепили партию лепёшек наан. Если бы Чумазая лепила одна, ей понадобилось бы на 2 часа больше, чем если бы они работали вдвоём. А если бы лепила только Колесменная — на 8 часов больше, чем вдвоём. За сколько часов они справятся вместе?',
+  'Складываются производительности, а не времена.',
+  'Пусть вместе они работают <span class="math">t</span> часов.',
+  `Получается ${F('1','t + 2')} + ${F('1','t + 8')} = ${F('1','t')}.`,
+  'Приведи к общему знаменателю и упрости.'),
+
+ Q('Калибр Грю','Средний',15,
+  `Для чисел <span class="math">a</span> и <span class="math">b</span> известно, что:<div class="formula-box math">a + b = 10,&emsp; a<sup>2</sup> + b<sup>2</sup> = 58</div>Вычислите <span class="math">a<sup>3</sup> + b<sup>3</sup></span> и <span class="math">a<sup>4</sup> + b<sup>4</sup></span>.`,
+  'Используй формулы сокращённого умножения.',
+  'Найди <span class="math">ab</span> из квадрата суммы: <span class="math">(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></span>.',
+  `<span class="math">a<sup>3</sup> + b<sup>3</sup> = (a + b)<sup>3</sup> − 3ab(a + b)</span>.`,
+  `<span class="math">a<sup>4</sup> + b<sup>4</sup> = (a<sup>2</sup> + b<sup>2</sup>)<sup>2</sup> − 2(ab)<sup>2</sup></span>.`),
+
+ Q('Баланс на вахте','Средний',15,
+  `Натуральное число <span class="math">n</span> (количество проёбов Субботина за месяц) при делении на 5 даёт остаток 3, а при делении на 7 — остаток 4. Какой остаток даёт число <span class="math">n<sup>2</sup> + 2n</span> при делении на 35?`,
+  'Достаточно найти остаток самого <span class="math">n</span> при делении на 35.',
+  'Выпиши числа с остатком 4 при делении на 7.',
+  'Найди среди них число с остатком 3 при делении на 5.',
+  'Подставь найденный остаток в выражение.'),
+
+ Q('Расход топлива для дрона','Продвинутый',20,
+  `Ромочка настроил дрон так, что он летит со скоростью <span class="math">v</span> км/ч туда (до крыши MFC) и со скоростью <span class="math">v + 4</span> км/ч обратно. Расстояние в одну сторону — 12 км. Весь путь туда и обратно занял ровно 2 часа 30 минут. Найдите скорость <span class="math">v</span>.`,
+  'Время равно расстоянию, делённому на скорость.',
+  '2 часа 30 минут — это 2,5 часа.',
+  `Составь уравнение ${F('12','v')} + ${F('12','v + 4')} = 2,5.`,
+  'Получи квадратное уравнение и возьми положительный корень.'),
+
+ Q('Система на пересдаче','Продвинутый',20,
+  `Решите в натуральных числах уравнение (где <span class="math">x</span> — число выбитых дверей, а <span class="math">y</span> — число оставшихся ключей у Субботина):<div class="formula-box math">xy + 2x + 3y = 20</div>`,
+  'Разложи левую часть на множители.',
+  'Прибавь к обеим частям одно и то же число.',
+  'Должно получиться <span class="math">(x + 3)(y + 2)</span>.',
+  'Переберите делители и учтите, что <span class="math">x</span> и <span class="math">y</span> натуральные.'),
+
+ Q('Разложение от химички','Олимпиадный',25,
+  `Разложите на два множителя выражение<div class="formula-box math">x<sup>4</sup> + 4y<sup>4</sup></div>Множители должны иметь целые коэффициенты. Затем докажите, что при любом натуральном <span class="math">x &gt; 1</span> число <span class="math">x<sup>4</sup> + 4</span> составное.`,
+  'Тождество Софи Жермен: выдели полный квадрат.',
+  'Прибавь и вычти <span class="math">4x<sup>2</sup>y<sup>2</sup></span>.',
+  'Получится разность квадратов.',
+  'Для составного числа нужно показать, что оба множителя больше 1.'),
+
+ Q('Дробный замес','Средний',15,
+  `Найдите все целые значения <span class="math">n</span>, при которых дробь ${F('3n + 11','n + 2')} является целым числом.`,
+  'Выдели целую часть.',
+  'Представь <span class="math">3n + 11</span> как <span class="math">3(n + 2)</span> плюс число.',
+  'Знаменатель должен быть делителем этого числа.',
+  'Не забудь отрицательные делители.'),
+
+ Q('Неравенство Колесменной','Олимпиадный',25,
+  `Докажите, что для любых положительных <span class="math">x</span> и <span class="math">y</span>:<div class="formula-box math">${F('x','y')} + ${F('y','x')} ≥ 2</div>и с его помощью докажите, что для любых положительных <span class="math">a</span>, <span class="math">b</span>, <span class="math">c</span>:<div class="formula-box math">(a + b + c)<span style="font-size:1.6em;vertical-align:middle">(</span>${F('1','a')} + ${F('1','b')} + ${F('1','c')}<span style="font-size:1.6em;vertical-align:middle">)</span> ≥ 9</div>`,
+  'Квадрат любого числа неотрицателен.',
+  'Начни с <span class="math">(x − y)<sup>2</sup> ≥ 0</span>.',
+  'Раскрой скобки во втором неравенстве.',
+  'Сгруппируй слагаемые в три пары взаимно обратных дробей.'),
+
+ Q('Степени бардака','Средний',15,
+  `Какой цифрой оканчивается число<div class="formula-box math">2<sup>2026</sup> + 3<sup>2026</sup></div>`,
+  'Последние цифры степеней повторяются по кругу.',
+  'Выпиши последние цифры первых степеней двойки и тройки.',
+  'Найди длину периода.',
+  'Возьми остаток от деления 2026 на длину периода.'),
+
+ Q('Рукопожатия после MFC','Средний',15,
+  'В ОМАВИАТе 9 человек. Можно ли, чтобы каждый пожал руку ровно 3 другим и при этом не было замкнутых «троек» (когда все трое пожали руки друг другу)?',
+  'Представь людей точками, а рукопожатия — отрезками.',
+  'Сколько всего «участий» в рукопожатиях?',
+  'Каждое рукопожатие считается дважды.',
+  'Проверь чётность.'),
+
+ Q('Тайна замка','Базовый',10,
+  'На замке Субботина код из 3 разных цифр. Все три цифры простые, их сумма чётная, а само трёхзначное число делится на 5. Сколько всего таких кодов существует?',
+  'Начни с самого сильного условия.',
+  'Простые цифры: 2, 3, 5, 7.',
+  'Определи последнюю цифру по делимости на 5.',
+  'Подбери две другие цифры по чётности суммы и учти их порядок.'),
+
+ Q('Вес картриджа','Средний',15,
+  'У Илюхи 9 внешне одинаковых картриджей, один из них пустой (легче остальных). Как за 2 взвешивания на чашечных весах без гирь гарантированно найти пустой картридж?',
+  'У взвешивания три исхода.',
+  'Раздели картриджи на три равные группы.',
+  'Что скажет равновесие о третьей группе?',
+  'Повтори тот же приём внутри найденной группы.'),
+
+ Q('Полоса препятствий','Продвинутый',20,
+  `В коридоре шириной 1 м и длиной 10 м расставлены 11 стульев (считаем их точками). Докажите, что найдутся два стула на расстоянии не более ${sqrt('2')} м друг от друга.`,
+  'Принцип Дирихле.',
+  'Раздели коридор на равные квадраты.',
+  'Стульев на один больше, чем квадратов.',
+  'Найди наибольшее расстояние между точками одного квадрата.'),
+
+ Q('Сумма от физика','Средний',15,
+  `Вычислите без калькулятора:<div class="formula-box math">${F('1','1 · 2')} + ${F('1','2 · 3')} + ${F('1','3 · 4')} + … + ${F('1','99 · 100')}</div>`,
+  'Разложи каждое слагаемое в разность двух дробей.',
+  `Проверь: ${F('1','n(n + 1)')} = ${F('1','n')} − ${F('1','n + 1')}.`,
+  'Запиши несколько первых и последних слагаемых.',
+  'Посмотри, какие дроби сокращаются.')
+]
 const date = ms => new Date(ms).toLocaleDateString('ru-RU');
 let released = 0;
 function unlock(){
@@ -1351,7 +1778,7 @@ window.renderDaily = function(c, mine){
   const newest = released ? 100 + released : null;
   const current_ = newest ? all.filter(t => t.id === newest) : all;
   const past = newest ? all.filter(t => t.id !== newest) : [];
-  const card = t => `<div class="item"><div><span class="tag">Задача дня · ${getTopicById(t.topicId).date}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span></div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${mine.filter(x => Number(x.taskId) === t.id).length}</p><button onclick="openTask(${t.id})">Открыть задачу и подсказки</button></div>`;
+  const card = t => `<div class="item"><div><span class="tag">Задача дня · ${getTopicById(t.topicId).date}</span><span class="tag ${levelClass(t.level)}">${esc(t.level)}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(getUserTaskState(current, t.id))}</div><h3>${esc(t.title)}</h3><div>${t.text}</div><p class="muted">Твоих отправок по этой задаче: ${mine.filter(x => Number(x.taskId) === t.id).length}</p><button onclick="openTask(${t.id})">Открыть задачу и подсказки</button></div>`;
   const clock = released < LIST.length
     ? `<div class="dtimer"><div class="cap">До новой задачи дня</div><div class="clock">
         <div class="cell"><b id="dH">00</b><small>часы</small></div><span class="sep">:</span>
