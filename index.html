@@ -254,7 +254,8 @@ async function cloudSaveTaskProgress(username, task, state) {
   return rows?.[0] || row;
 }
 
-let currentTask = 1;let opened = JSON.parse(localStorage.getItem('opened_hints') || '{}');
+let currentTask = 1;
+let opened = JSON.parse(localStorage.getItem('opened_hints') || '{}');
 
 function frac(num, den) {
   return `<span class="frac"><span>${num}</span><span>${den}</span></span>`;
@@ -484,7 +485,8 @@ const tasks = [
       `<b>База (<span class="math">n = 1</span>):</b> <span class="math">4<sup>1</sup> + 15 · 1 − 1 = 18</span>, делится на <span class="math">9</span>.`,
       `<b>Переход:</b> запишите <span class="math">4<sup>k+1</sup> + 15(k + 1) − 1 = 4 · 4<sup>k</sup> + 15k + 14</span>.`,
       `Перепишите как <span class="math">4(4<sup>k</sup> + 15k − 1) − 45k + 18 = 4(4<sup>k</sup> + 15k − 1) − 9(5k − 2)</span>. Оба слагаемых делятся на <span class="math">9</span>.`
-    ]},
+    ]
+  },
   {
     id: 7,
     topicId: 'induction-algebra-2026-12-27',
@@ -740,7 +742,8 @@ const tasks = [
   }
 
   ,{
-    id: 27,topicId: 'daily-2026-12-27',
+    id: 27,
+    topicId: 'daily-2026-12-27',
     title: 'Максим Яблонский и разбитые фикусы',
     level: 'Олимпиадный · муниципальный этап',
     points: 20,
@@ -989,6 +992,13 @@ function openTask(id) {
     <h3>Идея и теория</h3><p>${t.theory}</p>
     <h3>Подсказки</h3><div id="hints"></div>
     <button id="hintbtn" class="secondary" onclick="hint(${id})">Открыть подсказку</button>
+    <h3 style="margin-top:24px">💬 Помощник</h3>
+    <p class="muted">Напиши, что непонятно, или расскажи своё решение. Я дам маленькую подсказку или проверю ход мысли.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="aiText" placeholder="Напиши вопрос или своё решение" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')aiSend(${id},this.value)">
+      <button class="secondary" onclick="aiSend(${id},document.getElementById('aiText').value)">Отправить</button>
+    </div>
+    <div id="aiLog" style="margin-top:10px"></div>
     <h3 style="margin-top:24px">Твоё решение</h3>
     <textarea id="taskanswer" placeholder="Запиши доказательство (база, предположение, переход, вывод)..."></textarea>
     <label class="filelabel">📷 Сфотографировать решение <input id="taskphoto" type="file" accept="image/*" capture="environment" hidden></label>
@@ -1012,7 +1022,8 @@ async function saveSub(t, text, photo, photoData) {
   const item = {user:current, taskId:t.id, taskName:t.title, title:`${tp.title} (${tp.date}) — ${t.title}`, text, photo:photo||'', photoData:photoData||'', status:'pending', comment:'', points:0, submittedAt:new Date().toISOString(), pendingCloud:true};
   const s = getSubs();
   const localId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-  s[localId] = item;localStorage.setItem('subs', JSON.stringify(s));
+  s[localId] = item;
+  localStorage.setItem('subs', JSON.stringify(s));
   try {
     if (!sbAccessToken) await sbAuthAnonymous();
     const saved = await cloudSaveSubmission(item);
@@ -1240,11 +1251,45 @@ function esc(s) {
     while(walker.nextNode()){const n=walker.currentNode;if(/[\^_\/]|[CA]\(/.test(n.data)&&!n.parentElement.closest(SKIP))nodes.push(n);}
     nodes.forEach(n=>{
       const html=fmt(n.data);if(html===esc(n.data))return;
-      const span=document.createElement('span');span.className='mfx';span.innerHTML=html;n.replaceWith(span);    });
+      const span=document.createElement('span');span.className='mfx';span.innerHTML=html;n.replaceWith(span);
+    });
   }
   const obs=new MutationObserver(run);
   function run(){obs.disconnect();apply(document.body);obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
   run();
 })();
+</script>
+
+<script>
+const AI_URL = 'https://aczdqgxddbskiqufitez.supabase.co/functions/v1/swift-worker';
+let aiHistory = {};
+let aiRec = null;
+function aiAdd(who, text){
+  const log = document.getElementById('aiLog'); if(!log) return;
+  const d = document.createElement('div');
+  d.className = 'bubble ' + (who === 'me' ? 'me' : '');
+  const b = document.createElement('b'); b.textContent = who === 'me' ? 'Ты' : 'Помощник';
+  const p = document.createElement('p'); p.textContent = text;
+  d.append(b, p); log.append(d); d.scrollIntoView({block:'nearest'});
+  return p;
+}
+async function aiSend(id, text){
+  text = (text || '').trim(); if(!text) return;
+  const t = tasks.find(x => x.id === id);
+  const input = document.getElementById('aiText'); if(input) input.value = '';
+  aiAdd('me', text);
+  const wait = aiAdd('ai', 'Думаю…');
+  const hist = aiHistory[id] = aiHistory[id] || [];
+  try{
+    const plain = document.createElement('div'); plain.innerHTML = t.text;
+    const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({task: t.title + '. ' + plain.textContent, text, history: hist})});
+    const data = await r.json();
+    if(!r.ok || !data.answer) throw new Error(data.error || 'нет ответа');
+    wait.textContent = data.answer;
+    hist.push({role:'user', content:text}, {role:'assistant', content:data.answer});
+  }catch(e){
+    wait.textContent = 'Не получилось связаться с помощником: ' + e.message;
+  }
+}
 </script>
 </body></html>
