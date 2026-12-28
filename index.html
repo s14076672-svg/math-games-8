@@ -177,7 +177,7 @@ button, .filelabel { min-height: 44px; }
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
    <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
-   <button id="adminnav" data-page="admin" onclick="page('admin',this)">⚙ Кабинет наставника</button>
+   <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка</button>
   </nav>
   <main class="card content" id="content"></main>
  </div>
@@ -275,7 +275,7 @@ async function cloudLoadSubmissions() {
   return map;
 }
 
-// Отдельные отметки наставника о выполнении задач, даже без отправки решения.
+// Отдельные отметки о выполнении задач, даже без отправки решения.
 
 function getTaskProgress() { return JSON.parse(localStorage.getItem('math_task_progress') || '{}'); }
 
@@ -295,7 +295,7 @@ function setLocalTaskProgress(username, task, state) {
   return progress[key];
 }
 
-/** Итоговое состояние задачи ученика: отметка наставника важнее, иначе — по проверке решения */
+/** Итоговое состояние задачи ученика: ручная отметка важнее, иначе — по проверке решения */
 function getUserTaskState(username, taskId) {
   const progress = getTaskProgress();
   const key = username + '|' + taskId;
@@ -906,7 +906,7 @@ async function login() {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('welcome').textContent = 'Привет, ' + u + '!';
-  document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
+  document.getElementById('rolepill').textContent = 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
   applyTheme();
   cloudAvailable = false;
@@ -1001,7 +1001,7 @@ async function page(name, btn) {
       <label for="subtask">Задача</label><select id="subtask">${tasks.map(t=>`<option value="${t.id}">${t.id}. ${esc(t.title)}</option>`).join('')}</select>
       <label for="solution">Текст решения</label><textarea id="solution" placeholder="Напиши своё решение..."></textarea>
       <label class="filelabel">📷 Прикрепить фотографию <input id="photo" type="file" accept="image/*" capture="environment" hidden></label><p class="muted" id="submitfilename">Фото не выбрано</p>
-      <button onclick="submitTask()">Отправить наставнику</button><p id="submitmsg" class="muted"></p>`;
+      <button onclick="submitTask()">Отправить на проверку</button><p id="submitmsg" class="muted"></p>`;
     document.getElementById('photo').onchange = e => document.getElementById('submitfilename').textContent = e.target.files[0]?.name || 'Фото не выбрано';
     return;
   }
@@ -1012,7 +1012,7 @@ async function page(name, btn) {
     const activePeer = window._chatPeer || (peers.includes('Mopsik') ? 'Mopsik' : (peers[0] || ''));
     window._chatPeer = activePeer;
     const messages = activePeer ? getChatThread(current, activePeer) : [];
-    const bannedList = bans.filter(u => u !== 'Mopsik');
+    const bannedList = bans.slice();
 
     const contactsHtml = `
       <button type="button" class="chat-contact ${activePeer==='__all__'?'active':''}" onclick="openChatPeer('__all__')">
@@ -1022,7 +1022,7 @@ async function page(name, btn) {
         const last = getChatThread(current, u).slice(-1)[0];
         const preview = last ? (last.text || '').slice(0, 28) : 'Нет сообщений';
         return `<button type="button" class="chat-contact ${activePeer===u?'active':''}" onclick="openChatPeer('${esc(u)}')">
-          ${avatarHtml(u)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(u)}${u==='Mopsik'?' <span class="tag">наставник</span>':''}</span>
+          ${avatarHtml(u)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(u)}</span>
           <span class="meta">${esc(preview)}</span>
         </button>`;
       }).join('') || '<p class="muted" style="padding:8px">Нет доступных собеседников</p>'}
@@ -1041,18 +1041,14 @@ async function page(name, btn) {
       logHtml = allMsg.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Пока тихо. Напиши первое сообщение.</p>';
       compose = chatComposeHtml('__all__');
     } else if (activePeer) {
-      headTitle = activePeer === 'Mopsik' ? 'Наставник · Mopsik' : activePeer;
+      headTitle = activePeer;
       logHtml = messages.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Начни диалог — напиши сообщение.</p>';
       compose = chatComposeHtml(activePeer);
-      if (activePeer !== 'Mopsik') {
-        headActions = `<button class="ghost" onclick="banUser('${esc(activePeer)}')">В бан</button>`;
-      } else {
-        headActions = '<span class="tag">Администратора банить нельзя</span>';
-      }
+      headActions = `<button class="ghost" onclick="banUser('${esc(activePeer)}')">В бан</button>`;
     }
 
     c.innerHTML = `<h2 class="section-title">💬 Чат</h2>
-      <p class="muted">Пиши любому участнику. Бан скрывает человека <b>только у тебя</b>. Администратора (Mopsik) забанить нельзя.</p>
+      <p class="muted">Пиши любому участнику. Бан скрывает человека <b>только у тебя</b> — на остальных это не влияет.</p>
       <div class="chat-layout">
         <div class="chat-contacts">${contactsHtml}</div>
         <div class="chat-panel">
@@ -1067,7 +1063,7 @@ async function page(name, btn) {
   }
   if (name === 'rating') {
     const topicCols = ratingTopics();
-    const ranking = users.filter(u => u !== 'Mopsik').map(u => {
+    const ranking = users.map(u => {
       const arr = subs.filter(x => x.user === u);
       const points = arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
       const perTopic = topicCols.map(tc => countUserTopicStats(u, tc));
@@ -1097,7 +1093,7 @@ async function page(name, btn) {
     }).join('');
 
     c.innerHTML = `<h2 class="section-title">Рейтинг</h2>
-      <p class="muted">Баллы и отметки появляются после проверки наставником. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
+      <p class="muted">Баллы и отметки появляются после проверки. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
       <div class="rating-table"><table>
         <thead><tr>
           <th>#</th><th>Ученик</th><th>Баллы</th><th>Всего ✓</th><th>Всего ✗</th>${head}
@@ -1108,19 +1104,19 @@ async function page(name, btn) {
     return;
   }
   if (name === 'settings') {
-    c.innerHTML = `<h2 class="section-title">Настройки</h2><div class="review-card"><div class="rank-main">${avatarHtml(current,true)}<div><b>${esc(current)}</b><div class="muted">${current==='Mopsik'?'Наставник · администратор':'Ученик'}</div></div></div>
+    c.innerHTML = `<h2 class="section-title">Настройки</h2><div class="review-card"><div class="rank-main">${avatarHtml(current,true)}<div><b>${esc(current)}</b><div class="muted">Ученик</div></div></div>
       <label for="avatarfile">Изменить аватар</label><input id="avatarfile" type="file" accept="image/*" onchange="uploadAvatar(event)"><label>Тема оформления</label><div class="row"><button class="secondary" onclick="setTheme(false)">Светлая</button><button class="secondary" onclick="setTheme(true)">Тёмная</button></div></div>`;
     return;
   }
   if (name === 'admin' && current === 'Mopsik') {
     const allSubs = Object.entries(getSubs()).sort((a,b)=>new Date(b[1].submittedAt||0)-new Date(a[1].submittedAt||0));
-    c.innerHTML = `<h2 class="section-title">Кабинет наставника</h2><p class="muted">Проверяй присланные решения и отмечай выполнение задач.</p>
+    c.innerHTML = `<h2 class="section-title">Проверка</h2><p class="muted">Проверка решений и отметки по задачам.</p>
       <h3>Отметки выполнения задач</h3><div class="review-card"><label for="progressStudent">Ученик</label><select id="progressStudent" onchange="renderMentorProgressTasks()">${users.filter(u=>u!=='Mopsik').map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')}</select><div id="mentorProgressTasks"></div></div>
       <h3>Участники</h3>${users.filter(u=>u!=='Mopsik').map(u=>`<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} отправок</span></div>`).join('')}
       <h3>Решения на проверку</h3>${allSubs.map(([k,v])=>`<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text||'Текстового решения нет.')}</p>
       ${(v.photoUrl||v.photoData)?`<a href="${v.photoUrl||v.photoData}" target="_blank" rel="noopener"><img src="${v.photoUrl||v.photoData}" alt="Фото решения" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;margin:10px 0"></a>`:''}
       <div class="muted">Статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${esc(k)}"><option value="pending" ${!v.status||v.status==='pending'?'selected':''}>Ожидает проверки</option><option value="correct" ${v.status==='correct'?'selected':''}>Правильно</option><option value="wrong" ${v.status==='wrong'?'selected':''}>Неправильно</option><option value="partial" ${v.status==='partial'?'selected':''}>Частично верно</option></select>
-      <label>Комментарий наставника</label><textarea id="comment-${esc(k)}">${esc(v.comment||'')}</textarea><button onclick="reviewSubmission('${esc(k)}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
+      <label>Комментарий</label><textarea id="comment-${esc(k)}">${esc(v.comment||'')}</textarea><button onclick="reviewSubmission('${esc(k)}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
     renderMentorProgressTasks();
     return;
   }
@@ -1144,7 +1140,7 @@ function renderMentorProgressTasks() {
       const state = row?.state || getUserTaskState(student, t.id);
       const st = (state === 'pending') ? 'unset' : state;
       return `<div class="item" style="padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b style="flex:1">${esc(t.title)}</b>${taskStatusBadge(getUserTaskState(student, t.id))}</div>
-        <label>Отметка наставника</label>
+        <label>Отметка</label>
         <div class="row"><select id="manual-progress-${t.id}" style="flex:1;min-width:160px">
           <option value="unset" ${st==='unset'?'selected':''}>Не отмечено</option>
           <option value="done" ${st==='done'?'selected':''}>Решена</option>
@@ -1381,7 +1377,7 @@ async function submitTask() {
     await saveSub(t, txt, f?.name, imageData);
     msg.textContent = f && !imageData
       ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
-      : (cloudAvailable ? 'Решение и фотография отправлены наставнику в облако.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото наставнику.');
+      : (cloudAvailable ? 'Решение и фотография отправлены на проверку.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото на проверку.');
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -1396,7 +1392,7 @@ async function submitFromTask(id) {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    toast(cloudAvailable ? 'Решение и фото отправлены наставнику в облако.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото.');
+    toast(cloudAvailable ? 'Решение и фото отправлены на проверку.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото на проверку.');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
@@ -1447,7 +1443,6 @@ function openChatPeer(peer) {
 }
 function banUser(username) {
   if (!current) return;
-  if (username === 'Mopsik') return toast('Администратора банить нельзя.');
   if (username === current) return;
   const bans = getMyBans();
   if (!bans.includes(username)) {
@@ -1469,7 +1464,7 @@ function sendChatMsg() {
   if (!text || !current) return;
   const peer = window._chatPeer;
   if (!peer) return toast('Выбери собеседника.');
-  if (peer !== '__all__' && peer !== 'Mopsik' && isBannedBy(current, peer)) {
+  if (peer !== '__all__' && isBannedBy(current, peer)) {
     return toast('Этот пользователь у тебя в бане. Сначала разбань.');
   }
   // Если тебя забанил собеседник — сообщение всё равно уходит к нему локально, но он его не увидит
