@@ -798,20 +798,6 @@ async function login() {
     document.getElementById('loginerr').textContent = 'Проверь логин и пароль.';
     return;
   }
-  const button = document.getElementById('loginButton');
-  button.disabled = true;
-  document.getElementById('loginerr').textContent = 'Вхожу на сайт...';
-  cloudAvailable = false;
-  let cloudLoginError = null;
-  try {
-    await sbAuthAnonymous();
-    cloudAvailable = true;
-  } catch (e) {
-    // Cloud failure must not block access to the learning site.
-    cloudLoginError = e;
-    cloudAvailable = false;
-  }
-  button.disabled = false;
   document.getElementById('loginerr').textContent = '';
   current = u;
   document.getElementById('login').classList.add('hidden');
@@ -820,20 +806,40 @@ async function login() {
   document.getElementById('rolepill').textContent = u === 'Mopsik' ? 'Наставник · администратор' : 'Ученик';
   document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
   applyTheme();
-  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправка сохранится на этом устройстве и синхронизируется после восстановления соединения.' : 'Сайт работает, но облачный вход не выполнен. Проверьте настройки Supabase. Отправки временно сохраняются на этом устройстве.'));
-  if (cloudAvailable) {
-    try {
-      await syncPendingSubmissions();
-      const cloudSubs = await cloudLoadSubmissions();
-      const localSubs = getSubs();
-      for (const [id, item] of Object.entries(localSubs)) if (item.pendingCloud) cloudSubs[id] = item;
-      localStorage.setItem('subs', JSON.stringify(cloudSubs));
-    } catch(e) {
-      cloudAvailable = false;
-      setCloudWarning(true, 'Облако временно недоступно. Сайт продолжает работать, локальные отправки сохраняются на этом устройстве.');
-    }
-  }
+  cloudAvailable = false;
+  setCloudWarning(false);
   page('home', document.querySelector('[data-page=home]'));
+  connectCloud(u);
+}
+
+function withTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+}
+
+async function connectCloud(u) {
+  let cloudLoginError = null;
+  try {
+    await withTimeout(sbAuthAnonymous(), 8000);
+    cloudAvailable = true;
+  } catch (e) {
+    cloudLoginError = e;
+    cloudAvailable = false;
+  }
+  if (current !== u) return;
+  setCloudWarning(!cloudAvailable, cloudAvailable ? '' : (isCloudNetworkError(cloudLoginError) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Сайт работает, отправка сохранится на этом устройстве и синхронизируется после восстановления соединения.' : 'Сайт работает, но облачный вход не выполнен. Проверьте настройки Supabase. Отправки временно сохраняются на этом устройстве.'));
+  if (!cloudAvailable) return;
+  try {
+    await withTimeout(syncPendingSubmissions(), 20000);
+    const cloudSubs = await withTimeout(cloudLoadSubmissions(), 15000);
+    const localSubs = getSubs();
+    for (const [id, item] of Object.entries(localSubs)) if (item.pendingCloud) cloudSubs[id] = item;
+    localStorage.setItem('subs', JSON.stringify(cloudSubs));
+    const home = document.querySelector('[data-page=home]');
+    if (current === u && home.classList.contains('active') && !document.getElementById('taskanswer')) page('home', home);
+  } catch (e) {
+    cloudAvailable = false;
+    setCloudWarning(true, 'Облако временно недоступно. Сайт продолжает работать, локальные отправки сохраняются на этом устройстве.');
+  }
 }
 
 applyTheme();
