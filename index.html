@@ -677,8 +677,10 @@ async function renderTeamList() {
     host.innerHTML = names.map(n => {
       const t = teams[n];
       const cnt = (t.members || []).length;
-      return `<button type="button" class="secondary" style="width:100%;margin:4px 0;text-align:left" onclick="selectTeam(${JSON.stringify(n).replace(/</g,'\\\\u003c')})">
-        <b>${esc(n)}</b> <span class="muted">· ${cnt} чел.</span>
+      // Название команды передаётся через dataset, чтобы кавычки
+      // в названии не ломали HTML-обработчик кнопки.
+      return `<button type="button" class="secondary team-choice" data-team="${esc(n)}" style="width:100%;margin:4px 0;text-align:left" onclick="selectTeam(this.dataset.team)">
+        <b>${esc(n)}</b> <span class="muted">· ${cnt} чел.</span><span style="float:right">Вступить →</span>
       </button>`;
     }).join('');
   };
