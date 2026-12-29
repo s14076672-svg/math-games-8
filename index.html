@@ -208,6 +208,59 @@ button, .filelabel { min-height: 44px; }
 .interactive-panel h3{margin:0 0 8px}
 
 
+
+/* Плавные переходы + хаб баттлов */
+#content{animation:pageIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.nav button{transition:background .25s ease,color .25s ease,transform .2s ease}
+.nav button:hover{transform:translateX(3px)}
+button, .topic-tab, .filelabel, .gc, .item, .mg-post, .review-card{
+  transition: transform .22s ease, box-shadow .22s ease, filter .2s ease, background .25s ease, border-color .25s ease, opacity .25s ease;
+}
+button:active:not(:disabled){transform:scale(.97)}
+.item, .mg-post, .review-card{animation:pageIn .4s cubic-bezier(.22,1,.36,1) both}
+.topic-tab{transition:background .25s,color .25s,transform .2s}
+.topic-tab:hover{transform:translateY(-2px)}
+.battle-hub{animation:pageIn .4s cubic-bezier(.22,1,.36,1) both}
+.battle-hero{
+  border-radius:22px;padding:22px 24px;margin:0 0 18px;
+  background:linear-gradient(135deg,#1e1b4b 0%,#4c1d95 45%,#7c3aed 100%);
+  color:#fff;box-shadow:0 16px 40px #7c3aed33;position:relative;overflow:hidden;
+}
+.battle-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:#ffffff18;pointer-events:none}
+.battle-hero h1{margin:6px 0 8px;font-size:clamp(22px,4vw,30px);letter-spacing:-.3px}
+.battle-hero p{margin:0;opacity:.92;max-width:54ch;line-height:1.5}
+.battle-hero .pill-soft{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:#ffffff22;padding:5px 10px;border-radius:99px}
+.battle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 20px}
+.battle-card{border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;background:var(--card);animation:up .5s both;transition:transform .25s ease, box-shadow .25s ease}
+.battle-card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #7c3aed22}
+.battle-card i{font-size:32px;display:block;font-style:normal;margin-bottom:6px}
+.battle-card b{display:block;font-size:14px}
+.battle-card span{font-size:12px;color:var(--muted)}
+.battle-create{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--card);margin-bottom:18px;animation:up .45s both;box-shadow:0 8px 24px #24345b0a}
+.battle-create h3{margin:0 0 12px;font-size:18px}
+.battle-create .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.battle-create .fields{grid-template-columns:1fr}}
+.battle-create label{margin-top:0}
+.battle-create select{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .2s, box-shadow .2s}
+.battle-create select:focus{border-color:#8ba0ff;box-shadow:0 0 0 3px #4263eb22}
+.battle-create .go{width:100%;margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#5b21b6,#7c3aed);font-size:15px;box-shadow:0 8px 20px #7c3aed44;border:0;color:#fff;font-weight:700;cursor:pointer}
+.battle-create .go:hover{filter:brightness(1.08)}
+.battle-match{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;background:var(--card);animation:up .5s both;transition:transform .22s, box-shadow .22s, border-color .22s}
+.battle-match:hover{transform:translateY(-3px);box-shadow:0 10px 24px #24345b12;border-color:#c7d2fe}
+.battle-match .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.battle-match .vs{font-weight:800;font-size:15px}
+.battle-match .meta{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.battle-status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#f0f3f9;color:#58657d}
+.battle-status.pending{background:#e8edff;color:#3654c9}
+.battle-status.active{background:#fef3c7;color:#b45309}
+.battle-status.finished{background:#e6f6ef;color:#117a54}
+.battle-status.declined{background:#feeceb;color:#c02828}
+.battle-actions{display:flex;flex-wrap:wrap;gap:8px}
+.battle-empty{text-align:center;padding:28px 16px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);animation:up .4s both}
+.battle-window{animation:pageIn .35s cubic-bezier(.22,1,.36,1) both}
+#duelInviteOverlay{animation:pageIn .3s ease both}
+
 /* Onboarding steps */
 #login h1{font-size:26px}
 #classTabs .topic-tab{min-width:64px;text-align:center}
@@ -221,6 +274,31 @@ button, .filelabel { min-height: 44px; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Math Games">
+
+
+<style id="tour-table-css">
+.tour-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;margin:12px 0}
+.tour-table{border-collapse:collapse;font-size:12px;min-width:100%}
+.tour-table th,.tour-table td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.tour-table th{background:#f0f3f9;font-weight:700;position:sticky;top:0;z-index:2}
+.tour-table th.team-h,.tour-table td.team-c{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;min-width:120px;font-weight:700}
+.tour-table th.team-h{z-index:3;background:#e8edff}
+.tour-cell{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:8px;font-weight:800;font-size:12px}
+.tour-cell.ok{background:#16a34a;color:#fff}
+.tour-cell.retry{background:#fbbf24;color:#78350f}
+.tour-cell.fail{background:#dc2626;color:#fff}
+.tour-cell.empty{background:#e5e7eb;color:#9ca3af}
+[data-theme="dark"] .tour-table th{background:#293449}
+[data-theme="dark"] .tour-table th.team-h{background:#1e2a44}
+[data-theme="dark"] .tour-cell.empty{background:#374151;color:#9ca3af}
+.tour-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;font-size:13px}
+.tour-legend span{display:inline-flex;align-items:center;gap:6px}
+.mg-post{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:var(--card)}
+.mg-post time{font-size:12px;color:var(--muted)}
+.mg-post h3{margin:6px 0}
+.tour-edit-grid{display:grid;gap:8px}
+.tour-edit-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+</style>
 
 </head>
 <body>
@@ -298,9 +376,12 @@ button, .filelabel { min-height: 44px; }
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
    <button data-page="battles" onclick="page('battles',this)">⚡ Баттлы</button>
    <button data-page="mathgames" onclick="page('mathgames',this)">♟ Мат игры</button>
+   <button data-page="mginfo" onclick="page('mginfo',this)">📣 Информация</button>
+   <button data-page="tourtable" onclick="page('tourtable',this)">▦ Таблица</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
    <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
    <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка</button>
+   <button id="toureditnav" data-page="touredit" onclick="page('touredit',this)" class="hidden">▦ Изменить таблицу</button>
    <button id="notifnav" data-page="notifadmin" onclick="page('notifadmin',this)" class="hidden">🔔 Уведомления</button>
   </nav>
   <main class="card content" id="content"></main>
@@ -860,6 +941,7 @@ function enterApp(profile) {
   document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + profile.classGroup + ' · ' + profile.team;
   document.getElementById('rolepill').textContent = profile.grade === 7 ? '7 класс' : '8 класс';
   document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
+  const ten=document.getElementById('toureditnav'); if(ten) ten.classList.toggle('hidden', profile.login !== 'Mopsik');
   const nn=document.getElementById('notifnav'); if(nn) nn.classList.toggle('hidden', profile.login !== 'Mopsik');
   applyTheme();
   cloudAvailable = false;
@@ -5389,20 +5471,9 @@ function updateBattlesListOnly(){
   const host = document.getElementById('duelMyList');
   if(!host){ if(!duelUiBusy()) render(); return; }
   const list=Object.values(cache).filter(s=>[s.host,s.opponent].includes(current)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
-  host.innerHTML = list.length ? list.map(s=>`
-      <div class="item">
-        <div class="row" style="justify-content:space-between">
-          <div><b>${esc(s.host)}</b> ⚔ <b>${esc(s.opponent)}</b></div>
-          <span class="tag">${statusLabel(s.status)}</span>
-        </div>
-        <p class="muted" style="margin:6px 0">${Object.entries(s.scores||{}).map(([p,v])=>esc(p)+': '+v).join(' · ')} · ${s.grade||'?'} кл.</p>
-        <div class="row">
-          ${s.status==='pending'&&s.opponent===current?`<button type="button" onclick="duelReply('${s.id}',true)">Принять</button><button type="button" class="secondary" onclick="duelReply('${s.id}',false)">Отклонить</button>`:''}
-          ${s.status==='pending'&&s.host===current?`<span class="muted">Ждём ответа…</span>`:''}
-          ${s.status==='active'?`<button type="button" onclick="duelOpen('${s.id}')">Войти в баттл</button>`:''}
-          ${s.status==='finished'?`<span class="muted">Победитель: <b>${esc(s.winner||'—')}</b></span>`:''}
-        </div>
-      </div>`).join('') : '<p class="muted">Пока нет баттлов. Отправь первый вызов!</p>';
+  host.innerHTML = list.length
+    ? list.map((s,i)=>battleMatchCard(s,i)).join('')
+    : '<div class="battle-empty">Пока пусто. Выбери соперника и отправь первый вызов.</div>';
 }
 
 function showInvite(s){
@@ -5467,6 +5538,33 @@ function statusLabel(st){
   return ({pending:'Ожидание',active:'Идёт',finished:'Завершён',declined:'Отклонён'})[st]||st;
 }
 
+
+
+function replayPageAnim(){
+  const c=document.getElementById('content');
+  if(!c) return;
+  c.style.animation='none';
+  void c.offsetWidth;
+  c.style.animation='';
+}
+function battleMatchCard(s, i){
+  const st = s.status||'pending';
+  const delay = Math.min((i||0)*50, 400);
+  return `<div class="battle-match" style="animation-delay:${delay}ms">
+    <div class="top">
+      <div class="vs">${esc(s.host)} <span style="opacity:.5">⚔</span> ${esc(s.opponent)}</div>
+      <span class="battle-status ${st}">${statusLabel(st)}</span>
+    </div>
+    <div class="meta">${Object.entries(s.scores||{}).map(([p,v])=>esc(p)+': '+v).join(' · ')} · ${s.grade||'?'} класс · ${s.seconds||'—'} с</div>
+    <div class="battle-actions">
+      ${st==='pending'&&s.opponent===current?`<button type="button" onclick="duelReply('${s.id}',true)">Принять</button><button type="button" class="secondary" onclick="duelReply('${s.id}',false)">Отклонить</button>`:''}
+      ${st==='pending'&&s.host===current?`<span class="muted">Ждём ответа соперника…</span>`:''}
+      ${st==='active'?`<button type="button" onclick="duelOpen('${s.id}')">Войти в бой</button>`:''}
+      ${st==='finished'?`<span class="muted">Победитель: <b>${esc(s.winner||'—')}</b></span>`:''}
+    </div>
+  </div>`;
+}
+
 function render(){
   if(mode==='room'){
     const wrap=document.getElementById('battleWindow');
@@ -5474,45 +5572,49 @@ function render(){
     else openBattleWindow(active);
     return;
   }
-  // list — в основном контенте, стиль как у «Мат игры»
+  // list — хаб в стиле «Мат игры»
   const c=document.getElementById('content');
   if(!c) return;
   const list=Object.values(cache).filter(s=>[s.host,s.opponent].includes(current)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
   const oppOptions=users.filter(u=>u!==current).map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  replayPageAnim();
   c.innerHTML=`
-    <h2 class="section-title">⚡ Баттлы</h2>
-    <p class="muted">Вызови одноклассника на дуэль. 10 задач из скрытого банка, первый верный ответ — очко. Интерфейс боя открывается в отдельном окне.</p>
-    <div class="item">
-      <h3>Новый баттл</h3>
-      <p id="duelError" class="muted" style="color:var(--red)"></p>
-      <label>Сложность</label>
-      <select id="duelGrade">
-        <option value="7">7 класс · 30 сек на задачу</option>
-        <option value="8" ${currentGrade()===8?'selected':''}>8 класс · 360 сек на задачу</option>
-      </select>
-      <label>Соперник</label>
-      <select id="duelOpp">${oppOptions}</select>
-      <button type="button" id="duelCreate" style="margin-top:14px;width:100%">⚔ Бросить вызов</button>
+  <div class="battle-hub">
+    <div class="battle-hero">
+      <span class="pill-soft">Math Games · Arena</span>
+      <h1>⚡ Баттлы</h1>
+      <p>Вызови одноклассника на дуэль. 10 задач из скрытого банка — первый верный ответ приносит очко. Бой открывается в отдельном окне.</p>
     </div>
-    <h3 style="margin-top:22px">Мои баттлы</h3>
+    <div class="battle-grid">
+      <div class="battle-card" style="animation-delay:40ms"><i>🎯</i><b>10 раундов</b><span>по одной задаче</span></div>
+      <div class="battle-card" style="animation-delay:90ms"><i>⏱️</i><b>На время</b><span>30 с или 6 мин</span></div>
+      <div class="battle-card" style="animation-delay:140ms"><i>🔒</i><b>Скрытый банк</b><span>как в Мат играх</span></div>
+      <div class="battle-card" style="animation-delay:190ms"><i>🏆</i><b>Победа</b><span>больше верных ответов</span></div>
+    </div>
+    <div class="battle-create">
+      <h3>Новый вызов</h3>
+      <p id="duelError" class="muted" style="color:var(--red);min-height:0"></p>
+      <div class="fields">
+        <div>
+          <label>Сложность</label>
+          <select id="duelGrade">
+            <option value="7">7 класс · 30 сек</option>
+            <option value="8" ${currentGrade()===8?'selected':''}>8 класс · 360 сек</option>
+          </select>
+        </div>
+        <div>
+          <label>Соперник</label>
+          <select id="duelOpp">${oppOptions}</select>
+        </div>
+      </div>
+      <button type="button" class="go" id="duelCreate">⚔ Бросить вызов</button>
+    </div>
+    <h3 style="margin:8px 0 4px">Мои баттлы</h3>
     <div id="duelMyList">
-    ${list.length? list.map(s=>`
-      <div class="item">
-        <div class="row" style="justify-content:space-between">
-          <div><b>${esc(s.host)}</b> ⚔ <b>${esc(s.opponent)}</b></div>
-          <span class="tag">${statusLabel(s.status)}</span>
-        </div>
-        <p class="muted" style="margin:6px 0">${Object.entries(s.scores||{}).map(([p,v])=>esc(p)+': '+v).join(' · ')} · ${s.grade||'?'} кл.</p>
-        <div class="row">
-          ${s.status==='pending'&&s.opponent===current?`<button type="button" onclick="duelReply('${s.id}',true)">Принять</button><button type="button" class="secondary" onclick="duelReply('${s.id}',false)">Отклонить</button>`:''}
-          ${s.status==='pending'&&s.host===current?`<span class="muted">Ждём ответа…</span>`:''}
-          ${s.status==='active'?`<button type="button" onclick="duelOpen('${s.id}')">Войти в баттл</button>`:''}
-          ${s.status==='finished'?`<span class="muted">Победитель: <b>${esc(s.winner||'—')}</b></span>`:''}
-        </div>
-      </div>`).join('') : '<p class="muted">Пока нет баттлов. Отправь первый вызов!</p>'}
+      ${list.length ? list.map((s,i)=>battleMatchCard(s,i)).join('') : '<div class="battle-empty">Пока пусто. Выбери соперника и отправь первый вызов.</div>'}
     </div>
-    <div class="notice">Задачи берутся из скрытого банка (как в «Мат играх»). Соперник увидит полноэкранную заявку «Вам кинули заявку на баттл».</div>
-  `;
+    <div class="notice" style="margin-top:16px">Соперник увидит полноэкранную заявку. Задачи не из открытого списка тем — подглядеть условие заранее нельзя.</div>
+  </div>`;
   const btn=document.getElementById('duelCreate');
   if(btn) btn.onclick=async()=>{
     const opponent=document.getElementById('duelOpp').value;
@@ -5734,6 +5836,423 @@ setInterval(()=>{ if(!mode&&current&&sbAccessToken) sync(); },4000);
   .duel-ui .duel-answer{flex-direction:column}
   .duel-invite-actions{flex-direction:column}
 }
+
+.mg-comments{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.mg-comment{background:#f5f7ff;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.mg-comment.admin{background:#e6f6ef}
+.mg-comment .meta{font-size:12px;color:var(--muted);margin-bottom:4px}
+.mg-comment-form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mg-comment-form textarea{min-height:64px}
+[data-theme="dark"] .mg-comment{background:#293449}
+[data-theme="dark"] .mg-comment.admin{background:#052e16}
 </style>
+
+
+<script>
+/* === Информация по мат-играм + обсуждение постов + Таблица матбоев (демо до 10 февраля) === */
+(function(){
+  const TOUR_ROUNDS = [1,2,3,4,5,6];
+  const TOUR_SLOTS = [1,2,3,4,5,6,7,8];
+  function tourTaskCodes(){
+    const codes=[];
+    for(const r of TOUR_ROUNDS) for(const s of TOUR_SLOTS) codes.push(r+'.'+s);
+    return codes;
+  }
+
+  function loadLocalPosts(){
+    try{ return JSON.parse(localStorage.getItem('math_mg_posts')||'[]'); }catch(e){ return []; }
+  }
+  function saveLocalPosts(arr){
+    localStorage.setItem('math_mg_posts', JSON.stringify(arr));
+  }
+  function loadLocalComments(){
+    try{ return JSON.parse(localStorage.getItem('math_mg_comments')||'{}'); }catch(e){ return {}; }
+  }
+  function saveLocalComments(map){
+    localStorage.setItem('math_mg_comments', JSON.stringify(map));
+  }
+  function loadLocalTour(){
+    try{ return JSON.parse(localStorage.getItem('math_tour_table_v1')||'{}'); }catch(e){ return {}; }
+  }
+  function saveLocalTour(map){
+    localStorage.setItem('math_tour_table_v1', JSON.stringify(map));
+  }
+
+  async function cloudLoadPosts(){
+    try{
+      await sbAuthAnonymous();
+      const rows = await sbRequest('/rest/v1/math_announcements?select=*&order=created_at.desc&limit=50');
+      if(Array.isArray(rows)){
+        const mapped = rows.map(r=>({id:r.id, title:r.title, body:r.body, author:r.author, created_at:r.created_at}));
+        saveLocalPosts(mapped);
+        return mapped;
+      }
+    }catch(e){ console.warn('posts cloud', e); }
+    return loadLocalPosts();
+  }
+  async function cloudSavePost(post){
+    saveLocalPosts([post, ...loadLocalPosts().filter(p=>p.id!==post.id)]);
+    try{
+      await sbAuthAnonymous();
+      await sbRequest('/rest/v1/math_announcements', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+        body: JSON.stringify({id:post.id, title:post.title, body:post.body, author:post.author, created_at:post.created_at})
+      });
+    }catch(e){ console.warn('post save', e); toast('Пост сохранён локально. Облако: '+e.message); }
+  }
+  async function cloudDeletePost(id){
+    saveLocalPosts(loadLocalPosts().filter(p=>p.id!==id));
+    const cm = loadLocalComments();
+    delete cm[id];
+    saveLocalComments(cm);
+    try{
+      await sbAuthAnonymous();
+      await sbRequest('/rest/v1/math_announcement_comments?post_id=eq.'+encodeURIComponent(id), {method:'DELETE'});
+      await sbRequest('/rest/v1/math_announcements?id=eq.'+encodeURIComponent(id), {method:'DELETE'});
+    }catch(e){ console.warn(e); }
+  }
+
+  async function cloudLoadComments(postId){
+    const local = loadLocalComments();
+    try{
+      await sbAuthAnonymous();
+      const rows = await sbRequest('/rest/v1/math_announcement_comments?post_id=eq.'+encodeURIComponent(postId)+'&select=*&order=created_at.asc');
+      if(Array.isArray(rows)){
+        const list = rows.map(r=>({
+          id:r.id, post_id:r.post_id, author:r.author, display_name:r.display_name,
+          body:r.body, is_admin:!!r.is_admin, created_at:r.created_at
+        }));
+        local[postId] = list;
+        saveLocalComments(local);
+        return list;
+      }
+    }catch(e){ console.warn('comments cloud', e); }
+    return local[postId] || [];
+  }
+
+  async function cloudSaveComment(cmt){
+    const local = loadLocalComments();
+    if(!local[cmt.post_id]) local[cmt.post_id] = [];
+    local[cmt.post_id] = [...local[cmt.post_id].filter(x=>x.id!==cmt.id), cmt]
+      .sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+    saveLocalComments(local);
+    try{
+      await sbAuthAnonymous();
+      await sbRequest('/rest/v1/math_announcement_comments', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+        body: JSON.stringify({
+          id:cmt.id, post_id:cmt.post_id, author:cmt.author,
+          display_name:cmt.display_name, body:cmt.body,
+          is_admin:!!cmt.is_admin, created_at:cmt.created_at
+        })
+      });
+    }catch(e){ console.warn('comment save', e); toast('Комментарий сохранён локально'); }
+  }
+
+  async function cloudDeleteComment(postId, commentId){
+    const local = loadLocalComments();
+    if(local[postId]) local[postId] = local[postId].filter(x=>x.id!==commentId);
+    saveLocalComments(local);
+    try{
+      await sbAuthAnonymous();
+      await sbRequest('/rest/v1/math_announcement_comments?id=eq.'+encodeURIComponent(commentId), {method:'DELETE'});
+    }catch(e){ console.warn(e); }
+  }
+
+  async function cloudLoadTour(){
+    try{
+      await sbAuthAnonymous();
+      const rows = await sbRequest('/rest/v1/math_tour_cells?select=*');
+      if(Array.isArray(rows)){
+        const map = {};
+        for(const r of rows){
+          const key = r.class_group+'|'+r.team_name;
+          if(!map[key]) map[key]={};
+          map[key][r.task_code] = {st:r.status, pts: r.points|0};
+        }
+        saveLocalTour(map);
+        return map;
+      }
+    }catch(e){ console.warn('tour cloud', e); }
+    return loadLocalTour();
+  }
+  async function cloudSaveCell(classGroup, teamName, taskCode, st, pts){
+    const map = loadLocalTour();
+    const key = classGroup+'|'+teamName;
+    if(!map[key]) map[key]={};
+    map[key][taskCode] = {st, pts};
+    saveLocalTour(map);
+    try{
+      await sbAuthAnonymous();
+      await sbRequest('/rest/v1/math_tour_cells?on_conflict=class_group,team_name,task_code', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
+        body: JSON.stringify({
+          class_group: classGroup,
+          team_name: teamName,
+          task_code: taskCode,
+          status: st,
+          points: pts|0,
+          updated_by: current||'Mopsik',
+          updated_at: new Date().toISOString()
+        })
+      });
+    }catch(e){ console.warn('cell save', e); }
+  }
+
+  async function listAllTeams(){
+    const st = (typeof getTeamsStore==='function') ? getTeamsStore() : {};
+    const out = [];
+    const groups = (typeof CLASS_GROUPS!=='undefined') ? CLASS_GROUPS : ['7.1','7.2','7.3','7.4','7.5','8.1','8.2','8.3','8.4','8.5'];
+    for(const cg of groups){
+      try{
+        if(typeof cloudLoadTeamsForClass==='function'){
+          const rows = await cloudLoadTeamsForClass(cg);
+          (rows||[]).forEach(r=>{
+            out.push({classGroup: cg, name: r.name, members: (r.members||[]).filter(m=>!m.removed)});
+          });
+          continue;
+        }
+      }catch(e){}
+      const local = st[cg]||{};
+      Object.keys(local).forEach(name=>{
+        out.push({classGroup: cg, name, members: local[name].members||[]});
+      });
+    }
+    const seen = new Set();
+    return out.filter(t=>{
+      const k=t.classGroup+'|'+t.name;
+      if(seen.has(k)) return false;
+      seen.add(k); return true;
+    }).sort((a,b)=> (a.classGroup+a.name).localeCompare(b.classGroup+b.name,'ru'));
+  }
+
+  function cellHtml(cell){
+    if(!cell || !cell.st || cell.st==='empty') return '<span class="tour-cell empty">·</span>';
+    if(cell.st==='ok') return '<span class="tour-cell ok">'+(cell.pts!=null?cell.pts:1)+'</span>';
+    if(cell.st==='retry') return '<span class="tour-cell retry">'+(cell.pts!=null?cell.pts:'!')+'</span>';
+    if(cell.st==='fail') return '<span class="tour-cell fail">0</span>';
+    return '<span class="tour-cell empty">·</span>';
+  }
+
+  function buildTourTableHtml(teams, map, editable){
+    const codes = tourTaskCodes();
+    let head = '<th class="team-h">Команда</th>';
+    for(const c of codes) head += '<th title="Задача '+c+'">'+c+'</th>';
+    let body = '';
+    if(!teams.length){
+      body = '<tr><td class="team-c" colspan="'+(codes.length+1)+'">Команд пока нет. Создайте команды при входе.</td></tr>';
+    } else {
+      for(const tm of teams){
+        const key = tm.classGroup+'|'+tm.name;
+        const row = map[key]||{};
+        body += '<tr><td class="team-c">'+esc(tm.classGroup)+' · '+esc(tm.name)+'</td>';
+        for(const c of codes){
+          const cell = row[c];
+          if(editable){
+            const st = cell&&cell.st ? cell.st : 'empty';
+            const pts = cell&&cell.pts!=null ? cell.pts : 0;
+            body += '<td><select data-cg="'+esc(tm.classGroup)+'" data-team="'+esc(tm.name)+'" data-task="'+c+'" class="tour-cell-select" style="max-width:72px;padding:4px;font-size:11px">'
+              +'<option value="empty"'+(st==='empty'?' selected':'')+'>—</option>'
+              +'<option value="ok"'+(st==='ok'?' selected':'')+'>✓ зел.</option>'
+              +'<option value="retry"'+(st==='retry'?' selected':'')+'>◐ жёлт.</option>'
+              +'<option value="fail"'+(st==='fail'?' selected':'')+'>✗ красн.</option>'
+              +'</select>'
+              +'<input type="number" class="tour-pts-input" data-cg="'+esc(tm.classGroup)+'" data-team="'+esc(tm.name)+'" data-task="'+c+'" value="'+(st==='ok'||st==='retry'?pts:0)+'" min="0" max="99" style="width:42px;padding:2px;margin-top:2px;font-size:11px" title="Очки">'
+              +'</td>';
+          } else {
+            body += '<td>'+cellHtml(cell)+'</td>';
+          }
+        }
+        body += '</tr>';
+      }
+    }
+    return '<div class="tour-wrap"><table class="tour-table"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+  }
+
+  function commentsBlockHtml(postId, comments){
+    const isAdmin = current === 'Mopsik';
+    let h = '<div class="mg-comments" data-post="'+esc(postId)+'">';
+    h += '<b>Вопросы и обсуждение</b>';
+    if(!comments.length){
+      h += '<p class="muted" style="margin:8px 0">Пока нет вопросов. Задай первый под этим постом.</p>';
+    } else {
+      for(const c of comments){
+        const who = c.display_name || c.author || 'Ученик';
+        const adminCls = c.is_admin || c.author==='Mopsik' ? ' admin' : '';
+        h += '<div class="mg-comment'+adminCls+'">'
+          + '<div class="meta"><b>'+esc(who)+'</b>'
+          + (c.is_admin||c.author==='Mopsik'?' · ответ Мопсика':'')
+          + ' · '+esc(new Date(c.created_at).toLocaleString('ru-RU'))
+          + '</div>'
+          + '<div style="white-space:pre-wrap">'+esc(c.body)+'</div>'
+          + ((isAdmin || c.author===current) ? '<button type="button" class="ghost mg-cdel" data-post="'+esc(postId)+'" data-id="'+esc(c.id)+'" style="margin-top:6px;padding:4px 10px;font-size:12px">Удалить</button>' : '')
+          + '</div>';
+      }
+    }
+    h += '<div class="mg-comment-form">'
+      + '<textarea id="cmt-'+esc(postId)+'" placeholder="'+(isAdmin?'Ответ Мопсика…':'Твой вопрос по теме поста…')+'"></textarea>'
+      + '<button type="button" class="secondary mg-csend" data-post="'+esc(postId)+'">'+ (isAdmin?'Ответить':'Задать вопрос') +'</button>'
+      + '</div></div>';
+    return h;
+  }
+
+  async function renderMgInfo(c){
+    c.innerHTML = '<h2 class="section-title">📣 Информация по мат-играм</h2><p class="muted">Загрузка…</p>';
+    const posts = await cloudLoadPosts();
+    const isAdmin = current === 'Mopsik';
+    let html = '<h2 class="section-title">📣 Информация по мат-играм</h2>'
+      + '<p class="muted">Объявления Мопсика. Под каждым постом можно задать вопрос по теме — Мопсик ответит в том же обсуждении. Игры: <b>10 февраля 2027</b>.</p>';
+    if(isAdmin){
+      html += `<div class="item">
+        <h3>Новый пост (только Мопсик)</h3>
+        <label>Заголовок</label>
+        <input id="mgPostTitle" placeholder="Например: Сбор капитанов">
+        <label>Текст</label>
+        <textarea id="mgPostBody" placeholder="Текст объявления…"></textarea>
+        <button type="button" id="mgPostSend" style="margin-top:10px">Опубликовать</button>
+      </div>`;
+    }
+    if(!posts.length){
+      html += '<p class="muted">Пока нет объявлений.</p>';
+      c.innerHTML = html;
+    } else {
+      // load comments for all posts in parallel
+      const commentsMap = {};
+      await Promise.all(posts.map(async p=>{
+        commentsMap[p.id] = await cloudLoadComments(p.id);
+      }));
+      for(const p of posts){
+        html += `<article class="mg-post" id="post-${esc(p.id)}">
+          <time>${esc(new Date(p.created_at).toLocaleString('ru-RU'))}</time>
+          <h3>${esc(p.title)}</h3>
+          <p style="white-space:pre-wrap">${esc(p.body)}</p>
+          <div class="muted">Автор: ${esc(p.author||'Mopsik')}</div>
+          ${isAdmin?`<button type="button" class="ghost mg-del" data-id="${esc(p.id)}" style="margin-top:8px">Удалить пост</button>`:''}
+          ${commentsBlockHtml(p.id, commentsMap[p.id]||[])}
+        </article>`;
+      }
+      c.innerHTML = html;
+    }
+
+    if(isAdmin){
+      const btn = document.getElementById('mgPostSend');
+      if(btn) btn.onclick = async ()=>{
+        const title = (document.getElementById('mgPostTitle').value||'').trim();
+        const body = (document.getElementById('mgPostBody').value||'').trim();
+        if(!title||!body){ toast('Заполни заголовок и текст'); return; }
+        btn.disabled = true;
+        const post = {id:'p'+Date.now()+Math.random().toString(36).slice(2,7), title, body, author:'Mopsik', created_at:new Date().toISOString()};
+        await cloudSavePost(post);
+        toast('Опубликовано');
+        renderMgInfo(c);
+      };
+      c.querySelectorAll('.mg-del').forEach(b=>{
+        b.onclick = async ()=>{
+          if(!confirm('Удалить пост и все вопросы под ним?')) return;
+          await cloudDeletePost(b.dataset.id);
+          renderMgInfo(c);
+        };
+      });
+    }
+
+    c.querySelectorAll('.mg-csend').forEach(btn=>{
+      btn.onclick = async ()=>{
+        const postId = btn.dataset.post;
+        const ta = document.getElementById('cmt-'+postId);
+        const body = (ta && ta.value || '').trim();
+        if(!body){ toast('Напиши вопрос или ответ'); return; }
+        if(!current){ toast('Сначала войди в кабинет'); return; }
+        btn.disabled = true;
+        const displayName = (currentProfile && currentProfile.displayName) || current;
+        const cmt = {
+          id: 'c'+Date.now()+Math.random().toString(36).slice(2,7),
+          post_id: postId,
+          author: current,
+          display_name: displayName,
+          body,
+          is_admin: current === 'Mopsik',
+          created_at: new Date().toISOString()
+        };
+        await cloudSaveComment(cmt);
+        toast(current==='Mopsik'?'Ответ добавлен':'Вопрос отправлен');
+        renderMgInfo(c);
+      };
+    });
+    c.querySelectorAll('.mg-cdel').forEach(b=>{
+      b.onclick = async ()=>{
+        if(!confirm('Удалить сообщение?')) return;
+        await cloudDeleteComment(b.dataset.post, b.dataset.id);
+        renderMgInfo(c);
+      };
+    });
+  }
+
+  async function renderTourTable(c, editable){
+    c.innerHTML = '<h2 class="section-title">▦ Таблица матбоев</h2><p class="muted">Загрузка…</p>';
+    const [teams, map] = await Promise.all([listAllTeams(), cloudLoadTour()]);
+    const title = editable ? '▦ Изменить таблицу матбоев' : '▦ Таблица матбоев';
+    let html = `<h2 class="section-title">${title}</h2>
+      <div class="notice">Это <b>демо-версия</b> таблицы перед математическими играми <b>10 февраля 2027</b>. Здесь отрабатываем формат тура: команды × задачи. Настоящие игры будут по официальному регламенту.</div>
+      <div class="tour-legend">
+        <span><span class="tour-cell ok">1</span> решена (зелёный + очки)</span>
+        <span><span class="tour-cell retry">!</span> не решена, есть ещё попытка (жёлтый)</span>
+        <span><span class="tour-cell fail">0</span> не решена (красный)</span>
+        <span><span class="tour-cell empty">·</span> ещё не брали</span>
+      </div>
+      <p class="muted">Строки — команды. Столбцы — задачи <b>1.1–1.8 … 6.1–6.8</b> (6 туров по 8 задач).</p>`;
+    html += buildTourTableHtml(teams, map, editable);
+    if(editable){
+      html += '<p class="muted" style="margin-top:12px">Выбери статус в ячейке и при необходимости очки. Сохраняется сразу (облако + это устройство).</p>';
+      html += '<button type="button" class="secondary" id="tourReload">Обновить с сервера</button>';
+    }
+    c.innerHTML = html;
+    if(editable){
+      c.querySelectorAll('.tour-cell-select').forEach(sel=>{
+        sel.onchange = async ()=>{
+          const st = sel.value;
+          const ptsInput = c.querySelector(`.tour-pts-input[data-cg="${CSS.escape(sel.dataset.cg)}"][data-team="${CSS.escape(sel.dataset.team)}"][data-task="${CSS.escape(sel.dataset.task)}"]`);
+          let pts = ptsInput ? Number(ptsInput.value)||0 : 0;
+          if(st==='ok' && pts<=0) pts = 1;
+          if(st==='fail') pts = 0;
+          if(st==='empty') pts = 0;
+          if(ptsInput) ptsInput.value = pts;
+          await cloudSaveCell(sel.dataset.cg, sel.dataset.team, sel.dataset.task, st, pts);
+          toast('Сохранено: '+sel.dataset.team+' · '+sel.dataset.task);
+        };
+      });
+      c.querySelectorAll('.tour-pts-input').forEach(inp=>{
+        inp.onchange = async ()=>{
+          const sel = c.querySelector(`.tour-cell-select[data-cg="${CSS.escape(inp.dataset.cg)}"][data-team="${CSS.escape(inp.dataset.team)}"][data-task="${CSS.escape(inp.dataset.task)}"]`);
+          const st = sel ? sel.value : 'ok';
+          if(st==='empty') return;
+          await cloudSaveCell(inp.dataset.cg, inp.dataset.team, inp.dataset.task, st, Number(inp.value)||0);
+          toast('Очки обновлены');
+        };
+      });
+      const rel = document.getElementById('tourReload');
+      if(rel) rel.onclick = ()=>renderTourTable(c, true);
+    }
+  }
+
+  const prevPage = window.page;
+  window.page = async function(name, btn){
+    if(name==='mginfo' || name==='tourtable' || name==='touredit'){
+      document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active', x.dataset.page===name || (name==='touredit'&&x.dataset.page==='touredit')));
+      if(btn) btn.classList.add('active');
+      const c = document.getElementById('content');
+      if(name==='mginfo') return renderMgInfo(c);
+      if(name==='tourtable') return renderTourTable(c, false);
+      if(name==='touredit'){
+        if(current!=='Mopsik'){ c.innerHTML='<p>Только для администратора.</p>'; return; }
+        return renderTourTable(c, true);
+      }
+    }
+    return prevPage.apply(this, arguments);
+  };
+})();
+</script>
 
 </body></html>
