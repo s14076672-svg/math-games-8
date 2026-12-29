@@ -589,6 +589,17 @@ async function cloudLoadTeamsForClass(cg) {
 }
 async function cloudSaveTeam(team) {
   await teamsCloudReady();
+  // Сохраняем изменения участников, не перезаписывая весь устаревший состав.
+  const rows = await cloudLoadTeamsForClass(team.class_group);
+  const old = (rows || []).find(r => r.name === team.name);
+  if (old) {
+    const merged = new Map((old.members || []).map(m => [m.login,m]));
+    for (const m of (team.members || [])) {
+      const prev = merged.get(m.login);
+      if (!prev || Date.parse(m.changedAt || m.joinedAt || 0) >= Date.parse(prev.changedAt || prev.joinedAt || 0)) merged.set(m.login,m);
+    }
+    team = {...old,...team,members:[...merged.values()]};
+  }
   const row = {
     class_group: team.class_group,
     name: team.name,
@@ -627,7 +638,7 @@ async function refreshTeamsFromCloud(cg) {
   (rows || []).forEach(r => {
     st[cg][r.name] = {
       name:r.name, createdBy:r.created_by || '', createdAt:r.created_at || '',
-      members:Array.isArray(r.members) ? r.members : []
+      members:Array.isArray(r.members) ? r.members.filter(m => !m.removed) : []
     };
   });
   saveTeamsStore(st);
@@ -639,6 +650,48 @@ function saveProfile(p) {
 }
 function loadProfile(login) {
   try { return JSON.parse(localStorage.getItem('math_profile2_' + login) || 'null'); } catch(e) { return null; }
+}
+
+
+async function restoreTeamMembership(login) {
+  if (login === 'Mopsik') return {login,grade:8,classGroup:'все классы',team:'Администратор',displayName:'Мопсик'};
+  const local = loadProfile(login);
+  const cg = USER_META[login]?.class_group || local?.classGroup;
+  if (!cg) return null;
+  let rows;
+  try { rows = await cloudLoadTeamsForClass(cg); }
+  catch(e) { throw e; }
+  const team = (rows || []).find(r => (r.members || []).some(m => m.login === login && !m.removed));
+  if (!team) {
+    if (local) localStorage.removeItem('math_profile2_' + login);
+    return null;
+  }
+  const member = team.members.find(m => m.login === login && !m.removed);
+  const profile = {login,grade:Number(cg[0]),classGroup:cg,team:team.name,displayName:member.displayName || login};
+  saveProfile(profile);
+  return profile;
+}
+async function renderAdminTeams() {
+  const host = document.getElementById('adminTeams');
+  if (!host || current !== 'Mopsik') return;
+  host.textContent = 'Загрузка команд…';
+  try {
+    const groups = await Promise.all(CLASS_GROUPS.map(cloudLoadTeamsForClass));
+    if (current !== 'Mopsik') return;
+    host.innerHTML = groups.flat().map(t => '<div class="review-card"><b>'+esc(t.class_group)+' · '+esc(t.name)+'</b>'+
+      (t.members || []).filter(m=>!m.removed).map(m=>'<div class="row"><span>'+esc(m.displayName || m.login)+'</span><button class="secondary team-remove">Исключить</button></div>').join('')+'</div>').join('') || 'Команд пока нет.';
+    const buttons = host.querySelectorAll('.team-remove');
+    const entries = groups.flat().flatMap(t=>(t.members||[]).filter(m=>!m.removed).map(m=>[t,m]));
+    buttons.forEach((b,i)=>b.onclick=async()=>{
+      if(current!=='Mopsik' || !confirm('Исключить участника из команды?')) return;
+      b.disabled=true;
+      const [t,m]=entries[i];
+      try {
+        await cloudSaveTeam({...t,members:[{...m,removed:true,changedAt:new Date().toISOString()}]});
+        await renderAdminTeams();
+      } catch(e) { b.disabled=false; alert('Не удалось исключить участника. Попробуйте снова.'); }
+    });
+  } catch(e) { host.textContent='Не удалось загрузить команды. Проверьте соединение.'; }
 }
 
 let _pendingLogin = '';
@@ -684,7 +737,6 @@ async function renderTeamList() {
       </button>`;
     }).join('');
   };
-  show();
   if (!_pendingClass) return;
   try { await refreshTeamsFromCloud(_pendingClass); show(); }
   catch(e) {
@@ -718,12 +770,12 @@ async function createTeam() {
   } catch(e) {
     console.warn('Проверка облачного списка команд не удалась:', e);
   }
-  const existingLocal = teamsForClass(_pendingClass)[name];
+  const existingLocal = null;
   if (existingLocal) {
     err.textContent = 'Команда с таким названием уже существует. Выбери её в списке.';
     return;
   }
-  let team = ensureTeam(_pendingClass, name, _pendingLogin);
+  let team = {createdAt:new Date().toISOString(),members:[]};
   _pendingTeam = name;
   err.textContent = 'Сохраняю команду…';
   try {
@@ -734,7 +786,7 @@ async function createTeam() {
     err.textContent = '';
   } catch(e) {
     console.warn('Не удалось сохранить команду в облаке:', e);
-    queueTeamCloudSync({class_group:_pendingClass, name, created_by:_pendingLogin, created_at:team.createdAt, members:team.members || []});
+    return;
     err.textContent = 'Команда сохранена на этом устройстве. Синхронизация с общим списком произойдёт при восстановлении интернета.';
   }
   document.getElementById('newTeamName').value = '';
@@ -747,14 +799,15 @@ async function finishOnboarding() {
   if (!name) { err.textContent = 'Напиши своё имя'; return; }
   if (!_pendingClass || !_pendingTeam) { err.textContent = 'Вернись и выбери класс и команду'; return; }
   err.textContent = 'Добавляем тебя в команду…';
-  ensureTeam(_pendingClass, _pendingTeam, _pendingLogin);
-  addMemberToTeam(_pendingClass, _pendingTeam, _pendingLogin, name);
   try {
     // Берём последнюю версию команды из облака перед добавлением участника.
     let rows = await cloudLoadTeamsForClass(_pendingClass);
     let row = (rows || []).find(r => r.name === _pendingTeam);
     let members = Array.isArray(row?.members) ? row.members.slice() : (teamsForClass(_pendingClass)[_pendingTeam]?.members || []).slice();
+    const other = (rows || []).find(r => (r.members || []).some(m => m.login === _pendingLogin && !m.removed));
+    if (other && other.name !== _pendingTeam) { err.textContent = 'Ты уже состоишь в другой команде.'; return; }
     const existing = members.findIndex(m => m.login === _pendingLogin);
+    if (existing >= 0 && members[existing].removed) { err.textContent = 'Ты исключён из этой команды. Выбери другую.'; return; }
     const member = {login:_pendingLogin, displayName:name, joinedAt:new Date().toISOString()};
     if (existing >= 0) members[existing] = {...members[existing], displayName:name};
     else members.push(member);
@@ -768,12 +821,13 @@ async function finishOnboarding() {
     if (!st[_pendingClass]) st[_pendingClass] = {};
     st[_pendingClass][_pendingTeam] = {
       name:_pendingTeam, createdBy:row?.created_by || _pendingLogin,
-      createdAt:row?.created_at || new Date().toISOString(), members
+      createdAt:row?.created_at || new Date().toISOString(), members: members.filter(m => !m.removed)
     };
     saveTeamsStore(st);
   } catch(e) {
     console.warn('Не удалось синхронизировать состав команды:', e);
-    const localTeam = teamsForClass(_pendingClass)[_pendingTeam];
+    err.textContent = 'Нет связи с общей базой. Подключись к интернету и попробуй снова.';
+    return;
     queueTeamCloudSync({
       class_group:_pendingClass, name:_pendingTeam,
       created_by:localTeam?.createdBy || _pendingLogin,
@@ -1932,11 +1986,10 @@ async function login() {
   _pendingLogin = u;
   if (u === 'Mopsik') { enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик'}); return; }
   // If profile already complete — skip onboarding
-  const prev = loadProfile(u);
-  if (prev && prev.classGroup && prev.team && prev.displayName) {
-    enterApp(prev);
-    return;
-  }
+  let prev;
+  try { prev = await restoreTeamMembership(u); }
+  catch(e) { document.getElementById('loginerr').textContent='Нет связи с базой. Попробуй снова.'; return; }
+  if (prev) { enterApp(prev); return; }
   // Suggest class from USER_META if present
   const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
   if (meta && meta.class_group) {
@@ -2225,12 +2278,13 @@ async function page(name, btn) {
     const allSubs = Object.entries(getSubs()).sort((a,b)=>new Date(b[1].submittedAt||0)-new Date(a[1].submittedAt||0));
     c.innerHTML = `<h2 class="section-title">Проверка</h2><p class="muted">Проверка решений и отметки по задачам.</p>
       <h3>Отметки выполнения задач</h3><div class="review-card"><label for="progressStudent">Ученик</label><select id="progressStudent" onchange="renderMentorProgressTasks()">${users.filter(u=>u!=='Mopsik').map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('')}</select><div id="mentorProgressTasks"></div></div>
-      <h3>Участники</h3>${users.filter(u=>u!=='Mopsik').map(u=>`<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} отправок</span></div>`).join('')}
+      <h3>Команды</h3><div id="adminTeams"></div><h3>Участники</h3>${users.filter(u=>u!=='Mopsik').map(u=>`<div class="rank"><div class="rank-main">${avatarHtml(u)}<b>${esc(u)}</b></div><span>${Object.values(getSubs()).filter(s=>s.user===u).length} отправок</span></div>`).join('')}
       <h3>Решения на проверку</h3>${allSubs.map(([k,v])=>`<div class="review-card"><div class="rank-main">${avatarHtml(v.user)}<b>${esc(v.user)} · ${esc(v.title)}</b></div><p>${esc(v.text||'Текстового решения нет.')}</p>
       ${(v.photoUrl||v.photoData)?`<a href="${v.photoUrl||v.photoData}" target="_blank" rel="noopener"><img src="${v.photoUrl||v.photoData}" alt="Фото решения" style="display:block;width:auto;max-width:100%;max-height:520px;object-fit:contain;border-radius:12px;margin:10px 0"></a>`:''}
       <div class="muted">Статус: ${statusLabel(v.status)}</div><label>Результат проверки</label><select id="status-${esc(k)}"><option value="pending" ${!v.status||v.status==='pending'?'selected':''}>Ожидает проверки</option><option value="correct" ${v.status==='correct'?'selected':''}>Правильно</option><option value="wrong" ${v.status==='wrong'?'selected':''}>Неправильно</option><option value="partial" ${v.status==='partial'?'selected':''}>Частично верно</option></select>
       <label>Комментарий</label><textarea id="comment-${esc(k)}">${esc(v.comment||'')}</textarea><button onclick="reviewSubmission('${esc(k)}')">Сохранить проверку</button></div>`).join('') || '<p class="muted">Пока решений нет.</p>'}`;
     renderMentorProgressTasks();
+    renderAdminTeams();
     return;
   }
   c.innerHTML = '<p class="muted">Эта страница недоступна.</p>';
@@ -4152,11 +4206,11 @@ function readSession() {
   } catch (e) { return null; }
 }
 
-function tryAutoLogin() {
+async function tryAutoLogin() {
   const s = readSession();
   if (!s) return;
   if (!Object.prototype.hasOwnProperty.call(USER_PASSWORDS, s.login)) { clearSession(); return; }
-  const prev = loadProfile(s.login);
+  const prev = await restoreTeamMembership(s.login).catch(()=>null);
   if (prev && prev.classGroup && prev.team && prev.displayName) {
     enterApp(prev);
     return;
