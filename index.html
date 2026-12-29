@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Math Games 8 — подготовка</title>
+<title>Math Games 7–8 — подготовка</title>
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#69758b;--blue:#4263eb;--line:#e7eaf2;--green:#15966a;--amber:#d97706;--red:#dc2626}
 [data-theme="dark"]{--bg:#111827;--card:#1f2937;--ink:#f3f4f6;--muted:#aab4c5;--line:#374151;--blue:#718bff;--green:#34d399;--amber:#fbbf24;--red:#f87171}
@@ -207,20 +207,87 @@ button, .filelabel { min-height: 44px; }
 .interactive-panel{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;background:var(--card)}
 .interactive-panel h3{margin:0 0 8px}
 
+
+/* Onboarding steps */
+#login h1{font-size:26px}
+#classTabs .topic-tab{min-width:64px;text-align:center}
+#classTabs .topic-tab.active{background:var(--blue);color:#fff}
+#teamList button{justify-content:space-between}
+
 </style>
+
+<link rel="manifest" href="data:application/manifest+json,{"name":"Math%20Games%207%E2%80%938","short_name":"MathGames","start_url":".","display":"standalone","background_color":"%23f4f6fb","theme_color":"%234263eb","lang":"ru","icons":[{"src":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20128%20128%27%3E%3Crect%20width%3D%27128%27%20height%3D%27128%27%20rx%3D%2724%27%20fill%3D%27%234263eb%27%2F%3E%3Ctext%20x%3D%2764%27%20y%3D%2782%27%20text-anchor%3D%27middle%27%20font-size%3D%2764%27%20fill%3D%27white%27%20font-family%3D%27Arial%27%3EM%3C%2Ftext%3E%3C%2Fsvg%3E","sizes":"128x128","type":"image/svg+xml"}]}">
+<meta name="theme-color" content="#4263eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Games">
+
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">✦ <span>MATH</span> GAMES 8</div><span class="pill">Подготовка к математическим играм</span></header>
+<header class="top"><div class="brand">✦ <span>MATH</span> GAMES 7–8</div><span class="pill">Подготовка к мат. играм</span></header>
 <section id="login" class="card login">
- <div class="pill">УЧЕБНАЯ ПЛАТФОРМА · 8 КЛАСС</div><h1>Добро пожаловать!</h1><p class="muted">Войди, чтобы продолжить подготовку.</p>
- <label>Логин</label><input id="username" autocomplete="username" placeholder="Введите логин">
- <label>Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль">
- <button id="loginButton" type="button" style="width:100%;margin-top:18px">Войти</button>
- <div id="loginerr" class="muted" style="margin-top:10px"></div>
+<div class="news" role="note" aria-label="📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik."><div><span>📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik.</span><span aria-hidden="true">📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik.</span></div></div>
+<style>.news{width:100%;box-sizing:border-box;overflow:hidden;background:#000;color:#fff;border-radius:16px;padding:18px 0;margin:0 0 18px;font-weight:800;font-size:19px;white-space:nowrap;box-shadow:0 0 22px #7c3aed80}
+.news>div{display:inline-flex;animation:run 24s linear infinite}.news span{padding-right:80px}.news:hover>div{animation-play-state:paused}
+@keyframes run{to{transform:translateX(-50%)}}</style>
+
+ <div class="pill">УЧЕБНАЯ ПЛАТФОРМА · 7–8 КЛАСС</div>
+ <div id="stepAuth">
+  <h1>Добро пожаловать!</h1>
+  <p class="muted">Введи свой код (логин) и пароль.</p>
+  <label>Логин / код</label><input id="username" autocomplete="username" placeholder="например guest7.1.01">
+  <label>Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль">
+  <button id="loginButton" type="button" style="width:100%;margin-top:18px">Далее</button>
+  <div id="loginerr" class="muted" style="margin-top:10px"></div>
+  <div class="about"><b>🎓 Что мы здесь делаем</b><p>Готовимся к математическим играм среди 7 и 8 классов: разбираем теорию, решаем задачи с подсказками и задачу дня, тренируемся в играх и собираем команды.</p>
+  <div class="key">🔑 Логин и пароль спрашивайте у своих классных руководителей. Они выданы 30.12.2026.</div></div>
+ </div>
+ <div id="stepClass" class="hidden">
+  <h1>Выбери класс</h1>
+  <p class="muted">Коды раздаются по параллелям. Укажи свой класс.</p>
+  <div class="topic-tabs" style="margin:16px 0" id="classTabs">
+   <button type="button" class="topic-tab" data-class="7.1" onclick="pickClass('7.1')">7.1</button>
+   <button type="button" class="topic-tab" data-class="7.2" onclick="pickClass('7.2')">7.2</button>
+   <button type="button" class="topic-tab" data-class="7.3" onclick="pickClass('7.3')">7.3</button>
+   <button type="button" class="topic-tab" data-class="7.4" onclick="pickClass('7.4')">7.4</button>
+   <button type="button" class="topic-tab" data-class="7.5" onclick="pickClass('7.5')">7.5</button>
+   <button type="button" class="topic-tab" data-class="8.1" onclick="pickClass('8.1')">8.1</button>
+   <button type="button" class="topic-tab" data-class="8.2" onclick="pickClass('8.2')">8.2</button>
+   <button type="button" class="topic-tab" data-class="8.3" onclick="pickClass('8.3')">8.3</button>
+   <button type="button" class="topic-tab" data-class="8.4" onclick="pickClass('8.4')">8.4</button>
+   <button type="button" class="topic-tab" data-class="8.5" onclick="pickClass('8.5')">8.5</button>
+  </div>
+  <button class="ghost" type="button" onclick="backToAuth()">← Назад</button>
+  <div id="classerr" class="muted" style="margin-top:10px"></div>
+ </div>
+ <div id="stepTeam" class="hidden">
+  <h1>Команда</h1>
+  <p class="muted">Выбери свою команду или создай новую.</p>
+  <div id="teamList" style="margin:12px 0;max-height:220px;overflow:auto"></div>
+  <label>Или создай новую команду</label>
+  <div class="row">
+   <input id="newTeamName" class="grow" placeholder="Название команды">
+   <button type="button" class="secondary" onclick="createTeam()">Создать</button>
+  </div>
+  <button class="ghost" type="button" style="margin-top:12px" onclick="backToClass()">← Назад</button>
+  <div id="teamerr" class="muted" style="margin-top:10px"></div>
+ </div>
+ <div id="stepName" class="hidden">
+  <h1>Твоё имя</h1>
+  <p class="muted">Как тебя показывать в рейтинге и команде?</p>
+  <label>Имя (или ник)</label>
+  <input id="displayName" placeholder="Например: Аня К.">
+  <button type="button" style="width:100%;margin-top:18px" onclick="finishOnboarding()">Войти в кабинет</button>
+  <button class="ghost" type="button" style="margin-top:8px" onclick="backToTeam()">← Назад</button>
+  <div id="nameerr" class="muted" style="margin-top:10px"></div>
+ </div>
 </section>
 <section id="app" class="hidden">
- <div class="row" style="margin-bottom:18px"><div><div class="muted" id="welcome">Личный кабинет</div><h1 style="margin:0">Тренировочный центр</h1></div><div class="grow"></div><span class="pill" id="rolepill">Ученик</span><button class="ghost" onclick="logout()">Выйти</button></div>
+ <div class="row" style="margin-bottom:18px"><div><div class="muted" id="welcome">Личный кабинет</div><h1 style="margin:0">Тренировочный центр</h1></div><div class="grow"></div><span class="pill" id="rolepill">Ученик</span>
+<button class="secondary hidden" id="installAppBtn" type="button" onclick="installPWA()">Скачать приложение</button>
+<button class="ghost" type="button" onclick="ensureNotifPermission().then(ok=>ok&&toast('Уведомления включены'))">🔔</button>
+<button class="ghost" onclick="logout()">Выйти</button></div>
  <div class="layout">
   <nav class="card nav">
    <button class="active" data-page="home" onclick="page('home',this)">⌂ Главная</button>
@@ -234,11 +301,17 @@ button, .filelabel { min-height: 44px; }
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
    <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
    <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка</button>
+   <button id="notifnav" data-page="notifadmin" onclick="page('notifadmin',this)" class="hidden">🔔 Уведомления</button>
   </nav>
   <main class="card content" id="content"></main>
  </div>
 </section>
 </div>
+<div id="installBanner" class="cloud-warning hidden" style="border-color:#4263eb;background:#e8edff;color:#304fc5" role="status">
+Можно установить Math Games как приложение на телефон (Android / Chrome).
+<button type="button" class="secondary" style="margin-left:8px" onclick="installPWA()">Установить</button>
+</div>
+
 <div id="cloudWarning" class="cloud-warning hidden" role="status">ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Решения пока сохраняются на этом устройстве и отправятся в облако после восстановления соединения.</div>
 
 <canvas id="confetti-canvas"></canvas>
@@ -247,17 +320,369 @@ button, .filelabel { min-height: 44px; }
 
 <script>
 const USER_PASSWORDS = Object.freeze({
-  Zhuravl: 'Sbori1',
-  Tublenus: 'Sbori415',
-  MaksimYabl: 'Sbori106',
-  Amiev_amievich: 'Sbori411',
-  Guest1: 'Mopsik123',
-  Guest2: '12345',
-  Mopsik: 'Mopsik123',
-  Yuriy: '411'
+  "guest7.1.01": "MP46f85bef",
+  "guest7.1.02": "MP13913d34",
+  "guest7.1.03": "MPa2374ac4",
+  "guest7.1.04": "MP231590f9",
+  "guest7.1.05": "MP391b2566",
+  "guest7.1.06": "MPc513bc50",
+  "guest7.1.07": "MPf7a69a78",
+  "guest7.1.08": "MP8ad53d77",
+  "guest7.1.09": "MPe26da418",
+  "guest7.1.10": "MP098018c1",
+  "guest7.2.01": "MP0790bc63",
+  "guest7.2.02": "MPcdb14891",
+  "guest7.2.03": "MP2ad623d3",
+  "guest7.2.04": "MP44edd8f1",
+  "guest7.2.05": "MP2a0cfa5e",
+  "guest7.2.06": "MP93c1a0fb",
+  "guest7.2.07": "MPb764c2aa",
+  "guest7.2.08": "MPa6adc0c9",
+  "guest7.2.09": "MP961d0f27",
+  "guest7.2.10": "MP22c84c11",
+  "guest7.3.01": "MP9c24c54c",
+  "guest7.3.02": "MP5829dd16",
+  "guest7.3.03": "MP39c85213",
+  "guest7.3.04": "MP91f65724",
+  "guest7.3.05": "MPe62cc90c",
+  "guest7.3.06": "MP5c43d3b3",
+  "guest7.3.07": "MPea24d370",
+  "guest7.3.08": "MPbeb5c07c",
+  "guest7.3.09": "MPb04861dc",
+  "guest7.3.10": "MP01a3685e",
+  "guest7.4.01": "MP04e45b8e",
+  "guest7.4.02": "MP4e6f1f13",
+  "guest7.4.03": "MP5968acb5",
+  "guest7.4.04": "MP789476a6",
+  "guest7.4.05": "MP7bdf3047",
+  "guest7.4.06": "MP486beb91",
+  "guest7.4.07": "MP61a51cd9",
+  "guest7.4.08": "MPaed84003",
+  "guest7.4.09": "MP14148205",
+  "guest7.4.10": "MP02a597ee",
+  "guest7.5.01": "MP60698f6a",
+  "guest7.5.02": "MP2a5a3728",
+  "guest7.5.03": "MP4fa2a93b",
+  "guest7.5.04": "MPb79a27b0",
+  "guest7.5.05": "MPfe77b913",
+  "guest7.5.06": "MPc271136f",
+  "guest7.5.07": "MP4c33b583",
+  "guest7.5.08": "MP7c84262f",
+  "guest7.5.09": "MP83bef53c",
+  "guest7.5.10": "MP531da1ba",
+  "guest8.1.01": "MP7a7e1d65",
+  "guest8.1.02": "MPfc78840c",
+  "guest8.1.03": "MPffc6c239",
+  "guest8.1.04": "MPb5a23b17",
+  "guest8.1.05": "MP855cac07",
+  "guest8.1.06": "MP119aa726",
+  "guest8.1.07": "MP9df5aea8",
+  "guest8.1.08": "MP1314a5bb",
+  "guest8.1.09": "MPa0aba2e3",
+  "guest8.1.10": "MPc4ed9917",
+  "guest8.2.01": "MPc1e61e5e",
+  "guest8.2.02": "MP9dc8ace3",
+  "guest8.2.03": "MP2d0722be",
+  "guest8.2.04": "MPea097fa5",
+  "guest8.2.05": "MP110dbfd0",
+  "guest8.2.06": "MP79ed4b29",
+  "guest8.2.07": "MP05ce273b",
+  "guest8.2.08": "MP2f8d4d40",
+  "guest8.2.09": "MPf8c6518f",
+  "guest8.2.10": "MPada46332",
+  "guest8.3.01": "MP26d846d6",
+  "guest8.3.02": "MP621643c0",
+  "guest8.3.03": "MP3ef662f7",
+  "guest8.3.04": "MPcbfea12a",
+  "guest8.3.05": "MP39a54cee",
+  "guest8.3.06": "MP047022e7",
+  "guest8.3.07": "MP3263b4ce",
+  "guest8.3.08": "MP83b37b1a",
+  "guest8.3.09": "MPf7c3b4aa",
+  "guest8.3.10": "MP8a14e664",
+  "guest8.4.01": "MP6c0f07fc",
+  "guest8.4.02": "MP62e94584",
+  "guest8.4.03": "MP7b4daac5",
+  "guest8.4.04": "MPee11b9f4",
+  "guest8.4.05": "MPda60d55e",
+  "guest8.4.06": "MPa74961e0",
+  "guest8.4.07": "MP8194b201",
+  "guest8.4.08": "MPbb1a5a1c",
+  "guest8.4.09": "MP0ce0db61",
+  "guest8.4.10": "MPda597e78",
+  "guest8.5.01": "MPa694abe0",
+  "guest8.5.02": "MP2fd6cb2a",
+  "guest8.5.03": "MP8690a007",
+  "guest8.5.04": "MPea5ee7d0",
+  "guest8.5.05": "MPa1c6453a",
+  "guest8.5.06": "MPaa5b3978",
+  "guest8.5.07": "MP6faf6cc5",
+  "guest8.5.08": "MPba7b81be",
+  "guest8.5.09": "MPffa4beda",
+  "guest8.5.10": "MP3d189a9f",
+  "Zhuravl": "Sbori1",
+  "Tublenus": "Sbori415",
+  "MaksimYabl": "Sbori106",
+  "Amiev_amievich": "Sbori411",
+  "Guest1": "Mopsik123",
+  "Guest2": "12345",
+  "Mopsik": "Mopsik123",
+  "Yuriy": "411",
 });
+const USER_META = Object.freeze({
+  "guest7.1.01": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.02": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.03": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.04": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.05": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.06": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.07": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.08": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.09": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.1.10": {"grade": 7, "class_group": "7.1", "suggested": true},
+  "guest7.2.01": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.02": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.03": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.04": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.05": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.06": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.07": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.08": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.09": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.2.10": {"grade": 7, "class_group": "7.2", "suggested": true},
+  "guest7.3.01": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.02": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.03": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.04": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.05": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.06": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.07": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.08": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.09": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.3.10": {"grade": 7, "class_group": "7.3", "suggested": true},
+  "guest7.4.01": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.02": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.03": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.04": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.05": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.06": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.07": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.08": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.09": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.4.10": {"grade": 7, "class_group": "7.4", "suggested": true},
+  "guest7.5.01": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.02": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.03": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.04": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.05": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.06": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.07": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.08": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.09": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest7.5.10": {"grade": 7, "class_group": "7.5", "suggested": true},
+  "guest8.1.01": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.02": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.03": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.04": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.05": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.06": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.07": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.08": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.09": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.1.10": {"grade": 8, "class_group": "8.1", "suggested": true},
+  "guest8.2.01": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.02": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.03": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.04": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.05": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.06": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.07": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.08": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.09": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.2.10": {"grade": 8, "class_group": "8.2", "suggested": true},
+  "guest8.3.01": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.02": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.03": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.04": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.05": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.06": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.07": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.08": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.09": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.3.10": {"grade": 8, "class_group": "8.3", "suggested": true},
+  "guest8.4.01": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.02": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.03": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.04": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.05": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.06": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.07": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.08": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.09": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.4.10": {"grade": 8, "class_group": "8.4", "suggested": true},
+  "guest8.5.01": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.02": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.03": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.04": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.05": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.06": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.07": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.08": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.09": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "guest8.5.10": {"grade": 8, "class_group": "8.5", "suggested": true},
+  "Zhuravl": {"grade": 8, "class_group": "8.1", "admin": false},
+  "Tublenus": {"grade": 8, "class_group": "8.1", "admin": false},
+  "MaksimYabl": {"grade": 8, "class_group": "8.1", "admin": false},
+  "Amiev_amievich": {"grade": 8, "class_group": "8.1", "admin": false},
+  "Guest1": {"grade": 8, "class_group": "8.1", "admin": false},
+  "Guest2": {"grade": 8, "class_group": "8.1", "admin": false},
+  "Mopsik": {"grade": 8, "class_group": "8.1", "admin": true},
+  "Yuriy": {"grade": 8, "class_group": "8.1", "admin": false},
+});
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+
 const users = Object.keys(USER_PASSWORDS);
+
 let current = '';
+let currentProfile = null; // {login, grade, classGroup, team, displayName}
+const CLASS_GROUPS = ['7.1','7.2','7.3','7.4','7.5','8.1','8.2','8.3','8.4','8.5'];
+
+function getTeamsStore() {
+  return JSON.parse(localStorage.getItem('math_teams_v2') || '{}');
+}
+function saveTeamsStore(st) {
+  localStorage.setItem('math_teams_v2', JSON.stringify(st));
+}
+function teamsForClass(cg) {
+  const st = getTeamsStore();
+  return st[cg] || {};
+}
+function ensureTeam(cg, teamName, creator) {
+  const st = getTeamsStore();
+  if (!st[cg]) st[cg] = {};
+  if (!st[cg][teamName]) {
+    st[cg][teamName] = { name: teamName, createdBy: creator, createdAt: new Date().toISOString(), members: [] };
+  }
+  saveTeamsStore(st);
+  return st[cg][teamName];
+}
+function addMemberToTeam(cg, teamName, login, displayName) {
+  const st = getTeamsStore();
+  if (!st[cg] || !st[cg][teamName]) return;
+  const m = st[cg][teamName].members || [];
+  if (!m.find(x => x.login === login)) {
+    m.push({ login, displayName, joinedAt: new Date().toISOString() });
+    st[cg][teamName].members = m;
+    saveTeamsStore(st);
+  }
+}
+function saveProfile(p) {
+  currentProfile = p;
+  localStorage.setItem('math_profile2_' + p.login, JSON.stringify(p));
+}
+function loadProfile(login) {
+  try { return JSON.parse(localStorage.getItem('math_profile2_' + login) || 'null'); } catch(e) { return null; }
+}
+
+let _pendingLogin = '';
+let _pendingClass = '';
+let _pendingTeam = '';
+
+function showStep(id) {
+  ['stepAuth','stepClass','stepTeam','stepName'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.classList.toggle('hidden', s !== id);
+  });
+}
+function backToAuth() { showStep('stepAuth'); }
+function backToClass() { showStep('stepClass'); }
+function backToTeam() { showStep('stepTeam'); renderTeamList(); }
+
+function pickClass(cg) {
+  _pendingClass = cg;
+  document.querySelectorAll('#classTabs .topic-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.class === cg);
+  });
+  // auto advance
+  setTimeout(() => { showStep('stepTeam'); renderTeamList(); }, 150);
+}
+
+function renderTeamList() {
+  const host = document.getElementById('teamList');
+  if (!host) return;
+  const teams = teamsForClass(_pendingClass);
+  const names = Object.keys(teams);
+  if (!names.length) {
+    host.innerHTML = '<p class="muted">Пока нет команд в этом классе. Создай первую!</p>';
+    return;
+  }
+  host.innerHTML = names.map(n => {
+    const t = teams[n];
+    const cnt = (t.members || []).length;
+    return `<button type="button" class="secondary" style="width:100%;margin:4px 0;text-align:left" onclick="selectTeam('${n.replace(/'/g,"\\'")}')">
+      <b>${esc(n)}</b> <span class="muted">· ${cnt} чел.</span>
+    </button>`;
+  }).join('');
+}
+
+function selectTeam(name) {
+  _pendingTeam = name;
+  showStep('stepName');
+  const prev = loadProfile(_pendingLogin);
+  if (prev && prev.displayName) document.getElementById('displayName').value = prev.displayName;
+}
+
+function createTeam() {
+  const name = (document.getElementById('newTeamName').value || '').trim();
+  const err = document.getElementById('teamerr');
+  if (!name) { err.textContent = 'Введи название команды'; return; }
+  if (name.length > 40) { err.textContent = 'Слишком длинное название'; return; }
+  ensureTeam(_pendingClass, name, _pendingLogin);
+  _pendingTeam = name;
+  err.textContent = '';
+  showStep('stepName');
+}
+
+function finishOnboarding() {
+  const name = (document.getElementById('displayName').value || '').trim();
+  const err = document.getElementById('nameerr');
+  if (!name) { err.textContent = 'Напиши своё имя'; return; }
+  if (!_pendingClass || !_pendingTeam) { err.textContent = 'Вернись и выбери класс и команду'; return; }
+  ensureTeam(_pendingClass, _pendingTeam, _pendingLogin);
+  addMemberToTeam(_pendingClass, _pendingTeam, _pendingLogin, name);
+  const grade = _pendingClass.startsWith('7') ? 7 : 8;
+  const profile = {
+    login: _pendingLogin,
+    grade,
+    classGroup: _pendingClass,
+    team: _pendingTeam,
+    displayName: name
+  };
+  saveProfile(profile);
+  enterApp(profile);
+}
+
+function enterApp(profile) {
+  current = profile.login;
+  saveSession(profile.login);
+  if (profile.grade === 7) selectedTopicId = 'g7-logic-start';
+  else if (!selectedTopicId || String(selectedTopicId).startsWith('g7-')) selectedTopicId = 'induction-algebra-2026-12-27';
+  currentProfile = profile;
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  const welcomeName = profile.displayName || profile.login;
+  document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + profile.classGroup + ' · ' + profile.team;
+  document.getElementById('rolepill').textContent = profile.grade === 7 ? '7 класс' : '8 класс';
+  document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
+  const nn=document.getElementById('notifnav'); if(nn) nn.classList.toggle('hidden', profile.login !== 'Mopsik');
+  applyTheme();
+  cloudAvailable = false;
+  setCloudWarning(false);
+  page('home', document.querySelector('[data-page=home]'));
+  connectCloud(profile.login);
+}
+
 // Supabase cloud sync. Anonymous Auth must be enabled in Supabase Auth settings.
 const SUPABASE_URL = 'https://aczdqgxddbskiqufitez.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ObufXGBYXm2dGN-pSmvtUQ_DxyuhLnt';
@@ -457,6 +882,377 @@ function levelClass(level) {
 }
 
 // Удобная структура тем с датами (можно легко добавлять новые темы)
+
+const GRADE7_TOPICS = [
+  {
+    id: 'g7-logic-start',
+    grade: 7,
+    title: 'Логика: верно и неверно',
+    date: '29.12.2026',
+    description: 'Утверждения, «и / или / не», таблицы истинности. Основа для доказательств.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. Что такое утверждение</h3>
+        <p>Утверждение — фраза, про которую можно сказать: <b>верно</b> или <b>неверно</b>.</p>
+        <div class="notice">«2 + 2 = 4» — верно. «Все кошки умеют летать» — неверно. «Закрой окно» — это не утверждение (приказ).</div>
+      </div>
+      <div class="item">
+        <h3>2. Связки «и», «или», «не»</h3>
+        <div class="theory-step"><b>Не</b> (отрицание): меняет верно ↔ неверно.</div>
+        <div class="theory-step"><b>И</b>: верно только если <i>оба</i> части верны.</div>
+        <div class="theory-step"><b>Или</b>: верно, если верна <i>хотя бы одна</i> часть.</div>
+        <div class="formula-box math">A и B ·· A или B ·· не A</div>
+      </div>
+      <div class="item">
+        <h3>3. Таблица истинности (маленькая)</h3>
+        <p>Строим все комбинации «верно/неверно» для A и B:</p>
+        <div class="formula-box" style="overflow:auto">
+          <table class="rating-table" style="display:table;min-width:0">
+            <tr><th>A</th><th>B</th><th>A и B</th><th>A или B</th><th>не A</th></tr>
+            <tr><td>В</td><td>В</td><td>В</td><td>В</td><td>Н</td></tr>
+            <tr><td>В</td><td>Н</td><td>Н</td><td>В</td><td>Н</td></tr>
+            <tr><td>Н</td><td>В</td><td>Н</td><td>В</td><td>В</td></tr>
+            <tr><td>Н</td><td>Н</td><td>Н</td><td>Н</td><td>В</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="item">
+        <h3>4. Зачем это в олимпиадах</h3>
+        <p>Многие задачи — «докажи, что всегда так» или «найди, когда бывает». Логика помогает не путать «всегда» и «иногда».</p>
+        <p class="muted">Позже (8 класс) из этого вырастут доказательства по индукции и аккуратные разборы случаев.</p>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Проверь связку</h3>
+        <p class="muted">Выбери значения A и B — увидишь результат «и / или / не».</p>
+        <div class="row">
+          <label style="margin:0">A:</label>
+          <select id="logA" style="width:auto" onchange="logicPlay()"><option value="1">Верно</option><option value="0">Неверно</option></select>
+          <label style="margin:0">B:</label>
+          <select id="logB" style="width:auto" onchange="logicPlay()"><option value="1">Верно</option><option value="0">Неверно</option></select>
+        </div>
+        <p style="margin-top:10px"><b>A и B</b> = <span id="logAnd">—</span> · <b>A или B</b> = <span id="logOr">—</span> · <b>не A</b> = <span id="logNot">—</span></p>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Утверждение или нет?</h3>
+        <p id="logQ" class="muted">Нажми «Новый вопрос»</p>
+        <div class="row">
+          <button type="button" class="secondary" onclick="logicIsStatement(true)">Это утверждение</button>
+          <button type="button" class="secondary" onclick="logicIsStatement(false)">Не утверждение</button>
+          <button type="button" class="ghost" onclick="logicNewQ()">Новый вопрос</button>
+        </div>
+        <p id="logOut"></p>
+      </div>
+    `
+  },
+  {
+    id: 'g7-divisibility',
+    grade: 7,
+    title: 'Делимость и остатки',
+    date: '29.12.2026',
+    description: 'Признаки делимости, остатки, сравнение «одинаковый остаток». Подготовка к сравнениям по модулю.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. Деление с остатком</h3>
+        <p>Любое целое <span class="math">a</span> можно записать так:</p>
+        <div class="formula-box math">a = m · q + r, &nbsp; где 0 ≤ r &lt; m</div>
+        <p><span class="math">r</span> — <b>остаток</b>, <span class="math">q</span> — неполное частное. Пример: 17 = 5 · 3 + 2, остаток 2.</p>
+      </div>
+      <div class="item">
+        <h3>2. Признаки делимости (быстро)</h3>
+        <div class="theory-step"><b>На 2:</b> последняя цифра чётная.</div>
+        <div class="theory-step"><b>На 5:</b> последняя цифра 0 или 5.</div>
+        <div class="theory-step"><b>На 10:</b> последняя цифра 0.</div>
+        <div class="theory-step"><b>На 3 и на 9:</b> сумма цифр делится на 3 (на 9).</div>
+        <div class="theory-step"><b>На 4:</b> две последние цифры образуют число, делящееся на 4.</div>
+      </div>
+      <div class="item">
+        <h3>3. Одинаковый остаток</h3>
+        <p>Если при делении на <span class="math">m</span> у чисел <span class="math">a</span> и <span class="math">b</span> один и тот же остаток, то их разность делится на <span class="math">m</span>.</p>
+        <div class="formula-box math">17 и 12 дают остаток 2 при делении на 5 → 17 − 12 = 5</div>
+        <p class="muted">В 8 классе это станет записью <span class="math">a ≡ b (mod m)</span> — сравнения по модулю.</p>
+      </div>
+      <div class="item">
+        <h3>4. Чётность</h3>
+        <p>Чётное · чётное = чётное, нечётное · нечётное = нечётное, сумма двух нечётных — чётная. Это уже «арифметика остатков по модулю 2».</p>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Остаток</h3>
+        <div class="row">
+          <input id="g7modA" type="number" value="17" style="max-width:100px">
+          <span>mod</span>
+          <input id="g7modM" type="number" value="5" style="max-width:80px">
+          <button type="button" class="secondary" onclick="g7modCalc()">Посчитать</button>
+          <b id="g7modOut"></b>
+        </div>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Признак делимости</h3>
+        <div class="row">
+          <input id="g7divN" type="number" value="234" style="max-width:120px">
+          <select id="g7divBy" style="width:auto"><option value="2">на 2</option><option value="3">на 3</option><option value="4">на 4</option><option value="5">на 5</option><option value="9">на 9</option><option value="10">на 10</option></select>
+          <button type="button" class="secondary" onclick="g7divCheck()">Проверить</button>
+        </div>
+        <p id="g7divOut" class="muted"></p>
+      </div>
+    `
+  },
+  {
+    id: 'g7-combo-start',
+    grade: 7,
+    title: 'Комбинаторика: начало',
+    date: '29.12.2026',
+    description: 'Правило произведения и суммы, перестановки, простые сочетания. Без тяжёлых формул.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. Правило произведения</h3>
+        <p>Если выбор делается в несколько шагов подряд, число способов — <b>произведение</b> чисел вариантов на каждом шаге.</p>
+        <div class="formula-box math">3 рубашки × 4 брюк = 12 комплектов</div>
+      </div>
+      <div class="item">
+        <h3>2. Правило суммы</h3>
+        <p>Если способы <b>не пересекаются</b> (или то, или другое), числа вариантов <b>складывают</b>.</p>
+      </div>
+      <div class="item">
+        <h3>3. Перестановки</h3>
+        <p>Сколько порядков у <span class="math">n</span> разных предметов: <span class="math">n! = 1·2·…·n</span>.</p>
+        <div class="formula-box math">3 книги → 3 · 2 · 1 = 6 порядков</div>
+      </div>
+      <div class="item">
+        <h3>4. Сочетания (маленькие)</h3>
+        <p>Выбрать <span class="math">k</span> из <span class="math">n</span> <b>без порядка</b>: сначала можно посчитать перестановки выбранных и разделить на <span class="math">k!</span>.</p>
+        <div class="formula-box math">C(5,2) = 5·4 / 2 = 10</div>
+        <p class="muted">В 8 классе появятся полные формулы, треугольник Паскаля и бином Ньютона.</p>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Правило произведения</h3>
+        <div class="row">
+          <input id="g7cA" type="number" value="3" style="max-width:70px"> ×
+          <input id="g7cB" type="number" value="4" style="max-width:70px"> ×
+          <input id="g7cC" type="number" value="1" style="max-width:70px">
+          <button type="button" class="secondary" onclick="g7comboMul()">=</button>
+          <b id="g7cOut"></b>
+        </div>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Факториал и C(n,k)</h3>
+        <div class="row">
+          <span>n=</span><input id="g7fn" type="number" value="5" style="max-width:70px">
+          <span>k=</span><input id="g7fk" type="number" value="2" style="max-width:70px">
+          <button type="button" class="secondary" onclick="g7comboCK()">Считать</button>
+        </div>
+        <p id="g7fOut" class="muted"></p>
+      </div>
+    `
+  },
+  {
+    id: 'g7-equations',
+    grade: 7,
+    title: 'Уравнения и разбор случаев',
+    date: '29.12.2026',
+    description: 'Линейные уравнения, модуль как «два случая», аккуратный перебор.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. Линейное уравнение</h3>
+        <p>Цель — найти все <span class="math">x</span>, при которых равенство верно. Переносим слагаемые, делим обе части на одно и то же ненулевое число.</p>
+      </div>
+      <div class="item">
+        <h3>2. Разбор случаев</h3>
+        <p>Если в условии есть «или», модуль, или «натуральное n ≤ 10», часто проще <b>разобрать случаи</b>, чем искать одну общую формулу.</p>
+        <div class="notice">Пример: |x| = 3 → два случая: x = 3 и x = −3.</div>
+      </div>
+      <div class="item">
+        <h3>3. Связь с логикой</h3>
+        <p>«Показать, что всегда» = проверить все возможные случаи (или найти общий аргумент). «Найти все» = не пропустить случай и не добавить лишний.</p>
+        <p class="muted">В 8 классе разбор случаев сочетается с индукцией и сравнениями по модулю.</p>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Линейное ax+b=c</h3>
+        <div class="row">
+          <input id="g7eqA" type="number" value="2" style="max-width:70px">x +
+          <input id="g7eqB" type="number" value="3" style="max-width:70px"> =
+          <input id="g7eqC" type="number" value="11" style="max-width:70px">
+          <button type="button" class="secondary" onclick="g7eqSolve()">x = ?</button>
+          <b id="g7eqOut"></b>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 'g7-geom-plane',
+    grade: 7,
+    title: 'Геометрия на плоскости: старт',
+    date: '29.12.2026',
+    description: 'Углы, сумма в треугольнике, равенство треугольников, простой периметр и площадь.',
+    theoryHtml: `
+      <div class="item">
+        <h3>1. Углы</h3>
+        <p>Развёрнутый угол — 180°. Смежные в сумме 180°, вертикальные равны.</p>
+      </div>
+      <div class="item">
+        <h3>2. Треугольник</h3>
+        <div class="formula-box math">Сумма углов треугольника = 180°</div>
+        <p>Внешний угол равен сумме двух внутренних, с ним не смежных.</p>
+      </div>
+      <div class="item">
+        <h3>3. Равенство треугольников (кратко)</h3>
+        <p>По двум сторонам и углу между ними; по стороне и двум прилежащим углам; по трём сторонам.</p>
+      </div>
+      <div class="item">
+        <h3>4. Площадь и периметр</h3>
+        <p>Периметр — сумма сторон. Площадь прямоугольника <span class="math">a·b</span>, треугольника <span class="math">(1/2)·a·h</span>.</p>
+        <p class="muted">В 8 классе — подобие, фалес, более сложные площади и олимпиадная геометрия.</p>
+      </div>
+      <div class="interactive-panel">
+        <h3>Интерактив · Третий угол</h3>
+        <div class="row">
+          <span>∠A</span><input id="g7angA" type="number" value="40" style="max-width:70px">
+          <span>∠B</span><input id="g7angB" type="number" value="60" style="max-width:70px">
+          <button type="button" class="secondary" onclick="g7angC()">∠C = ?</button>
+          <b id="g7angOut"></b>
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 'g7-olymp-bridge',
+    grade: 7,
+    title: 'Олимпиадный мост → 8 класс',
+    date: '29.12.2026',
+    description: 'Задачи «на вырост»: аккуратный перебор, инварианты на пальцах, суммы, которые позже докажут индукцией.',
+    theoryHtml: `
+      <div class="item">
+        <h3>Зачем этот блок</h3>
+        <p>Здесь задачи уже ближе к муниципальному уровню, но без формальной индукции и модульной арифметики. Ты учишься <b>структуре решения</b>: база / случаи / оценка.</p>
+      </div>
+      <div class="item">
+        <h3>Что перейдёт в 8 класс</h3>
+        <div class="theory-step">Суммы 1+2+…+n и подобные — через индукцию.</div>
+        <div class="theory-step">Остатки и последние цифры — через сравнения по модулю.</div>
+        <div class="theory-step">Подсчёт с ограничениями — через сочетания и Паскаля.</div>
+      </div>
+      <div class="notice">Решай с полным текстом: «что дано → идея → шаги → ответ/вывод». Так проще потом писать индукционные доказательства.</div>
+    `
+  }
+];
+
+
+const GRADE7_TASKS = [
+  // --- logic ---
+  {id: 7001, topicId: 'g7-logic-start', grade: 7, title: 'Утверждение или нет', level: 'Базовый', points: 8,
+   text: 'Какие из фраз являются утверждениями? 1) «5 &gt; 3» 2) «Реши пример» 3) «Москва — столица России» 4) «Как тебя зовут?»',
+   theory: 'Утверждение можно оценить как верное или неверное.',
+   hints: ['Приказы и вопросы — не утверждения.', 'Факты и равенства — утверждения.', 'Утверждения: 1 и 3.']},
+  {id: 7002, topicId: 'g7-logic-start', grade: 7, title: 'Таблица «и»', level: 'Средний', points: 12,
+   text: 'Заполни: при каких A и B выражение «A и (не B)» истинно? Перечисли все пары (A,B) из {верно, неверно}.',
+   theory: 'Сначала не B, потом «и».',
+   hints: ['не B верно, когда B неверно.', 'A тоже должно быть верно.', 'Единственная пара: A верно, B неверно.']},
+  {id: 7003, topicId: 'g7-logic-start', grade: 7, title: 'Всегда или иногда', level: 'Олимпиадный', points: 25,
+   text: 'Верно ли, что если «A или B» истинно и «не A» истинно, то B обязательно истинно? Ответ обоснуй таблицей или словами.',
+   theory: 'Используй определение «или».',
+   hints: ['Из «A или B» и ложности A следует истинность B.', 'Это один из стандартных логических шагов.', 'Да, B истинно.']},
+  {id: 7004, topicId: 'g7-logic-start', grade: 7, title: 'Три утверждения', level: 'Олимпиадный+', points: 35,
+   text: 'На столе три карточки. На каждой написано утверждение про карточки: (1) «Все карточки лживые» (2) «Ровно одна карточка правдивая» (3) «Ровно две карточки правдивые». Какая карточка может быть правдивой? Разбери случаи.',
+   theory: 'Предположи, что одна конкретная правдива, и проверь противоречия.',
+   hints: ['Если (1) правдива — все лживые, противоречие.', 'Если (3) правдива — правдивых две, но тогда хотя бы ещё одна правдива.', 'Согласуется вариант с (2).']},
+  // --- divisibility ---
+  {id: 7010, topicId: 'g7-divisibility', grade: 7, title: 'Остаток от 100', level: 'Базовый', points: 8,
+   text: 'Найди остаток от деления 100 на 7.',
+   theory: '100 = 7·14 + 2.',
+   hints: ['7·14 = 98.', '100 − 98 = 2.', 'Остаток 2.']},
+  {id: 7011, topicId: 'g7-divisibility', grade: 7, title: 'Признак на 9', level: 'Средний', points: 12,
+   text: 'Делится ли 2583 на 9? Ответ поясни через сумму цифр.',
+   theory: 'Признак: сумма цифр.',
+   hints: ['2+5+8+3 = 18.', '18 делится на 9.', 'Да, делится.']},
+  {id: 7012, topicId: 'g7-divisibility', grade: 7, title: 'Одинаковый остаток', level: 'Олимпиадный', points: 28,
+   text: 'Числа 35 и 56 дают одинаковый остаток при делении на n (n &gt; 1). Найди все такие n.',
+   theory: 'Разность делится на n.',
+   hints: ['56 − 35 = 21.', 'n — делитель 21, n &gt; 1.', 'n = 3, 7, 21.']},
+  {id: 7013, topicId: 'g7-divisibility', grade: 7, title: 'Последняя цифра', level: 'Олимпиадный', points: 30,
+   text: 'Какая последняя цифра у числа 7^5? (Можно через последние цифры степеней 7.)',
+   theory: 'Следи только за последней цифрой.',
+   hints: ['7, 9, 3, 1, затем цикл длины 4.', 'Показатель 5 → позиция 1 в цикле после 4.', 'Последняя цифра 7.']},
+  {id: 7014, topicId: 'g7-divisibility', grade: 7, title: 'Чётность суммы', level: 'Олимпиадный+', points: 40,
+   text: 'В ряд записаны 10 целых чисел. Известно, что сумма любых двух соседних — чётная. Докажи, что все 10 чисел одной чётности (все чётные или все нечётные).',
+   theory: 'Сумма чётная ↔ слагаемые одной чётности.',
+   hints: ['Соседи одной чётности.', 'По цепочке все совпадают с первым.', 'Индукция «на пальцах» по позиции.']},
+  // --- combo ---
+  {id: 7020, topicId: 'g7-combo-start', grade: 7, title: 'Комплекты одежды', level: 'Базовый', points: 8,
+   text: 'Есть 4 футболки и 3 пары шорт. Сколько различных комплектов «футболка+шорты»?',
+   theory: 'Правило произведения.',
+   hints: ['4 · 3.', 'Ответ 12.']},
+  {id: 7021, topicId: 'g7-combo-start', grade: 7, title: 'Перестановки букв', level: 'Средний', points: 14,
+   text: 'Сколько различных слов (необязательно осмысленных) можно получить перестановкой букв слова «СОК»?',
+   theory: '3 разные буквы.',
+   hints: ['3! = 6.']},
+  {id: 7022, topicId: 'g7-combo-start', grade: 7, title: 'Выбор двух дежурных', level: 'Олимпиадный', points: 26,
+   text: 'Из 8 учеников выбирают 2 дежурных (порядок не важен). Сколькими способами?',
+   theory: 'Сочетания C(8,2).',
+   hints: ['8·7/2.', 'Ответ 28.']},
+  {id: 7023, topicId: 'g7-combo-start', grade: 7, title: 'Маршруты по сетке', level: 'Олимпиадный', points: 32,
+   text: 'Нужно пройти 3 шага вправо и 2 вверх (порядок любой). Сколько кратчайших путей?',
+   theory: 'Выбор позиций для шагов вверх (или вправо).',
+   hints: ['Всего 5 шагов, выбрать 2 места для «вверх».', 'C(5,2) = 10.']},
+  {id: 7024, topicId: 'g7-combo-start', grade: 7, title: 'С ограничением «рядом»', level: 'Олимпиадный+', points: 42,
+   text: 'Сколькими способами посадить 5 разных ребят в ряд, если Аня и Боря должны сидеть рядом?',
+   theory: 'Склейка в блок.',
+   hints: ['Аня+Боря как один блок → 4 объекта.', '4! · 2 (внутри блока).', 'Ответ 48.']},
+  // --- equations ---
+  {id: 7030, topicId: 'g7-equations', grade: 7, title: 'Простое уравнение', level: 'Базовый', points: 8,
+   text: 'Реши уравнение 3x − 5 = 10.',
+   theory: 'Перенос и деление.',
+   hints: ['3x = 15.', 'x = 5.']},
+  {id: 7031, topicId: 'g7-equations', grade: 7, title: 'Модуль', level: 'Средний', points: 14,
+   text: 'Реши |x − 2| = 5.',
+   theory: 'Два случая.',
+   hints: ['x − 2 = 5 или x − 2 = −5.', 'x = 7 или x = −3.']},
+  {id: 7032, topicId: 'g7-equations', grade: 7, title: 'Натуральные корни', level: 'Олимпиадный', points: 28,
+   text: 'Найди все натуральные n, для которых n(n+1) &lt; 30.',
+   theory: 'Перебор небольших n.',
+   hints: ['Проверь n = 1,2,3,4,5,…', 'При n=5 уже 30 нестрого.', 'n = 1,2,3,4.']},
+  {id: 7033, topicId: 'g7-equations', grade: 7, title: 'Два условия', level: 'Олимпиадный+', points: 38,
+   text: 'Найди все целые x такие, что |x| ≤ 3 и x^2 − x − 2 = 0 не обязательно, а именно: x^2 ≤ 4 и x нечётно. Перечисли.',
+   theory: 'Сначала ограничение по квадрату, потом чётность.',
+   hints: ['x^2 ≤ 4 → x ∈ {−2,−1,0,1,2}.', 'Нечётные: −1, 1.', 'Ответ: −1 и 1.']},
+  // --- geometry ---
+  {id: 7040, topicId: 'g7-geom-plane', grade: 7, title: 'Третий угол', level: 'Базовый', points: 8,
+   text: 'В треугольнике углы 50° и 60°. Найди третий.',
+   theory: 'Сумма 180°.',
+   hints: ['180 − 50 − 60 = 70.']},
+  {id: 7041, topicId: 'g7-geom-plane', grade: 7, title: 'Внешний угол', level: 'Средний', points: 14,
+   text: 'В треугольнике углы 40° и 70°. Найди внешний угол при третьей вершине.',
+   theory: 'Внешний = сумма двух внутренних несмежных.',
+   hints: ['Третий угол 70°.']},
+  {id: 7042, topicId: 'g7-geom-plane', grade: 7, title: 'Равнобедренный', level: 'Олимпиадный', points: 28,
+   text: 'В равнобедренном треугольнике угол при вершине 40°. Найди углы при основании.',
+   theory: 'Углы при основании равны.',
+   hints: ['Сумма при основании 140°.', 'По 70°.']},
+  {id: 7043, topicId: 'g7-geom-plane', grade: 7, title: 'Площадь через высоту', level: 'Олимпиадный', points: 30,
+   text: 'Площадь треугольника 24, основание 8. Найди высоту к этому основанию.',
+   theory: 'S = (1/2)·a·h.',
+   hints: ['24 = (1/2)·8·h → h = 6.']},
+  {id: 7044, topicId: 'g7-geom-plane', grade: 7, title: 'Разрезание', level: 'Олимпиадный+', points: 42,
+   text: 'Квадрат разрезали на два равных прямоугольных треугольника. Сторона квадрата 6. Найди площадь одного треугольника и длину гипотенузы (через √).',
+   theory: 'Площадь половины; гипотенуза — диагональ.',
+   hints: ['Площадь треугольника 18.', 'Диагональ 6√2.']},
+  // --- olymp bridge ---
+  {id: 7050, topicId: 'g7-olymp-bridge', grade: 7, title: 'Сумма 1..n руками', level: 'Олимпиадный', points: 30,
+   text: 'Найди сумму 1+2+…+20. Покажи способ без поочерёдного сложения всех слагаемых (парный или формула).',
+   theory: 'Пары (1+20), (2+19), …',
+   hints: ['10 пар по 21.', 'Сумма 210.']},
+  {id: 7051, topicId: 'g7-olymp-bridge', grade: 7, title: 'Инвариант чётности', level: 'Олимпиадный', points: 34,
+   text: 'На доске число 1. Разрешено прибавлять 2 или умножать на 2. Можно ли получить 15? Ответ обоснуй.',
+   theory: 'Следи за чётностью / остатком.',
+   hints: ['Старт нечётный; +2 сохраняет нечётность; ·2 делает чётным.', 'Из чётного +2 даёт чётное, ·2 — чётное.', '15 нечётно, но после первого ·2 всё остаётся чётным — аккуратно разбери пути. Альтернатива: все операции сохраняют возможность… Проще: операции из 1 дают числа вида… Фактически можно: +2 несколько раз. 1+2+2+… Да, 15 = 1+2·7.']},
+  {id: 7052, topicId: 'g7-olymp-bridge', grade: 7, title: 'Оценка суммы', level: 'Олимпиадный+', points: 45,
+   text: 'Докажи, что 1/2 + 1/4 + 1/8 + … + 1/2^n &lt; 1 для любого натурального n.',
+   theory: 'Частичная сумма геометрической прогрессии или «недостача до 1».',
+   hints: ['Сумма = 1 − 1/2^n.', '1 − 1/2^n &lt; 1.', 'Строго меньше.']},
+  {id: 7053, topicId: 'g7-olymp-bridge', grade: 7, title: 'Перебор с условием', level: 'Олимпиадный+', points: 48,
+   text: 'Сколько существует трёхзначных чисел, у которых сумма цифр равна 5 и все цифры ненулевые?',
+   theory: 'Положительные целые x+y+z=5, 1≤x,y,z≤9.',
+   hints: ['Положи x′=x−1 и т.д. → x′+y′+z′=2, x′≥0.', 'C(2+3−1, 2) = C(4,2) = 6? Проверь: (1,1,3) и перестановки.', 'Числа вида перестановок (1,1,3): 3 способа, (1,2,2): 3 способа, итого 6.']}
+];
+
 const topics = [
   {
     id: 'induction-algebra-2026-12-27',
@@ -930,6 +1726,35 @@ const tasks = [
 
 ]; 
 
+
+(function registerGrade7() {
+  for (const t of GRADE7_TOPICS) {
+    if (!topics.find(x => x.id === t.id)) topics.push(t);
+  }
+  for (const t of GRADE7_TASKS) {
+    if (!tasks.find(x => x.id === t.id)) tasks.push(t);
+  }
+  // mark classic topics as grade 8
+  for (const t of topics) {
+    if (t.grade == null) t.grade = 8;
+  }
+  for (const t of tasks) {
+    if (t.grade == null) {
+      const tp = topics.find(x => x.id === t.topicId);
+      t.grade = (tp && tp.grade) || 8;
+    }
+  }
+})();
+
+function currentGrade() {
+  return (currentProfile && currentProfile.grade) || 8;
+}
+
+function topicsForCurrentGrade() {
+  const g = currentGrade();
+  return topics.filter(tp => !tp.daily && !tp.hiddenFromMenu && !(tp.date==='сборка') && (tp.grade === g || (g===8 && tp.grade==null)));
+}
+
 function getTopicById(id) {
   return topics.find(t => t.id === id) || topics[0];
 }
@@ -940,8 +1765,10 @@ function selectTopic(id, pageName) {
 }
 
 function topicSelectorHtml(pageName) {
+  const list = topicsForCurrentGrade();
+  if (!list.find(t => t.id === selectedTopicId) && list[0]) selectedTopicId = list[0].id;
   return `<div class="topic-tabs">
-    ${topics.filter(tp => !tp.daily && !tp.hiddenFromMenu && !(tp.date==='сборка')).map(tp => `<button class="topic-tab ${tp.id === selectedTopicId ? 'active' : ''}" onclick="selectTopic('${tp.id}','${pageName}')">${tp.title} · ${tp.date}</button>`).join('')}
+    ${list.map(tp => `<button class="topic-tab ${tp.id === selectedTopicId ? 'active' : ''}" onclick="selectTopic('${tp.id}','${pageName}')">${tp.title} · ${tp.date}</button>`).join('') || '<span class="muted">Нет тем для твоего класса</span>'}
   </div>`;
 }
 
@@ -971,18 +1798,27 @@ async function login() {
     return;
   }
   document.getElementById('loginerr').textContent = '';
-  current = u;
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('welcome').textContent = 'Привет, ' + u + '!';
-  document.getElementById('rolepill').textContent = 'Ученик';
-  document.getElementById('adminnav').classList.toggle('hidden', u !== 'Mopsik');
-  applyTheme();
-  cloudAvailable = false;
-  setCloudWarning(false);
-  page('home', document.querySelector('[data-page=home]'));
-  connectCloud(u);
+  _pendingLogin = u;
+  if (u === 'Mopsik') { enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик'}); return; }
+  // If profile already complete — skip onboarding
+  const prev = loadProfile(u);
+  if (prev && prev.classGroup && prev.team && prev.displayName) {
+    enterApp(prev);
+    return;
+  }
+  // Suggest class from USER_META if present
+  const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
+  if (meta && meta.class_group) {
+    _pendingClass = meta.class_group;
+  }
+  showStep('stepClass');
+  if (_pendingClass) {
+    document.querySelectorAll('#classTabs .topic-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.class === _pendingClass);
+    });
+  }
 }
+
 
 function withTimeout(promise, ms) {
   return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
@@ -1025,11 +1861,23 @@ document.getElementById('password').addEventListener('keydown', e => {
   if (e.key === 'Enter') login();
 });
 
+try { registerServiceWorker(); } catch(e) {}
+setTimeout(function(){ try { tryAutoLogin(); } catch(e) { console.warn(e); } }, 50);
+setInterval(function(){ try { maybeSendLocalNotifications(); } catch(e) {} }, 60000);
+setTimeout(function(){ try { maybeSendLocalNotifications(); } catch(e) {} }, 5000);
+
+
 function logout() {
+  clearSession();
   current = '';
+  currentProfile = null;
+  _pendingLogin = '';
+  _pendingClass = '';
+  _pendingTeam = '';
   document.getElementById('app').classList.add('hidden');
   document.getElementById('login').classList.remove('hidden');
   document.getElementById('password').value = '';
+  showStep('stepAuth');
 }
 
 async function page(name, btn) {
@@ -1042,8 +1890,52 @@ async function page(name, btn) {
   const myCorrect = mine.filter(x => x.status === 'correct').length;
   const topic = getTopicById(selectedTopicId);
 
+  
   if (name === 'home') {
-    c.innerHTML = `<h2 class="section-title">Главная</h2><p class="muted">Добро пожаловать, ${esc(current)}! Здесь собран твой прогресс.</p>
+    const grade = (currentProfile && currentProfile.grade) || 8;
+    const team = (currentProfile && currentProfile.team) || '—';
+    const cg = (currentProfile && currentProfile.classGroup) || '—';
+    const dname = (currentProfile && currentProfile.displayName) || current;
+
+    if (grade === 7) {
+      c.innerHTML = `<h2 class="section-title">Главная · 7 класс</h2>
+        <p class="muted">Привет, <b>${esc(dname)}</b>! Класс <b>${esc(cg)}</b>, команда <b>${esc(team)}</b>.</p>
+        <div class="stats">
+          <div class="card stat"><strong>${mine.length}</strong><small>Отправлено</small></div>
+          <div class="card stat"><strong>${myCorrect}</strong><small>Верно</small></div>
+          <div class="card stat"><strong>${myPoints}</strong><small>Баллов</small></div>
+        </div>
+        <div class="topic-banner">
+          <div>
+            <h3>Подготовка к математическим играм</h3>
+            <p>Для 7 класса — более простые темы: логика, делимость, комбинаторика-старт, уравнения и геометрия на плоскости.</p>
+          </div>
+          <span class="pill">7 класс</span>
+        </div>
+        <h3>С чего начать</h3>
+        <div class="item">
+          <b>1. Логика и таблицы истинности</b>
+          <p class="muted">Простые утверждения «и / или / не», верно–неверно.</p>
+          <button class="secondary" onclick="selectedTopicId='g7-logic-start';page('theory',document.querySelector('[data-page=theory]'))">Открыть теорию</button>
+        </div>
+        <div class="item">
+          <b>2. Делимость и признаки</b>
+          <p class="muted">На 2, 3, 5, 9, 10. Остатки.</p>
+          <button class="secondary" onclick="selectedTopicId='g7-divisibility';page('theory',document.querySelector('[data-page=theory]'))">Открыть теорию</button>
+        </div>
+        <div class="item">
+          <b>3. Комбинаторика: начало</b>
+          <p class="muted">Правило произведения, перестановки коротких слов, сочетания маленьких чисел.</p>
+          <button class="secondary" onclick="selectedTopicId='g7-combo-start';page('tasks',document.querySelector('[data-page=tasks]'))">Задачи по комбинаторике</button>
+        </div>
+        <div class="notice">Материалы для 7 класса упрощены. Сложные олимпиадные темы 8 класса скрыты в меню, пока ты в 7 параллели.</div>
+        <h3>Последние отправки</h3>
+        ${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}</div></div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
+      return;
+    }
+
+    // 8 класс — текущая главная
+    c.innerHTML = `<h2 class="section-title">Главная</h2><p class="muted">Добро пожаловать, ${esc(dname)}! Класс <b>${esc(cg)}</b>, команда <b>${esc(team)}</b>.</p>
       <div class="stats"><div class="card stat"><strong>${mine.length}</strong><small>Отправлено решений</small></div>
       <div class="card stat"><strong>${myCorrect}</strong><small>Решений проверено верно</small></div>
       <div class="card stat"><strong>${myPoints}</strong><small>Набрано баллов</small></div></div>
@@ -1051,6 +1943,7 @@ async function page(name, btn) {
       <h3>Последние отправки</h3>${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}</div></div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
     return;
   }
+
   if (name === 'theory') {
     c.innerHTML = `<h2 class="section-title">Теория</h2>${topicSelectorHtml('theory')}${topicBannerHtml(topic)}${topic.theoryHtml || '<p class="muted">Материалы пока не добавлены.</p>'}`;
     return;
@@ -1131,15 +2024,27 @@ async function page(name, btn) {
     return;
   }
   if (name === 'rating') {
-    const topicCols = ratingTopics();
-    const ranking = users.map(u => {
+    const g = currentGrade();
+    const topicCols = ratingTopics().filter(tc => {
+      if (tc.id === '__daily__') return true;
+      const tp = topics.find(t => t.id === tc.id);
+      return !tp || tp.grade === g || (g === 8 && (tp.grade == null));
+    });
+    const gradeUsers = users.filter(u => {
+      const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
+      const p = loadProfile(u);
+      const ug = (p && p.grade) || (meta && meta.grade) || 8;
+      return ug === g;
+    });
+    const ranking = gradeUsers.map(u => {
       const arr = subs.filter(x => x.user === u);
       const points = arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
       const perTopic = topicCols.map(tc => countUserTopicStats(u, tc));
       const done = perTopic.reduce((s, x) => s + x.done, 0);
       const wrong = perTopic.reduce((s, x) => s + x.wrong, 0);
       const partial = perTopic.reduce((s, x) => s + x.partial, 0);
-      return { user: u, points, done, wrong, partial, sent: arr.length, perTopic };
+      const disp = (loadProfile(u) && loadProfile(u).displayName) || u;
+      return { user: u, display: disp, points, done, wrong, partial, sent: arr.length, perTopic };
     }).sort((a, b) => b.points - a.points || b.done - a.done || b.sent - a.sent);
 
     const cell = (n, cls) => n ? `<span class="${cls}">${n}</span>` : `<span class="zero">0</span>`;
@@ -1161,7 +2066,7 @@ async function page(name, btn) {
       </tr>`;
     }).join('');
 
-    c.innerHTML = `<h2 class="section-title">Рейтинг</h2>
+    c.innerHTML = `<h2 class="section-title">Рейтинг · ${g === 7 ? '7 класс' : '8 класс'}</h2>
       <p class="muted">Баллы и отметки появляются после проверки. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
       <div class="rating-table"><table>
         <thead><tr>
@@ -1172,6 +2077,13 @@ async function page(name, btn) {
       `;
     return;
   }
+  
+  if (name === 'notifadmin') {
+    if (current !== 'Mopsik') { c.innerHTML = '<p class="muted">Только для администратора.</p>'; return; }
+    renderNotifAdmin(c);
+    return;
+  }
+
   if (name === 'settings') {
     c.innerHTML = `<h2 class="section-title">Настройки</h2><div class="review-card"><div class="rank-main">${avatarHtml(current,true)}<div><b>${esc(current)}</b><div class="muted">Ученик</div></div></div>
       <label for="avatarfile">Изменить аватар</label><input id="avatarfile" type="file" accept="image/*" onchange="uploadAvatar(event)"><label>Тема оформления</label><div class="row"><button class="secondary" onclick="setTheme(false)">Светлая</button><button class="secondary" onclick="setTheme(true)">Тёмная</button></div></div>`;
@@ -1857,7 +2769,7 @@ function unlock(){
   return added;
 }
 window.renderDaily = function(c, mine){
-  const all = tasks.filter(t => getTopicById(t.topicId).daily).reverse();
+  const all = tasks.filter(t => getTopicById(t.topicId).daily && t.grade !== 7).reverse();
   const newest = released ? 100 + released : null;
   const current_ = newest ? all.filter(t => t.id === newest) : all;
   const past = newest ? all.filter(t => t.id !== newest) : [];
@@ -2762,11 +3674,10 @@ window.page = async function(name, btn) {
   if (name === 'home' && current) {
     await __pageBeforeCurriculum(name, btn);
     const c = document.getElementById('content');
-    if (c) {
-      // replace progress section if present, or append curriculum map
+    if (c && currentGrade() === 8) {
       const box = document.createElement('div');
       box.innerHTML = `
-        <h3 style="margin-top:24px">📅 Учебный план · 30 тем</h3>
+        <h3 style="margin-top:24px">Учебный план · 30 тем</h3>
         ${curriculumTimerHtml()}
         ${curriculumProgressMapHtml()}`;
       c.appendChild(box);
@@ -2783,9 +3694,10 @@ window.page = async function(name, btn) {
     // Rebuild topic tabs: old non-curriculum + unlocked curriculum
     const tabs = c.querySelector('.topic-tabs');
     if (tabs) {
-      const oldOnes = topics.filter(t => !t.curriculum && !t.daily && !t.hiddenFromMenu && t.date!=='сборка');
-      const unlockedCur = CURRICULUM_TOPICS.filter(t => isTopicUnlocked(t));
-      const lockedCur = CURRICULUM_TOPICS.filter(t => !isTopicUnlocked(t));
+      const g = currentGrade();
+      const oldOnes = topics.filter(t => !t.curriculum && !t.daily && !t.hiddenFromMenu && t.date!=='сборка' && (t.grade === g || (g===8 && t.grade==null)));
+      const unlockedCur = g === 8 ? CURRICULUM_TOPICS.filter(t => isTopicUnlocked(t)) : [];
+      const lockedCur = g === 8 ? CURRICULUM_TOPICS.filter(t => !isTopicUnlocked(t)) : [];
       const show = [...oldOnes, ...unlockedCur];
       if (!show.find(t => t.id === selectedTopicId)) {
         selectedTopicId = show[0] && show[0].id || selectedTopicId;
@@ -3084,4 +3996,697 @@ console.log('Mod theory interactives + battle notify + chat/submit fixes loaded'
 })();
 </script>
 
+<script>
+
+
+/* ===== Persistent session ===== */
+function saveSession(login) {
+  try {
+    localStorage.setItem('math_session_v1', JSON.stringify({ login: login, at: Date.now() }));
+  } catch (e) {}
+}
+function clearSession() {
+  try { localStorage.removeItem('math_session_v1'); } catch (e) {}
+}
+function readSession() {
+  try {
+    const raw = localStorage.getItem('math_session_v1');
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || !s.login) return null;
+    // 180 days
+    if (s.at && Date.now() - s.at > 180 * 24 * 3600 * 1000) { clearSession(); return null; }
+    return s;
+  } catch (e) { return null; }
+}
+
+function tryAutoLogin() {
+  const s = readSession();
+  if (!s) return;
+  if (!Object.prototype.hasOwnProperty.call(USER_PASSWORDS, s.login)) { clearSession(); return; }
+  const prev = loadProfile(s.login);
+  if (prev && prev.classGroup && prev.team && prev.displayName) {
+    enterApp(prev);
+    return;
+  }
+  // password known but profile incomplete — prefill login only
+  const u = document.getElementById('username');
+  if (u) u.value = s.login;
+}
+
+/* ===== PWA install + notifications ===== */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installAppBtn');
+  if (btn) btn.classList.remove('hidden');
+  const banner = document.getElementById('installBanner');
+  if (banner) banner.classList.remove('hidden');
+});
+
+async function installPWA() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.classList.add('hidden');
+    toast(choice && choice.outcome === 'accepted' ? 'Приложение установлено' : 'Установка отменена');
+    return;
+  }
+  // Fallback instructions for Android Chrome
+  toast('В Chrome: меню ⋮ → «Установить приложение» или «На экран»');
+}
+
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+async function ensureNotifPermission() {
+  if (!('Notification' in window)) { toast('Уведомления не поддерживаются в этом браузере'); return false; }
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') { toast('Разреши уведомления в настройках браузера/системы'); return false; }
+  const r = await Notification.requestPermission();
+  return r === 'granted';
+}
+
+function getNotifConfig() {
+  return JSON.parse(localStorage.getItem('math_notif_config_v1') || 'null') || {
+    enabled: true,
+    practiceDays: 2,
+    practiceHour: 18,
+    practiceText: 'Ты давно не занимался математикой. Загляни в задачи дня!',
+    olympiadDate: '',
+    olympiadText: 'До математических игр осталось {days} дн. Пора потренироваться!',
+    customEnabled: false,
+    customHour: 10,
+    customText: 'Сообщение от преподавателя',
+    updatedAt: null,
+    updatedBy: null
+  };
+}
+function saveNotifConfig(cfg) {
+  cfg.updatedAt = new Date().toISOString();
+  cfg.updatedBy = current || 'Mopsik';
+  localStorage.setItem('math_notif_config_v1', JSON.stringify(cfg));
+}
+
+function daysUntil(isoDate) {
+  if (!isoDate) return null;
+  const t = new Date(isoDate + 'T00:00:00');
+  if (isNaN(t.getTime())) return null;
+  const now = new Date();
+  const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.ceil((t - a) / 86400000);
+}
+
+function lastPracticeTs(login) {
+  const subs = Object.values(getSubs()).filter(s => s.user === login);
+  let max = 0;
+  for (const s of subs) {
+    const t = new Date(s.submittedAt || 0).getTime();
+    if (t > max) max = t;
+  }
+  const prog = getTaskProgress();
+  for (const k of Object.keys(prog)) {
+    if (!k.startsWith(login + '|')) continue;
+    const t = new Date(prog[k].updated_at || 0).getTime();
+    if (t > max) max = t;
+  }
+  return max;
+}
+
+async function maybeSendLocalNotifications() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!current) return;
+  const cfg = getNotifConfig();
+  if (!cfg.enabled) return;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const sentKey = 'math_notif_sent_' + current + '_' + todayKey;
+  const sent = JSON.parse(localStorage.getItem(sentKey) || '{}');
+  const hour = new Date().getHours();
+
+  // Practice reminder
+  if (cfg.practiceDays > 0 && hour >= (cfg.practiceHour || 18) && !sent.practice) {
+    const last = lastPracticeTs(current);
+    const daysIdle = last ? (Date.now() - last) / 86400000 : 999;
+    if (daysIdle >= cfg.practiceDays) {
+      try {
+        new Notification('Math Games · пора заниматься', { body: cfg.practiceText || 'Загляни в задачи', tag: 'practice' });
+        sent.practice = true;
+      } catch (e) {}
+    }
+  }
+
+  // Olympiad countdown
+  const left = daysUntil(cfg.olympiadDate);
+  if (left != null && left >= 0 && left <= 30 && hour >= 9 && !sent.olymp) {
+    const body = (cfg.olympiadText || 'До игр {days} дн.').replace('{days}', String(left));
+    try {
+      new Notification('Math Games · до соревнования', { body: body, tag: 'olymp' });
+      sent.olymp = true;
+    } catch (e) {}
+  }
+
+  // Custom daily from admin
+  if (cfg.customEnabled && hour >= (cfg.customHour || 10) && !sent.custom) {
+    try {
+      new Notification('Math Games', { body: cfg.customText || 'Сообщение', tag: 'custom' });
+      sent.custom = true;
+    } catch (e) {}
+  }
+
+  localStorage.setItem(sentKey, JSON.stringify(sent));
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const swCode = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+    self.addEventListener('notificationclick', e => {
+      e.notification.close();
+      e.waitUntil(clients.matchAll({type:'window'}).then(list => {
+        for (const c of list) { if ('focus' in c) return c.focus(); }
+        if (clients.openWindow) return clients.openWindow('./');
+      }));
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(() => {});
+}
+
+function renderNotifAdmin(c) {
+  const cfg = getNotifConfig();
+  c.innerHTML = `<h2 class="section-title">Уведомления (админ)</h2>
+    <p class="muted">Настройки для учеников, которые установили приложение / разрешили уведомления на этом устройстве. Рассылка локальная (на устройстве ученика), без Play Market.</p>
+    <div class="item">
+      <label><input type="checkbox" id="nfEnabled" ${cfg.enabled?'checked':''}> Включить напоминания</label>
+    </div>
+    <div class="item">
+      <h3>Напоминание «не занимался»</h3>
+      <label>Через сколько дней без активности</label>
+      <input id="nfDays" type="number" min="1" max="30" value="${cfg.practiceDays}">
+      <label>Час показа (0–23)</label>
+      <input id="nfHour" type="number" min="0" max="23" value="${cfg.practiceHour}">
+      <label>Текст</label>
+      <textarea id="nfPracticeText">${esc(cfg.practiceText||'')}</textarea>
+    </div>
+    <div class="item">
+      <h3>До математических игр</h3>
+      <label>Дата соревнования</label>
+      <input id="nfOlympDate" type="date" value="${esc(cfg.olympiadDate||'')}">
+      <label>Текст (можно {days})</label>
+      <textarea id="nfOlympText">${esc(cfg.olympiadText||'')}</textarea>
+    </div>
+    <div class="item">
+      <h3>Своё ежедневное сообщение</h3>
+      <label><input type="checkbox" id="nfCustomOn" ${cfg.customEnabled?'checked':''}> Включить</label>
+      <label>Час</label>
+      <input id="nfCustomHour" type="number" min="0" max="23" value="${cfg.customHour}">
+      <label>Текст</label>
+      <textarea id="nfCustomText">${esc(cfg.customText||'')}</textarea>
+    </div>
+    <button type="button" onclick="saveNotifAdmin()">Сохранить настройки</button>
+    <button type="button" class="secondary" onclick="testNotifAdmin()">Тест уведомления</button>
+    <p class="muted" style="margin-top:12px">Обновлено: ${cfg.updatedAt ? new Date(cfg.updatedAt).toLocaleString('ru-RU') : 'ещё не сохраняли'} ${cfg.updatedBy ? '· '+esc(cfg.updatedBy) : ''}</p>
+    <div class="notice">Важно: полноценный пуш «с сервера на все телефоны» нужен Firebase/сервер. Сейчас настройки хранятся в браузере и срабатывают у ученика локально после входа в установленное приложение.</div>`;
+}
+
+function saveNotifAdmin() {
+  const cfg = getNotifConfig();
+  cfg.enabled = !!document.getElementById('nfEnabled').checked;
+  cfg.practiceDays = Number(document.getElementById('nfDays').value) || 2;
+  cfg.practiceHour = Number(document.getElementById('nfHour').value) || 18;
+  cfg.practiceText = document.getElementById('nfPracticeText').value.trim();
+  cfg.olympiadDate = document.getElementById('nfOlympDate').value;
+  cfg.olympiadText = document.getElementById('nfOlympText').value.trim();
+  cfg.customEnabled = !!document.getElementById('nfCustomOn').checked;
+  cfg.customHour = Number(document.getElementById('nfCustomHour').value) || 10;
+  cfg.customText = document.getElementById('nfCustomText').value.trim();
+  saveNotifConfig(cfg);
+  toast('Настройки уведомлений сохранены');
+}
+
+async function testNotifAdmin() {
+  const ok = await ensureNotifPermission();
+  if (!ok) return;
+  try {
+    new Notification('Math Games · тест', { body: 'Если видишь это — уведомления работают на устройстве.' });
+    toast('Тест отправлен');
+  } catch (e) { toast('Не удалось показать уведомление'); }
+}
+
+/* ===== Grade 7 theory interactives ===== */
+window.logicPlay = function() {
+  var A = document.getElementById('logA');
+  var B = document.getElementById('logB');
+  if (!A || !B) return;
+  var a = A.value === '1', b = B.value === '1';
+  var yn = function(v){ return v ? 'Верно' : 'Неверно'; };
+  var el;
+  el = document.getElementById('logAnd'); if (el) el.textContent = yn(a && b);
+  el = document.getElementById('logOr'); if (el) el.textContent = yn(a || b);
+  el = document.getElementById('logNot'); if (el) el.textContent = yn(!a);
+};
+window._logicQs = [
+  {t: '2 + 2 = 4', ans: true},
+  {t: 'Закрой дверь', ans: false},
+  {t: 'Все квадраты — прямоугольники', ans: true},
+  {t: 'Сколько тебе лет?', ans: false},
+  {t: 'Сумма углов треугольника равна 180°', ans: true},
+  {t: 'Реши уравнение', ans: false}
+];
+window._logicQi = 0;
+window.logicNewQ = function() {
+  window._logicQi = Math.floor(Math.random() * window._logicQs.length);
+  var q = document.getElementById('logQ');
+  if (q) q.textContent = '«' + window._logicQs[window._logicQi].t + '»';
+  var o = document.getElementById('logOut'); if (o) o.textContent = '';
+};
+window.logicIsStatement = function(yes) {
+  var item = window._logicQs[window._logicQi];
+  var o = document.getElementById('logOut');
+  if (!item || !o) return;
+  var ok = yes === item.ans;
+  o.textContent = ok ? 'Верно!' : ('Неверно. Это ' + (item.ans ? 'утверждение' : 'не утверждение') + '.');
+  o.style.color = ok ? 'var(--green)' : 'var(--red)';
+};
+window.g7modCalc = function() {
+  var a = Number(document.getElementById('g7modA').value);
+  var m = Number(document.getElementById('g7modM').value);
+  var out = document.getElementById('g7modOut');
+  if (!m) { out.textContent = 'модуль ≠ 0'; return; }
+  out.textContent = '= ' + (((a % m) + m) % m);
+};
+window.g7divCheck = function() {
+  var n = Math.abs(Number(document.getElementById('g7divN').value));
+  var by = Number(document.getElementById('g7divBy').value);
+  var out = document.getElementById('g7divOut');
+  var ok = false, why = '';
+  var s = String(Math.trunc(n));
+  if (by === 2) { ok = n % 2 === 0; why = 'последняя цифра ' + s.slice(-1); }
+  else if (by === 5) { ok = /[05]$/.test(s); why = 'последняя цифра ' + s.slice(-1); }
+  else if (by === 10) { ok = /0$/.test(s); why = 'последняя цифра ' + s.slice(-1); }
+  else if (by === 3 || by === 9) {
+    var sum = s.split('').reduce(function(a,c){return a+Number(c);},0);
+    ok = sum % by === 0; why = 'сумма цифр ' + sum;
+  } else if (by === 4) {
+    var last2 = Number(s.slice(-2));
+    ok = last2 % 4 === 0; why = 'две последние цифры: ' + last2;
+  }
+  out.textContent = (ok ? 'Да, делится. ' : 'Нет, не делится. ') + '(' + why + ')';
+  out.style.color = ok ? 'var(--green)' : 'var(--red)';
+};
+window.g7comboMul = function() {
+  var a = Number(document.getElementById('g7cA').value)||0;
+  var b = Number(document.getElementById('g7cB').value)||0;
+  var c = Number(document.getElementById('g7cC').value)||1;
+  document.getElementById('g7cOut').textContent = String(a*b*c);
+};
+window.g7comboCK = function() {
+  var n = Number(document.getElementById('g7fn').value);
+  var k = Number(document.getElementById('g7fk').value);
+  var out = document.getElementById('g7fOut');
+  if (n < 0 || k < 0 || k > n || n > 20) { out.textContent = 'Возьми 0 ≤ k ≤ n ≤ 20'; return; }
+  function fac(x){ var r=1; for(var i=2;i<=x;i++) r*=i; return r; }
+  out.textContent = 'n! = ' + fac(n) + ', C(n,k) = ' + (fac(n)/(fac(k)*fac(n-k)));
+};
+window.g7eqSolve = function() {
+  var a = Number(document.getElementById('g7eqA').value);
+  var b = Number(document.getElementById('g7eqB').value);
+  var c = Number(document.getElementById('g7eqC').value);
+  var out = document.getElementById('g7eqOut');
+  if (!a) { out.textContent = 'a ≠ 0'; return; }
+  out.textContent = String((c-b)/a);
+};
+window.g7angC = function() {
+  var a = Number(document.getElementById('g7angA').value);
+  var b = Number(document.getElementById('g7angB').value);
+  var out = document.getElementById('g7angOut');
+  var c = 180 - a - b;
+  out.textContent = (c > 0 && a > 0 && b > 0) ? (c + '°') : 'так треугольник не сойдётся';
+};
+
+// On enterApp set default topic for grade
+var _enterAppOrig = window.enterApp;
+if (typeof enterApp === 'function') {
+  window.enterApp = function(profile) {
+    if (profile && profile.grade === 7) {
+      selectedTopicId = 'g7-logic-start';
+    }
+    if (typeof _enterAppOrig === 'function') return _enterAppOrig(profile);
+    // fallback body if enterApp was defined as function declaration (not overwriteable the same way)
+  };
+}
+
+</script>
+<style>
+.ch{border:1px solid var(--line);border-radius:16px;margin:10px 0;padding:0 16px;background:var(--card);animation:up .5s both}
+.ch summary{cursor:pointer;font-weight:700;padding:14px 0}.ch[open]{box-shadow:0 8px 26px #5b3fd125}.ch p{line-height:2}
+.quiz{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}.quiz input{flex:1;min-width:120px}
+.ok{animation:pop .6s}.no{animation:shake .4s}.boom{position:fixed;pointer-events:none;z-index:10000;font-size:26px;animation:fly 1.1s ease-out forwards}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes pop{50%{transform:scale(1.05);filter:drop-shadow(0 0 12px #22c55e)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+</style>
+<script>
+(function(){
+const norm=v=>String(v).replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-').toLowerCase();
+window.boom=function(){for(let i=0;i<28;i++){const e=document.createElement('span');e.className='boom';e.textContent=['⭐','🎉','✨','🚀','🏆'][i%5];e.style.left='50%';e.style.top='55%';e.style.setProperty('--x',(Math.random()*600-300)+'px');e.style.setProperty('--y',(Math.random()*600-360)+'px');document.body.append(e);setTimeout(()=>e.remove(),1200);}launchConfetti(2600);};
+window.checkAns=function(btn){const box=btn.closest('.quiz'),good=norm(box.querySelector('input').value)===norm(box.dataset.a);box.classList.remove('ok','no');void box.offsetWidth;box.classList.add(good?'ok':'no');if(good){boom();toast('Верно! 🔥');}else toast('Пока не то, попробуй ещё');};
+const quiz=a=>`<div class="quiz" data-a="${a}"><input placeholder="Твой ответ" onkeydown="if(event.key==='Enter')checkAns(this)"><button onclick="checkAns(this)">Проверить</button></div>`;
+const chapter=([t,lines,q,a])=>`<details class="ch"><summary>${t}</summary>${lines.map(l=>l[0]==='*'?`<div class="formula-box math">${l.slice(1)}</div>`:`<p>${l}</p>`).join('')}<p><b>Проверь себя:</b> ${q}</p>${quiz(a)}</details>`;
+const T7=[
+['1. Дроби',['Складывать можно только дроби с общим знаменателем.','*a/b + c/d = (ad + bc)/(bd)','*a/b · c/d = (ac)/(bd)','Деление на дробь — это умножение на перевёрнутую. Пример: 2/3 + 1/6 = 5/6.','Ловушка: знаменатели не складывают.'],'Вычисли 1/2 + 1/3','5/6'],
+['2. Проценты',['Один процент — это сотая часть числа.','*p% от a = (a · p)/100','Рост на 10% — умножение на 1,1; скидка 10% — на 0,9. Подряд проценты не складываются.'],'Сколько будет 15% от 200?','30'],
+['3. Степени',['Степень — это повторное умножение.','*a^m · a^n = a^(m+n)','*a^m / a^n = a^(m−n)','*(a^m)^n = a^(mn)','Нулевая степень ненулевого числа равна 1.'],'Чему равно 2^3 · 2^2?','32'],
+['4. Линейные уравнения',['Переноси слагаемое через знак равенства со сменой знака, потом дели на коэффициент.','*3x + 5 = 20  ⇒  3x = 15  ⇒  x = 5','Всегда подставляй ответ обратно.'],'Реши 4x − 7 = 13','5'],
+['5. Формулы сокращённого умножения',['*(a + b)^2 = a^2 + 2ab + b^2','*(a − b)^2 = a^2 − 2ab + b^2','*a^2 − b^2 = (a − b)(a + b)','Пример: 99 · 101 = 100^2 − 1 = 9999.'],'Вычисли 51 · 49','2499'],
+['6. Делимость',['На 3 и 9 — смотри на сумму цифр. На 4 — на две последние цифры. На 11 — на разность сумм цифр через одну.','*a = bq + r,  0 ≤ r < b','Остатки можно складывать и умножать вместо самих чисел.'],'Остаток от деления 100 на 7?','2'],
+['7. Функция y = kx + b',['График — прямая. k показывает наклон, b — точку на оси y. У параллельных прямых равные k и разные b.','*k = (y_2 − y_1)/(x_2 − x_1)'],'y = 2x + 3. Найди y при x = 4','11'],
+['8. Комбинаторика',['«И» — умножаем, «или» — складываем.','*n! = 1 · 2 · 3 · … · n','n разных предметов можно переставить n! способами.'],'Сколькими способами посадить 4 человек в ряд?','24'],
+['9. Принцип Дирихле',['Если кроликов больше, чем клеток, то в какой-то клетке их хотя бы два.','Главное — придумать, что будет клетками: остатки, цвета, месяцы.'],'Сколько людей нужно, чтобы у двоих точно совпал месяц рождения?','13'],
+['10. Геометрия',['Сумма углов треугольника равна 180°. Вертикальные углы равны. Треугольники равны по двум сторонам и углу между ними, по стороне и двум углам или по трём сторонам.','*S = (a · h)/2'],'Два угла треугольника 50° и 60°. Найди третий (только число)','70']];
+const T8=[
+['1. Квадратные корни',['Корень из a — неотрицательное число, квадрат которого равен a.',`*${sqrt('ab')} = ${sqrt('a')} · ${sqrt('b')}`,`*${sqrt('x^2')} = |x|`],'Корень из 144?','12'],
+['2. Квадратные уравнения',['*ax^2 + bx + c = 0','*D = b^2 − 4ac',`*x = (−b ± ${sqrt('D')})/(2a)`,'D > 0 — два корня, D = 0 — один, D < 0 — действительных корней нет.'],'Найди D для x^2 − 5x + 6 = 0','1'],
+['3. Теорема Виета',['Для уравнения x^2 + px + q = 0:','*x_1 + x_2 = −p,  x_1 · x_2 = q'],'Сумма корней x^2 − 9x + 14 = 0?','9'],
+['4. Алгебраические дроби',['Сначала найди, где знаменатель не равен нулю, потом раскладывай на множители и сокращай.','*(x^2 − 1)/(x − 1) = x + 1,  x ≠ 1','Сокращать можно множители, а не слагаемые.'],'Значение (x^2 − 4)/(x − 2) при x = 5','7'],
+['5. Неравенства',['При умножении на отрицательное число знак меняется.','*a^2 + b^2 ≥ 2ab','*(a + b)/2 ≥ '+sqrt('ab')+',  a, b ≥ 0'],'Наименьшее x + 1/x при x > 0?','2'],
+['6. Сочетания и бином',['Если порядок не важен, это сочетания.','*C_n^k = n!/(k!(n−k)!)','*(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3'],'Чему равно C(6,2)?','15'],
+['7. Индукция',['База: проверь n = 1. Предположение: верно для n = k. Переход: докажи для k + 1.','*1 + 2 + … + n = n(n+1)/2'],'Сумма чисел от 1 до 20?','210'],
+['8. Геометрия',['Теорема Пифагора для прямоугольного треугольника:','*c^2 = a^2 + b^2','Вписанный угол вдвое меньше центрального на той же дуге. Подобные фигуры: площади относятся как квадрат коэффициента.'],'Гипотенуза при катетах 6 и 8?','10']];
+const R=n=>2+Math.floor(Math.random()*n);
+const GEN={7:[()=>{const x=R(12),a=R(8),b=R(20);return[`Реши: ${a}x + ${b} = ${a*x+b}`,x,['Перенеси число вправо.',`${a}x = ${a*x}`,`Раздели на ${a}.`]]},()=>{const p=R(8)*5,n=R(20)*20;return[`Найди ${p}% от ${n}`,p*n/100,['1% — это сотая часть.',`1% равен ${n/100}`,`Умножь на ${p}.`]]},()=>{const a=R(60)+20;return[`Вычисли устно: ${a} · ${a} − ${a-1} · ${a+1}`,1,['Вспомни разность квадратов.','(a − 1)(a + 1) = a^2 − 1','Вычти это из a^2.']]}],
+8:[()=>{const p=R(9),q=p+R(7);return[`Найди больший корень: x^2 − ${p+q}x + ${p*q} = 0`,q,['Теорема Виета.',`Сумма корней ${p+q}, произведение ${p*q}.`,'Подбери два числа и возьми большее.']]},()=>{const n=R(9)+2;return[`Вычисли C(${n},2)`,n*(n-1)/2,['Порядок не важен.','Это n(n−1)/2.',`Подставь n = ${n}.`]]},()=>{const k=R(5),a=3*k,b=4*k;return[`Катеты ${a} и ${b}. Найди гипотенузу.`,5*k,['Теорема Пифагора.',`c^2 = ${a*a} + ${b*b}`,'Извлеки корень.']]}]};
+window.GEN=GEN;let hints=[];
+window.train=function(g){const [q,a,h]=GEN[g][Math.floor(Math.random()*3)]();hints=h.slice();document.getElementById('trainer').innerHTML=`<p><b>${q}</b></p>${quiz(a)}<button class="secondary" onclick="trainHint(this)">Подсказка</button> <button class="secondary" onclick="train(${g})">Новая задача ➜</button><div class="hl"></div>`;};
+window.trainHint=b=>{const h=hints.shift();if(h){const p=document.createElement('p');p.textContent='💡 '+h;b.parentNode.querySelector('.hl').append(p);}};
+[[7,T7],[8,T8]].forEach(([g,list])=>topics.splice(1,0,{id:'big'+g,grade:g,title:'Вся теория '+g+' класса',date:'справочник',description:'Открывай главы, отвечай на вопросы и тренируйся без ограничений.',theoryHtml:`<div class="item"><h3>⚡ Бесконечный тренажёр</h3><div id="trainer"><button onclick="train(${g})">Начать</button></div></div>`+list.map(chapter).join('')}));
+// задачи дня 7 класса
+const D=[['Двузначные числа','Сколько двузначных чисел с суммой цифр 9?',9,'Переберите первую цифру.','Первая цифра не ноль.','Для каждой первой цифры вторая определяется однозначно.'],
+['Хвост степени','Какой цифрой оканчивается 7^100?',1,'Выпиши 7, 7^2, 7^3…','Последние цифры повторяются.','Раздели 100 на длину периода.'],
+['Туда и обратно','Число увеличили на 20%, потом уменьшили на 20% и получили 96. Найди число.',100,'Проценты считаются от разных чисел.','Умножь на 1,2, затем на 0,8.','Составь уравнение с x.'],
+['Ферма','У кур и кроликов вместе 20 голов и 56 лап. Сколько кроликов?',8,'Представь, что все — куры.','Тогда лап было бы 40.','Каждый кролик добавляет 2 лапы.'],
+['Трюк Гаусса','Вычисли 1 + 2 + 3 + … + 100.',5050,'Сложи первое и последнее.','Все такие пары равны.','Посчитай число пар.'],
+['Остатки','Число n при делении на 6 даёт остаток 5. Какой остаток у 4n?',2,'Работай с остатком.','Умножь 5 на 4.','Раздели результат на 6.'],
+['Рукопожатия','8 друзей пожали друг другу руки по одному разу. Сколько было рукопожатий?',28,'Сколько рук жмёт каждый?','Каждое посчитано дважды.','Раздели произведение пополам.'],
+['Носки в темноте','В ящике носки трёх цветов. Сколько нужно достать, чтобы точно получить пару?',4,'Подумай о самом невезучем случае.','Сначала все цвета разные.','Следующий носок повторит цвет.'],
+['Упрямая улитка','Столб 10 м. Днём улитка поднимается на 3 м, ночью сползает на 2 м. В какой день она доберётся до верха?',8,'За сутки плюс 1 м.','Последний день особенный.','Где она должна быть утром последнего дня?'],
+['Прямоугольник','Периметр 30, длина на 3 больше ширины. Найди площадь.',54,'Обозначь ширину x.','Сумма двух сторон равна 15.','Найди стороны и перемножь.']];
+const F=Date.parse('2026-12-29T00:22:00Z'),DAY=864e5;let n=0;
+function unlock7(){let add=false;while(n<D.length&&Date.now()>=F+n*DAY){const [title,text,a,...h]=D[n],date=new Date(F+n*DAY).toLocaleDateString('ru-RU'),id='d7-'+n;topics.push({id,grade:7,daily:true,date,title:'Задача дня 7 класса'});tasks.push({id:9001+n,topicId:id,grade:7,title,level:'Базовый',points:10,text,answer:a,theory:'Начни с маленьких случаев и запиши, что дано.',hints:h});n++;add=true;}return add;}
+const ANS={102:14400,104:4,105:506,106:1,107:4,109:10,110:8,115:3,117:4,120:'99/100'};
+const old=window.renderDaily;
+window.renderDaily=function(c,mine){if(currentGrade()!==7)return old(c,mine);unlock7();c.innerHTML=`<h2 class="section-title">★ Задачи дня · 7 класс</h2>${n<D.length?'<div class="dtimer"><div class="cap">До новой задачи</div><div class="clock"><div class="cell"><b id="g7"></b></div></div></div>':''}`+tasks.filter(t=>t.grade===7&&t.id>9000).reverse().map(t=>`<div class="item"><span class="tag">${getTopicById(t.topicId).date}</span> ${taskStatusBadge(getUserTaskState(current,t.id))}<h3>${t.title}</h3><div>${t.text}</div><button onclick="openTask(${t.id})">Решать</button></div>`).join('');tick();};
+function tick(){const e=document.getElementById('g7');if(unlock7()&&e)page('daily',document.querySelector('[data-page=daily]'));const el=document.getElementById('g7');if(!el)return;const s=Math.max(0,Math.ceil((F+n*DAY-Date.now())/1000));el.textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');}
+setInterval(tick,1000);unlock7();
+const open0=window.openTask;
+window.openTask=function(id){open0(id);const t=tasks.find(x=>x.id===id),a=t.grade===7&&id>9000?t.answer:ANS[id];if(a!==undefined)document.getElementById('hintbtn').insertAdjacentHTML('afterend',`<h3>🎯 Проверь ответ</h3>${quiz(a)}`);};
+})();
+</script>
+<style>
+#gsw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;display:none;gap:6px;padding:7px;border-radius:99px;background:#1f1b4bee;box-shadow:0 8px 30px #0006}
+#gsw button{white-space:nowrap;border-radius:99px;background:transparent;color:#fff}#gsw button.on{background:linear-gradient(90deg,#7c3aed,#06b6d4)}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.gc{border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;cursor:pointer;background:var(--card);transition:.25s;animation:up .5s both}
+.gc:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 0 24px #7c3aed66}.gc i{font-size:38px;display:block;font-style:normal}
+.flow{display:flex;flex-direction:column;align-items:center}.flow div{width:min(100%,360px);text-align:center;padding:12px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#4f46e5,#0891b2);animation:up .6s both}
+.flow span{font-size:24px;animation:bob 1s infinite alternate}@keyframes bob{to{transform:translateY(5px)}}
+.ttt{display:grid;grid-template-columns:repeat(3,minmax(0,90px));gap:8px}.ttt button{aspect-ratio:1;font-size:32px}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:10001;animation:fly .6s ease-out forwards}
+</style>
+<div id="gsw"><button data-g="7">Кабинет 7 класса</button><button data-g="8">Кабинет 8 класса</button></div>
+<script>
+(function(){
+const sw=document.getElementById('gsw');
+setInterval(()=>{const on=current==='Mopsik';sw.style.display=on?'flex':'none';if(on)sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.g===currentGrade()));},400);
+sw.onclick=e=>{const g=+e.target.dataset.g;if(!g||current!=='Mopsik')return;currentProfile=Object.assign({},currentProfile,{grade:g});selectedTopicId=null;const a=document.querySelector('.nav button.active')||document.querySelector('[data-page=home]');page(a.dataset.page,a);toast('Открыт кабинет '+g+' класса');boom();};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.nav,#gsw,.topic-tab,.ghost')||!e.target.closest('button,.gc'))return;for(let i=0;i<9;i++){const s=document.createElement('span');s.className='spark';s.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;background:hsl(${Math.random()*360} 95% 60%);--x:${Math.cos(i*.7)*55}px;--y:${Math.sin(i*.7)*55}px`;document.body.append(s);setTimeout(()=>s.remove(),650);}});
+// игры: значок | игроки и время | шаги | совет
+const G=[['⚔️','2 игрока · 5 мин','Вызов|Оба видят задачу|Вводят ответ|Первый верный побеждает','Сначала перечитай вопрос, потом считай.'],
+['🛡️','3 игрока · 5 мин','Двое против одного|Общая задача|Гонка ответов|Победа первого верного','Паре стоит договориться, кто считает, а кто проверяет.'],
+['🔥','до 3 игроков · 5 мин','Все заходят в комнату|Одна задача на всех|Гонка|Табло','Не отправляй наугад.'],
+['🎯','2 и больше · 10 мин','Задача 1 из 5|Очко за верный ответ|Ещё 4 задачи|Ничья? Тай-брейк','Не зацикливайся на прошлой задаче.'],
+['🛒','команды · 30 мин','Бюджет 100 баллов|Покупка задачи за 10–30|Решение|Очки в копилку или цена сгорает','Начните с дешёвых и уверенных тем.'],
+['🏃','3–4 в команде · 20 мин','Игрок 1 решает|Передаёт ход|Игроки 2, 3, 4|Считаем время и верные','Сильного в счёте ставьте в конец.'],
+['❌','2 игрока · 15 мин','Выбери клетку|Реши задачу|Поставь свой знак|Три в ряд — победа','Центр участвует в четырёх линиях.'],
+['⚡','сколько угодно · 15 мин','10 задач|1–2 минуты на каждую|Короткий ответ|Сумма очков','Застрял — переходи дальше.'],
+['🔍','вся группа · 10 мин','Чужое решение|Поиск ошибки|Объяснение|Очко нашедшему','Проверяй деление на ноль и потерянные случаи.'],
+['📌','вся группа · 1 урок','Выбрана тема|Задачи только по ней|Мини-рейтинг|Разбор','Перед стартом повтори главу теории.'],
+['👑','2 команды · 30 мин','Капитан выбирает задачу|Соперники решают|Проверка|Ход переходит','Давайте тему, где соперник слабее.'],
+['🔒','для баттлов','Скрытый банк|Случайный выбор|Старт|Никто не знал заранее','Учи методы, а не ответы.']];
+const orig=window.mathGamesCatalogHtml;let list=[],timer;
+window.mathGamesCatalogHtml=function(){clearInterval(timer);const d=document.createElement('div');d.innerHTML=orig();list=[...d.querySelectorAll('.item')].map(x=>[x.querySelector('h3').textContent,x.querySelector('p').textContent]);
+return `<h2 class="section-title">♟ Мат игры · ${currentGrade()} класс</h2><h3>Играть прямо сейчас</h3><div class="gg"><div class="gc" onclick="playTTT()"><i>❌</i>Крестики-нолики</div><div class="gc" onclick="playBlitz()"><i>⚡</i>Блиц на 3 минуты</div></div><div id="arena"></div><h3>Все форматы: открой карточку</h3><div class="gg">${list.map((g,i)=>`<div class="gc" style="animation-delay:${i*60}ms" onclick="openGame(${i})"><i>${G[i][0]}</i>${g[0]}</div>`).join('')}</div>`;};
+window.openGame=function(i){const [icon,meta,steps,tip]=G[i];document.getElementById('content').innerHTML=`<button class="ghost" onclick="page('mathgames')">← Все игры</button><h2>${icon} ${list[i][0]}</h2><span class="tag">${meta}</span><p>${list[i][1]}</p><h3>Схема игры</h3><div class="flow">${steps.split('|').map((s,k)=>`${k?'<span>⬇</span>':''}<div style="animation-delay:${k*250}ms">${k+1}. ${s}</div>`).join('')}</div><div class="notice">💡 ${tip}</div>`;};
+const ask=()=>{const l=GEN[currentGrade()];return l[Math.floor(Math.random()*l.length)]();};
+const $=id=>document.getElementById(id);
+window.playTTT=function(){clearInterval(timer);const cells=Array(9).fill('');let turn='❌',cell,ans,over=false;
+$('arena').innerHTML=`<p id="who"></p><div class="ttt">${cells.map(()=>'<button class="secondary">?</button>').join('')}</div><div id="tq"></div>`;
+const btn=[...$('arena').querySelectorAll('.ttt button')],who=()=>$('who').textContent='Ходит '+turn;who();
+btn.forEach((b,i)=>b.onclick=()=>{if(over||cells[i]||cell!==undefined)return;cell=i;const [q,a]=ask();ans=a;$('tq').innerHTML=`<p><b>${q}</b></p><input id="ti" placeholder="Ответ"> <button id="tok">Ответить</button>`;
+$('tok').onclick=()=>{if(Number($('ti').value.replace(',','.'))===Number(ans)&&$('ti').value.trim()){cells[cell]=turn;btn[cell].textContent=turn;boom();}else toast('Мимо, ход переходит');
+over=['012','345','678','036','147','258','048','246'].some(w=>[...w].every(k=>cells[k]===turn));$('tq').innerHTML='';cell=undefined;
+if(over){$('who').textContent='🏆 Победил '+turn;boom();return;}if(cells.every(Boolean)){$('who').textContent='Ничья';return;}turn=turn==='❌'?'⭕':'❌';who();};});};
+window.playBlitz=function(){clearInterval(timer);let score=0,left=180,a;
+$('arena').innerHTML=`<div class="dtimer"><div class="cap" id="bs"></div><h3 id="bq"></h3></div><input id="bi" placeholder="Ответ и Enter"> <button id="bok">Ответить</button>`;
+const hud=()=>$('bs').textContent=`⏱ ${left} с · очки: ${score}`,next=()=>{const g=ask();a=g[1];$('bq').textContent=g[0];$('bi').value='';hud();};
+const go=()=>{if(left<=0||!$('bi').value.trim())return;if(Number($('bi').value.replace(',','.'))===Number(a)){score++;boom();}else toast('Неверно');next();};
+$('bok').onclick=go;$('bi').onkeydown=e=>{if(e.key==='Enter')go();};next();$('bi').focus();
+timer=setInterval(()=>{if(!$('bs'))return clearInterval(timer);left--;hud();if(left<=0){clearInterval(timer);$('bq').textContent=`Финиш! Очков: ${score}`;boom();}},1000);};
+})();
+</script>
+<style>.bars{display:flex;align-items:flex-end;gap:4px;height:160px;margin:12px 0}.bars div{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(#22d3ee,#7c3aed);transition:height .5s}.lab input{width:100%}</style>
+<script>
+(function(){
+const quiz=a=>`<div class="quiz" data-a="${a}"><input placeholder="Твой ответ" onkeydown="if(event.key==='Enter')checkAns(this)"><button onclick="checkAns(this)">Проверить</button></div>`;
+const CH=[
+['1. Что такое последовательность',['Числа, стоящие по порядку. Их можно задать формулой n-го члена или правилом «следующий через предыдущие».','*a_n = 2n + 1:  3, 5, 7, 9, …'],'Найди a_10, если a_n = 2n + 1','21'],
+['2. Арифметическая прогрессия',['Каждый следующий член получается прибавлением разности d.','*d = a_(n+1) − a_n','*a_n = a_1 + d(n − 1)','Каждый средний член — среднее соседей.','*a_n = (a_(n−1) + a_(n+1))/2'],'a_1 = 5, d = 3. Найди a_8','26'],
+['3. Сумма арифметической',['Сложи ряд с ним же в обратном порядке: все пары равны.','*S_n = (a_1 + a_n)/2 · n','*S_n = (2a_1 + d(n − 1))/2 · n'],'1 + 2 + … + 40 = ?','820'],
+['4. Геометрическая прогрессия',['Каждый следующий член умножается на знаменатель q ≠ 0 (первый член не ноль).','*b_n = b_1 · q^(n−1)','*(b_n)^2 = b_(n−1) · b_(n+1)'],'b_1 = 3, q = 2. Найди b_6','96'],
+['5. Сумма геометрической',['Умножь сумму на q и вычти исходную.','*S_n = b_1(q^n − 1)/(q − 1),  q ≠ 1','При q = 1 сумма равна n · b_1.'],'1 + 3 + 9 + 27 + 81 = ?','121'],
+['6. Бесконечно убывающая',['Если |q| < 1, суммы приближаются к одному числу.','*S = b_1/(1 − q)','Пример: 0,333… = 1/3.'],'1 + 1/2 + 1/4 + … = ?','2'],
+['7. Гармоническая',['Обратные к её членам образуют арифметическую: 1, 1/2, 1/3, 1/4, … Её суммы растут без границы, хоть и очень медленно.'],'Следующий после 1, 1/3, 1/5 (дробью)','1/7'],
+['8. Фибоначчи, квадраты и кубы',['Фибоначчи: каждый член равен сумме двух предыдущих.','*1, 1, 2, 3, 5, 8, 13, …','*1^2 + 2^2 + … + n^2 = n(n+1)(2n+1)/6','*1^3 + 2^3 + … + n^3 = (n(n+1)/2)^2'],'Следующий после 8 и 13?','21'],
+['9. Телескопические суммы',['Разложи слагаемое в разность, и середина сократится.','*1/(n(n+1)) = 1/n − 1/(n+1)'],'1/2 + 1/6 + 1/12 = ? (дробью)','3/4']];
+const lab=`<div class="item lab"><h3>🧪 Конструктор прогрессий</h3><select id="pk" onchange="prog()"><option value="a">Арифметическая</option><option value="g">Геометрическая</option><option value="h">Гармоническая</option><option value="f">Фибоначчи</option></select><p>Первый член: <b id="v1">2</b><input id="p1" type="range" min="1" max="10" value="2" oninput="prog()"></p><p>d или q: <b id="v2">2</b><input id="p2" type="range" min="0.5" max="5" step="0.5" value="2" oninput="prog()"></p><p>Сколько членов: <b id="v3">6</b><input id="p3" type="range" min="2" max="12" value="6" oninput="prog()"></p><button onclick="prog()">Построить</button><div id="pout"></div></div><div class="item"><h3>🎮 Угадай следующий</h3><div id="guess"><button onclick="guess()">Играть</button></div></div>`;
+const $=i=>document.getElementById(i);
+window.prog=function(){if(!$('pk'))return;const k=$('pk').value,a=+$('p1').value,d=+$('p2').value,n=+$('p3').value;['v1','v2','v3'].forEach((v,i)=>$(v).textContent=[a,d,n][i]);const t=[];for(let i=0;i<n;i++)t.push(k==='a'?a+d*i:k==='g'?a*d**i:k==='h'?a/(1+d*i):i<2?a:t[i-1]+t[i-2]);const f=x=>+x.toFixed(3),m=Math.max(...t);$('pout').innerHTML=`<div class="bars">${t.map(x=>`<div title="${f(x)}" style="height:${Math.max(2,x/m*100)}%"></div>`).join('')}</div><p>${t.map(f).join(';  ')}</p><p><b>Сумма: ${f(t.reduce((x,y)=>x+y,0))}</b></p>`;};
+window.guess=function(){const a=1+Math.floor(Math.random()*6),d=2+Math.floor(Math.random()*4),type=Math.floor(Math.random()*3);const t=[0,1,2,3,4].map(i=>type===0?a+d*i:type===1?a*d**i:(a+i)**2);$('guess').innerHTML=`<p><b>${t.slice(0,4).join(', ')}, …</b></p>${quiz(t[4])}<button class="secondary" onclick="guess()">Ещё ➜</button>`;};
+const html=lab+CH.map(([t,l,q,a])=>`<details class="ch"><summary>${t}</summary>${l.map(x=>x[0]==='*'?`<div class="formula-box math">${x.slice(1)}</div>`:`<p>${x}</p>`).join('')}<p><b>Проверь себя:</b> ${q}</p>${quiz(a)}</details>`).join('');
+const P=[['Двадцатый член','a_1 = 3, d = 4. Найди a_20.',79,'Формула n-го члена.','Разность добавляется 19 раз.','a_20 = a_1 + 19d'],
+['Нечётные до 99','Найди 1 + 3 + 5 + … + 99.',2500,'Это арифметическая прогрессия.','Посчитай число членов.','Сумма крайних, делённая на 2, умножить на число членов.'],
+['Найди начало','a_3 = 10, a_7 = 22. Найди a_1.',4,'Между a_3 и a_7 четыре шага.','Найди d.','От a_3 отступи два шага назад.'],
+['Пятый член','b_1 = 2, q = 3. Найди b_5.',162,'Формула геометрической прогрессии.','Степень равна 4.','b_5 = 2 · 3^4'],
+['Степени двойки','Найди 1 + 2 + 4 + … + 512.',1023,'q = 2.','512 = 2^9, значит членов 10.','S = 2^10 − 1'],
+['Бесконечная сумма','Найди 8 + 4 + 2 + 1 + …',16,'|q| < 1.','q = 1/2.','S = b_1/(1 − q)'],
+['Кратные семи','Сколько двузначных чисел делится на 7?',13,'Найди первое и последнее.','Разность равна 7.','Используй формулу n-го члена.'],
+['Их сумма','Найди сумму всех двузначных чисел, кратных 7.',728,'Первое 14.','Последнее 98.','Примени формулу суммы.'],
+['Средний член','2, x, 18 — геометрическая прогрессия, x > 0. Найди x.',6,'Свойство среднего.','x^2 равен произведению соседей.','Возьми положительный корень.'],
+['Фибоначчи','Первые два члена равны 1. Найди десятый.',55,'Складывай два предыдущих.','Выписывай по порядку.','Восьмой равен 21.'],
+['Член по сумме','S_n = n^2 + 2n. Найди a_5.',11,'Член — разность сумм.','Нужны S_5 и S_4.','a_5 = S_5 − S_4'],
+['Телескоп','Найди 1/(1·3) + 1/(3·5) + … + 1/(9·11) (дробью).','5/11','Разложи в разность.','Появится множитель 1/2.','Останутся первая и последняя дроби.']];
+const E8=[['Квадраты корней','Для x^2 − 5x + 3 = 0 найди x_1^2 + x_2^2.',19,'Теорема Виета.','Выдели квадрат суммы.','Вычти удвоенное произведение.'],
+['Выбор команды','Сколькими способами выбрать 3 человек из 7?',35,'Порядок не важен.','Это сочетания.','C(7,3)'],
+['Диагональ','Стороны прямоугольника 5 и 12. Найди диагональ.',13,'Прямоугольный треугольник.','Теорема Пифагора.','Сложи квадраты и извлеки корень.'],
+['Разность квадратов','x + y = 12, x − y = 5. Найди x^2 − y^2.',60,'Не ищи x и y.','Вспомни формулу.','Перемножь данные выражения.']];
+const S=[['Скобки','Реши: 3(x − 4) = 2x + 1',13,'Раскрой скобки.','Перенеси x влево.','Числа — вправо.'],
+['Четверть','Найди 25% от 360.',90,'25% — это четверть.','Раздели.','На 4.'],
+['Степени','Вычисли 2^10 / 2^7.',8,'Основания равны.','Вычти показатели.','Останется третья степень.'],
+['Кратное девяти','Наименьшее трёхзначное число, кратное 9?',108,'Смотри на сумму цифр.','Начни со 100.','Ищи сумму цифр 9.'],
+['Быстрый счёт','Вычисли 103 · 97.',9991,'Оба числа около 100.','Разность квадратов.','100^2 − 3^2'],
+['Скорость','150 км за 2,5 часа. Скорость в км/ч?',60,'Путь делим на время.','2,5 = 5/2','Умножь на 2 и раздели на 5.'],
+['Равнобедренный','Угол при вершине 40°. Найди угол при основании (число).',70,'Углы при основании равны.','Сумма 180°.','Раздели остаток пополам.'],
+['Среднее','Среднее чисел 4, 8, 15, 13?',10,'Сложи все.','Их четыре.','Раздели сумму.'],
+['Гардероб','3 рубашки и 4 пары брюк. Сколько комплектов?',12,'Выбор «и».','Правило умножения.','3 · 4'],
+['Хвост тройки','Последняя цифра 3^20?',1,'Выпиши степени.','Найди период.','Он равен 4.'],
+['Чётные','2 + 4 + … + 50 = ?',650,'Вынеси 2.','Внутри числа от 1 до 25.','Примени формулу Гаусса.'],
+['Возраст','Папе 36, сыну 8. Через сколько лет папа будет втрое старше?',6,'Пусть прошло t лет.','Оба стали старше.','36 + t = 3(8 + t)']];
+function addTopic(id,grade,title,theoryHtml,list,base){topics.splice(1,0,{id,grade,title,date:'открыто',description:'Теория, задачи и проверка ответа.',theoryHtml});list.forEach(([t,text,check,...hints],i)=>tasks.push({id:base+i,topicId:id,grade,title:t,level:'Средний',points:grade===7?10:15,text,check,theory:'Запиши, что дано, и выбери формулу.',hints}));}
+addTopic('extra8',8,'Ещё задачи',`<p>Задачи ждут в разделе «Задачи».</p>`,E8,9150);
+addTopic('prog8',8,'Прогрессии',html,P,9100);
+addTopic('extra7',7,'Новые задачи',`<p>Задачи ждут в разделе «Задачи».</p>`,S,9200);
+const open1=window.openTask;
+window.openTask=function(id){open1(id);const t=tasks.find(x=>x.id===id);if(t&&t.check!==undefined)$('hintbtn').insertAdjacentHTML('afterend',`<h3>🎯 Проверь ответ</h3>${quiz(t.check)}`);};
+})();
+</script>
+<style>body{padding-bottom:70px}</style>
+<script>
+(function(){
+// класс просмотра: по умолчанию тот, что выбран при регистрации
+let view=null,who='';
+const own=window.currentGrade;
+window.currentGrade=()=>view||own();
+const sw=document.getElementById('gsw'),bs=[...sw.querySelectorAll('button')];
+bs.forEach(b=>b.textContent=b.dataset.g+' класс');
+setInterval(()=>{if(who!==current){who=current;view=null;}sw.style.display=current?'flex':'none';bs.forEach(b=>b.classList.toggle('on',+b.dataset.g===currentGrade()));},300);
+sw.onclick=e=>{const g=+e.target.dataset.g;if(!g||!current)return;view=g;selectedTopicId=topicsForCurrentGrade()[0].id;const a=document.querySelector('.nav button.active')||document.querySelector('[data-page=home]');page(a.dataset.page,a);toast('Открыт раздел '+g+' класса');};
+const quiz=a=>`<div class="quiz" data-a="${a}"><input placeholder="Твой ответ" onkeydown="if(event.key==='Enter')checkAns(this)"><button onclick="checkAns(this)">Проверить</button></div>`;
+const chapters=list=>list.map(([t,rule,f,ex,q,a],i)=>`<details class="ch"><summary>Разбор ${i+1}. ${t}</summary><p>${rule}</p><div class="formula-box math">${f}</div><p><b>Пример с решением.</b> ${ex}</p><p><b>Теперь ты:</b> ${q}</p>${quiz(a)}</details>`).join('');
+const M7=[
+['Порядок действий','Сначала скобки, потом степени, затем умножение и деление, в конце сложение и вычитание.','a + b · c^2','2 + 3 · 4^2: сначала 4^2 = 16, потом 3 · 16 = 48, затем 2 + 48 = 50.','(7 − 3)^2 · 2 = ?',32],
+['Отрицательные числа','Минус на минус даёт плюс. Вычесть число — значит прибавить противоположное.','a − (−b) = a + b','−5 − (−8) = −5 + 8 = 3.','(−4) · (−6) − 30 = ?',-6],
+['Модуль','Модуль — расстояние от числа до нуля, он не бывает отрицательным.','|x| = a  ⇒  x = a или x = −a  (a ≥ 0)','|x − 2| = 5: x − 2 = 5 или x − 2 = −5, значит x = 7 или x = −3.','Сумма корней |x − 4| = 3',8],
+['Пропорции','Произведение крайних членов равно произведению средних.','a/b = c/d  ⇒  ad = bc','x/6 = 10/15: 15x = 60, x = 4.','x/8 = 9/12. Найди x',6],
+['Одночлены и многочлены','Подобные слагаемые имеют одинаковую буквенную часть, складываются только их коэффициенты.','a(b + c) = ab + ac','3x(x + 2) − 3x^2 = 3x^2 + 6x − 3x^2 = 6x.','Упрости 5(x + 2) − 5x',10],
+['Разложение на множители','Вынеси общий множитель или сгруппируй слагаемые.','ax + ay + bx + by = (a + b)(x + y)','37 · 48 + 37 · 52 = 37 · (48 + 52) = 3700.','64 · 17 + 36 · 17 = ?',1700],
+['Системы уравнений','Вырази одну переменную и подставь, либо сложи уравнения.','x + y = s,  x − y = d  ⇒  x = (s + d)/2','x + y = 10, x − y = 4: сложили, 2x = 14, x = 7, y = 3.','x + y = 20, x − y = 6. Найди y',7],
+['Задачи на движение','При движении навстречу скорости складываются, вдогонку вычитаются.','S = v · t','Между городами 300 км, скорости 70 и 80: сближаются на 150 км/ч, встреча через 2 часа.','240 км, скорости 50 и 70. Через сколько часов встреча?',2],
+['НОД и НОК','НОД — наибольший общий делитель, НОК — наименьшее общее кратное.','НОД(a, b) · НОК(a, b) = a · b','12 = 2^2 · 3, 18 = 2 · 3^2: НОД = 6, НОК = 36.','НОК чисел 8 и 12',24],
+['Чётность','Сумма двух нечётных чётна. Произведение нечётно, только если все множители нечётны.','2k — чётное,  2k + 1 — нечётное','Сумма 5 нечётных чисел всегда нечётна, поэтому не может равняться 100.','Сколько чётных чисел от 1 до 99?',49],
+['Смеси и растворы','Следи за количеством чистого вещества: оно складывается.','m_в = m_р · p/100','200 г 10% и 300 г 20%: вещества 20 + 60 = 80 г из 500 г, это 16%.','Сколько граммов соли в 400 г раствора 5%?',20],
+['Логика','Отрицание «все» — это «хотя бы один не». Начинай разбор с самого сильного условия.','не (для всех) = существует, что не','Из трёх ящиков ровно одна надпись верна: перебираем, где приз, и считаем верные надписи.','Сколько вариантов у трёх ответов «да/нет»?',8]];
+const M8=[
+['Свойства корней','Корень из произведения равен произведению корней неотрицательных чисел.',sqrt('50')+' = 5'+sqrt('2'),sqrt('72')+' = '+sqrt('36 · 2')+' = 6'+sqrt('2')+'.',sqrt('8')+' · '+sqrt('2')+' = ?',4],
+['Неполные квадратные','Если нет свободного члена, вынеси x за скобку.','ax^2 + bx = 0  ⇒  x(ax + b) = 0','x^2 − 7x = 0: x(x − 7) = 0, корни 0 и 7.','Положительный корень x^2 − 49 = 0',7],
+['Разложение трёхчлена','Зная корни, трёхчлен можно разложить.','ax^2 + bx + c = a(x − x_1)(x − x_2)','x^2 − 5x + 6 имеет корни 2 и 3, значит равен (x − 2)(x − 3).','Больший корень x^2 − 8x + 15 = 0',5],
+['Замена переменной','Повторяющееся выражение обозначь новой буквой.','x^4 − 5x^2 + 4 = 0,  t = x^2 ≥ 0','t^2 − 5t + 4 = 0, t = 1 или 4, поэтому x = ±1, ±2.','Сколько корней у x^4 − 10x^2 + 9 = 0?',4],
+['Отрицательные степени','Отрицательный показатель переворачивает число.','a^(−n) = 1/a^n','2^(−3) · 2^5 = 2^2 = 4.','5^4 · 5^(−2) = ?',25],
+['Дробные уравнения','Найди запрещённые значения, умножь на общий знаменатель, проверь корни.','6/(x − 1) = 3','x ≠ 1, 6 = 3x − 3, x = 3.','Реши 10/(x + 2) = 2',3],
+['Сравнения по модулю','Числа сравнимы по модулю m, если дают одинаковые остатки.','a ≡ b (mod m)','2^3 ≡ 1 (mod 7), поэтому 2^30 ≡ 1.','Остаток 10^5 при делении на 9',1],
+['Площади подобных фигур','При увеличении сторон в k раз площадь растёт в k^2 раз.','S_2/S_1 = k^2','Стороны увеличили втрое: площадь выросла в 9 раз.','k = 5. Во сколько раз больше площадь?',25],
+['Графы','Сумма степеней вершин равна удвоенному числу рёбер.','d_1 + d_2 + … + d_n = 2E','У 6 вершин степени по 3: рёбер 6 · 3/2 = 9.','Сколько рёбер в полном графе на 5 вершинах?',10],
+['Метод инварианта','Найди величину, которая не меняется при ходах, и сравни начало с концом.','инвариант(начало) = инвариант(конец)','Меняют две монеты за ход: чётность числа орлов сохраняется.','Из суммы 15 отнимают по 2. Какой остаток по модулю 2 сохраняется?',1]];
+[[7,M7],[8,M8]].forEach(([g,l])=>{const t=topics.find(x=>x.id==='big'+g);t.theoryHtml+='<h3>📚 Подробные разборы</h3>'+chapters(l);});
+const h=(t,a,x,y,z)=>({text:t,check:a,hints:[x,y,z]});
+const T={7:[
+k=>h(`Реши: ${k+1}x − ${k} = ${(k+1)*(k+3)-k}`,k+3,'Перенеси число вправо.','Приведи подобные.',`Раздели на ${k+1}.`),
+k=>h(`Товар стоил ${200*k} ₽, скидка ${5*k}%. Новая цена?`,200*k-10*k*k,'Найди 1% цены.','Посчитай скидку.','Вычти её из цены.'),
+k=>h(`Вычисли ${k}^5 · ${k}^3 / ${k}^6`,k*k,'Основания одинаковы.','Показатели складываются и вычитаются.','5 + 3 − 6'),
+k=>h(`Вычисли устно ${10*k+1} · ${10*k-1}`,100*k*k-1,'Числа симметричны.','Разность квадратов.',`${10*k}^2 − 1`),
+k=>h(`Найди 1 + 2 + … + ${10*k}`,5*k*(10*k+1),'Разбей на пары.','Первое плюс последнее.','Умножь на число пар.'),
+k=>h(`Между пешеходами ${(10+k)*k} км. Скорости 4 и ${6+k} км/ч, идут навстречу. Через сколько часов встретятся?`,k,'Скорости складываются.','Время — путь на скорость.',`Скорость сближения ${10+k}.`),
+k=>h(`Сколько чисел от 1 до 100 делится на ${k+2}?`,Math.floor(100/(k+2)),'Это кратные.','Раздели 100.','Возьми целую часть.'),
+k=>h(`Кур и кроликов ${10+k} голов и ${2*(10+k)+2*(k+1)} лап. Сколько кроликов?`,k+1,'Представь, что все куры.','Найди лишние лапы.','Раздели их на 2.'),
+k=>h(`Стороны прямоугольника ${k+4} и ${2*k+5}. Найди площадь.`,(k+4)*(2*k+5),'Площадь прямоугольника.','Перемножь стороны.','Проверь умножение.'),
+k=>h(`Среднее чисел ${3*k}, ${5*k} и x равно ${4*k+1}. Найди x.`,4*k+3,'Найди сумму трёх чисел.','Это среднее, умноженное на 3.','Вычти известные.')],
+8:[
+k=>h(`Больший корень x^2 − ${3*k+1}x + ${k*(2*k+1)} = 0`,2*k+1,'Теорема Виета.','Найди пару по сумме и произведению.','Возьми большее.'),
+k=>h(`Найди дискриминант x^2 + ${2*k+1}x + ${k} = 0`,4*k*k+1,'D = b^2 − 4ac','Здесь a = 1.','Раскрой квадрат b.'),
+k=>h(`Катеты ${4*k} и ${3*k}. Гипотенуза?`,5*k,'Пифагор.','Сложи квадраты.','Извлеки корень.'),
+k=>h(`Сколько пар можно выбрать из ${k+4} человек?`,(k+4)*(k+3)/2,'Порядок не важен.','Сочетания по 2.','n(n − 1)/2'),
+k=>h(`a_1 = ${k}, d = ${k+1}. Найди a_10.`,10*k+9,'Формула n-го члена.','Разность берём 9 раз.','a_1 + 9d'),
+k=>h(`b_1 = 1, q = ${k}. Найди сумму пяти членов.`,1+k+k**2+k**3+k**4,'Выпиши члены.','Каждый в q раз больше.','Сложи все пять.'),
+k=>h(`Значение (x^2 − ${k*k})/(x − ${k}) при x = ${10*k}`,11*k,'Разложи числитель.','Разность квадратов.','Сократи дробь.'),
+k=>h(`a + b = ${k+5}, ab = ${k}. Найди a^2 + b^2.`,(k+5)**2-2*k,'Не ищи a и b.','Квадрат суммы.','Вычти 2ab.'),
+k=>h(`Наименьшее значение x + ${k*k}/x при x > 0`,2*k,'Неравенство о средних.','Произведение слагаемых постоянно.','Равенство при равных слагаемых.'),
+k=>h(`Сколькими способами поставить в ряд ${k} разных книг?`,[1,1,2,6,24,120,720,5040][k],'Это перестановки.','Правило умножения.',`${k}!`)]};
+[[7,9300],[8,9500]].forEach(([g,base])=>{const id='drill'+g;topics.splice(2,0,{id,grade:g,title:'Тренировка: 60 задач',date:'открыто',description:'Десять типов задач по шесть вариантов, от простых чисел к большим.',theoryHtml:'<p>Открой раздел «Задачи» и решай по порядку.</p>'});
+let n=0;for(let k=2;k<8;k++)T[g].forEach((f,i)=>{tasks.push(Object.assign({id:base+n,topicId:id,grade:g,title:`Задача ${++n} · тип ${i+1}`,level:k<4?'Базовый':k<6?'Средний':'Продвинутый',points:k<4?5:10,theory:'Определи тип задачи и вспомни нужную главу теории.'},f(k)));});});
+})();
+</script>
+<script>
+(function(){
+const $=i=>document.getElementById(i),F=Date.parse('2026-12-29T00:22:00Z'),DAY=864e5;
+const quiz=a=>`<div class="quiz" data-a="${a}"><input placeholder="Твой ответ" onkeydown="if(event.key==='Enter')checkAns(this)"><button onclick="checkAns(this)">Проверить</button></div>`;
+// ---- одна задача дня
+const D=[
+['Убывающие цифры','Сколько существует трёхзначных чисел, у которых цифры идут строго по убыванию слева направо?',120,'Порядок цифр определяется однозначно.','Достаточно выбрать набор цифр.','Выбери 3 цифры из 10.'],
+['Остатки лесенкой','Найди наименьшее натуральное число, дающее остатки 1, 2, 3, 4, 5 при делении на 2, 3, 4, 5, 6.',59,'Сравни остаток с делителем.','Что будет, если прибавить 1?','Ищи наименьшее общее кратное.'],
+['Опасные суммы','Какое наибольшее количество чисел от 1 до 100 можно выбрать, чтобы сумма никаких двух не делилась на 7?',45,'Разбей числа по остаткам.','Какие остатки нельзя брать вместе?','Из делящихся на 7 можно взять только одно.'],
+['Стрелки','Сколько раз за сутки часовая и минутная стрелки образуют прямой угол?',44,'Не умножай 24 на 2 сразу.','Посчитай, сколько раз минутная обгоняет часовую.','На каждый обгон приходится два прямых угла.'],
+['Прямоугольники','Сколько всего прямоугольников (включая квадраты) на клетчатой доске 4×4?',100,'Прямоугольник задают его стороны.','Сколько линий в каждом направлении?','Выбери по две линии.'],
+['Шкафчики','100 закрытых шкафчиков. На k-м проходе меняют состояние каждого k-го (k от 1 до 100). Сколько шкафчиков останется открытыми?',10,'Что определяет число переключений?','Когда делителей нечётное количество?','Вспомни квадраты.'],
+['Ни на 5, ни на 7','Сколько чисел от 1 до 1000 не делятся ни на 5, ни на 7?',686,'Считай лишние.','Кратные 35 вычтены дважды.','Всего − на 5 − на 7 + на 35.'],
+['Все цифры','Найди сумму всех цифр всех чисел от 1 до 99.',900,'Считай отдельно единицы и десятки.','Сколько раз встречается каждая цифра?','Добавь ноль и смотри на пары 00–99.'],
+['Слоны','Какое наибольшее число слонов можно поставить на доску 8×8, чтобы они не били друг друга?',14,'Слон ходит по диагоналям.','Посчитай диагонали одного направления.','Две угловые диагонали мешают друг другу.'],
+['Крашеный куб','Куб 5×5×5 покрасили снаружи и распилили на единичные. У скольких ровно две крашеные грани?',36,'Где находятся такие кубики?','На рёбрах, но не в вершинах.','Посчитай рёбра куба.']];
+let added=0,shown='';
+function today(){const g=currentGrade();if(g===8){const l=tasks.filter(t=>t.id>100&&t.id<=120);return l[l.length-1];}
+const day=Math.max(0,Math.floor((Date.now()-F)/DAY));while(added<=Math.min(day,D.length-1)){const [title,text,check,...hints]=D[added],id='hard7-'+added;topics.push({id,grade:7,daily:true,title:'Задача дня',date:new Date(F+added*DAY).toLocaleDateString('ru-RU')});tasks.push({id:9700+added,topicId:id,grade:7,title,level:'Олимпиадный',points:25,text,check,theory:'Разбери маленький случай и найди закономерность.',hints});added++;}
+return tasks.find(t=>t.id===9700+day%D.length);}
+const left=()=>{const s=Math.floor((DAY-((Date.now()-F)%DAY+DAY)%DAY)/1000);return[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');};
+window.renderDaily=function(c){const t=today();shown=currentGrade()+':'+(t&&t.id);c.innerHTML=`<h2 class="section-title">★ Задача дня · ${currentGrade()} класс</h2>`+(t?`<div class="item"><span class="tag">${t.points} баллов</span> ${taskStatusBadge(getUserTaskState(current,t.id))}<h3>${t.title}</h3><div>${t.text}</div><button onclick="openTask(${t.id})">Решать</button></div>`:'')+`<div class="dtimer"><div class="cap">До новой задачи</div><div class="clock"><div class="cell"><b id="nx">${left()}</b></div></div></div>`;};
+setInterval(()=>{if(!$('nx'))return;$('nx').textContent=left();const t=today();if(shown!==currentGrade()+':'+(t&&t.id))page('daily',document.querySelector('[data-page=daily]'));},1000);
+// ---- сложные задачи для игр
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=l=>l[r(0,l.length-1)],C=(n,k)=>k?C(n-1,k-1)*n/k:1;
+const pow=(a,n,m)=>{let x=1;while(n--)x=x*a%m;return x;};
+window.GEN={7:[
+()=>{const s=r(4,9);return[`Сколько трёхзначных чисел с суммой цифр ${s}?`,s*(s+1)/2]},
+()=>{const a=pick([2,3,7,8]),n=r(30,99);return[`Последняя цифра числа ${a}^${n}?`,pow(a,n,10)]},
+()=>{const n=r(30,99);return[`Сколькими нулями оканчивается ${n}! ?`,Math.floor(n/5)+Math.floor(n/25)]},
+()=>{const [k,m]=pick([[3,59],[4,59],[5,209],[6,167]]);return[`Наименьшее число, дающее остатки ${k-1}, ${k}, ${k+1} при делении на ${k}, ${k+1}, ${k+2}?`,m]},
+()=>{const p=pick([10,20,30,50]),m=r(2,9);return[`Цену подняли на ${p}%, потом снизили на ${p}%. Стало ${m*(100-p*p/100)} ₽. Сколько было?`,100*m]},
+()=>{const a=r(3,5),b=r(3,5);return[`Сколько кратчайших путей по клеткам из угла в противоположный угол поля ${a}×${b}?`,Math.round(C(a+b,a))]}],
+8:[
+()=>{const k=r(3,9);return[`x + 1/x = ${k}. Найди x^3 + 1/x^3.`,k**3-3*k]},
+()=>{const a=r(2,5),b=r(1,4),c=r(1,3);return[`Сколько делителей у числа 2^${a} · 3^${b} · 5^${c}?`,(a+1)*(b+1)*(c+1)]},
+()=>{const n=r(8,15);return[`Сколько решений в натуральных числах у x + y + z = ${n}?`,(n-1)*(n-2)/2]},
+()=>{const n=r(21,99);return[`Две последние цифры числа 7^${n}?`,pow(7,n,100)]},
+()=>{const [p,c]=pick([[12,12],[18,12],[20,12],[30,16]]),a=r(1,5);return[`При скольких целых n дробь (n + ${a+p})/(n + ${a}) — целое число?`,c]},
+()=>{const n=r(11,30);return[`Найди корень из ${n} · ${n+1} · ${n+2} · ${n+3} + 1`,n*n+3*n+1]},
+()=>{const n=r(8,12),m=r(4,5);return[`На плоскости ${n} точек, ${m} из них на одной прямой (других троек на прямой нет). Сколько треугольников?`,Math.round(C(n,3)-C(m,3))]}]};
+// ---- новые темы
+const N={7:[
+['Инварианты и раскраски','Инвариант — то, что не меняется после любого хода.|Если в начале и в конце он разный, получить нужное нельзя.|Раскрась доску шахматно: каждая доминошка накрывает одну белую и одну чёрную клетку.|*белых − чёрных = const|У доски без двух противоположных углов белых 30, а чёрных 32, поэтому доминошками её не замостить.','Сколько доминошек покрывают доску 6×6?',18],
+['Принцип Дирихле: продвинутый','Если n·k + 1 предметов лежат в n ящиках, в каком-то не меньше k + 1.|*предметов > k · n  ⇒  в ящике ≥ k + 1|Ящики придумывают сами: остатки, цвета, клетки, пары чисел с нужной суммой.|Среди любых 8 целых чисел есть два с разностью, кратной 7.','Сколько людей гарантируют 3 рождения в одном месяце?',25],
+['Алгоритм Евклида','НОД не меняется, если из большего числа вычесть меньшее.|*НОД(a, b) = НОД(b, r),  a = bq + r|Пример: НОД(252, 105) = НОД(105, 42) = НОД(42, 21) = 21.|Дробь несократима, когда НОД числителя и знаменателя равен 1.','НОД(462, 198)?',66],
+['Признаки делимости','На 8 — три последние цифры. На 11 — разность сумм цифр на нечётных и чётных местах.|*abc = 100a + 10b + c|Разложение по разрядам позволяет доказывать признаки самому.|На 6 делится то, что делится и на 2, и на 3.','Какую цифру добавить: 52? делится на 9 (найди ?)',2],
+['Графы и степени вершин','Люди — точки, знакомства — отрезки.|Степень вершины — число отрезков из неё.|*сумма степеней = 2 · число рёбер|Значит, вершин с нечётной степенью всегда чётное количество.','10 человек, у каждого по 3 знакомых. Рёбер?',15],
+['Игры и стратегии','Выигрышная позиция — из неё есть ход в проигрышную.|Решай с конца: сначала самые маленькие позиции.|Если берут от 1 до 3 камней, проигрышны кучи, кратные 4.|*n = 4m  — проигрышная|Второй приём — симметрия: повторяй ход соперника зеркально.','Камней 23, берут 1–3. Сколько взять первым ходом?',3],
+['Параллельные прямые','При пересечении параллельных секущей накрест лежащие углы равны.|*α + β = 180°  (односторонние)|Отсюда следует, что сумма углов треугольника равна 180°.|Внешний угол равен сумме двух несмежных внутренних.','Один односторонний угол 72°. Другой?',108],
+['Неравенство треугольника','Любая сторона меньше суммы двух других и больше их разности.|*|a − b| < c < a + b|Кратчайший путь между точками — отрезок; с помощью отражения решают задачи о кратчайшем маршруте.','Стороны 5 и 8. Наибольшая целая третья?',12],
+['Оценка плюс пример','Чтобы найти наибольшее, нужны два шага.|Оценка: доказать, что больше нельзя.|Пример: показать, что столько можно.|Без любого из шагов решение неполное.|Ладей на доске 8×8 не больше 8: по одной в строке, а диагональ даёт пример.','Наибольшее число королей на 4×4 без атак?',4]],
+8:[
+['Парабола','График квадратичной функции.|*y = ax^2 + bx + c|*x_0 = −b/(2a)|При a > 0 ветви вверх, в вершине минимум.|Чтобы найти наименьшее значение, выдели полный квадрат.','Наименьшее y = x^2 − 6x + 11',2],
+['Метод интервалов','Отметь нули выражения на прямой и определи знак на каждом промежутке.|*(x − 1)(x − 5) < 0  ⇒  1 < x < 5|При корне чётной кратности знак не меняется.|Нули знаменателя всегда выколоты.','Сколько целых решений у (x − 2)(x − 9) < 0?',6],
+['Уравнения с модулем','Разбей прямую на участки точками, где подмодульное выражение равно нулю.|*|x − a| — расстояние от x до a|Сумма расстояний до двух точек не меньше расстояния между ними.','Наименьшее |x − 2| + |x − 10|',8],
+['Иррациональные уравнения','Возводя в квадрат, можно получить посторонние корни.|*√f = g  ⇔  f = g^2,  g ≥ 0|Всегда делай проверку.|Пример: √(x + 2) = x даёт только x = 2.','Корень √(x + 6) = x',3],
+['Окружность','Касательная перпендикулярна радиусу.|Отрезки касательных из одной точки равны.|*вписанный угол = дуга/2|Угол, опирающийся на диаметр, прямой.|Во вписанном четырёхугольнике противоположные углы в сумме дают 180°.','Центральный угол 140°. Вписанный на той же дуге?',70],
+['Синус, косинус, тангенс','В прямоугольном треугольнике это отношения сторон.|*sin α = противолежащий/гипотенуза|*sin^2 α + cos^2 α = 1|sin 30° = 1/2, tg 45° = 1.','Гипотенуза 18, угол 30°. Противолежащий катет?',9],
+['Четырёхугольники','У параллелограмма диагонали делятся пополам.|У ромба они перпендикулярны.|*S_трапеции = (a + b)/2 · h|Средняя линия трапеции равна полусумме оснований.','Диагонали ромба 6 и 8. Площадь?',24],
+['Вероятность','Если все исходы равновозможны, дели число подходящих на число всех.|*P = m/n|Иногда проще найти вероятность противоположного события.|*P(A) = 1 − P(не A)','Из 36 исходов двух кубиков сколько дают сумму 7?',6],
+['Малая теорема Ферма','Для простого p и a, не кратного p, степени быстро зацикливаются.|*a^(p−1) ≡ 1 (mod p)|Поэтому большой показатель можно уменьшить по модулю p − 1.','Остаток 2^12 при делении на 13',1]]};
+[7,8].forEach(g=>topics.splice(1,0,{id:'new'+g,grade:g,title:'Новые темы',date:g+' класс',description:'Олимпиадные темы с разбором.',theoryHtml:N[g].map(([t,body,q,a])=>`<details class="ch"><summary>${t}</summary>${body.split(/\|(?=[*А-ЯЁ])/).map(x=>x[0]==='*'?`<div class="formula-box math">${x.slice(1)}</div>`:`<p>${x}</p>`).join('')}<p><b>Проверь себя:</b> ${q}</p>${quiz(a)}</details>`).join('')}));
+})();
+</script>
+<script>
+(function(){
+const C=(n,k)=>k?C(n-1,k-1)*n/k:1,pow=(a,n,m)=>{let x=1;while(n--)x=x*a%m;return x;};
+const q=(text,check,...hints)=>({text,check,hints});
+const T={7:[
+k=>q(`Сколько чисел от 1 до ${100*k} делится на 4 или на 6?`,25*k+Math.floor(100*k/6)-Math.floor(100*k/12),'Сложи кратные 4 и кратные 6.','Часть посчитана дважды.','Вычти кратные 12.'),
+k=>q(`Найди последнюю цифру числа 3^${10*k+1} + 7^${10*k}`,(pow(3,10*k+1,10)+pow(7,10*k,10))%10,'Цифры повторяются по кругу.','Период равен 4.','Сложи и возьми последнюю цифру.'),
+k=>q(`В ${16*k} кг свежих грибов 90% воды. После сушки воды стало 20%. Сколько кг весят грибы?`,2*k,'Следи за сухим веществом.','Его масса не меняется.','Теперь оно составляет 80%.'),
+k=>q(`Один красит забор за ${3*k} ч, другой за ${6*k} ч. За сколько часов они покрасят вдвоём?`,2*k,'Складывай производительности.','Какую часть забора делает каждый за час?','Переверни полученную дробь.'),
+k=>q(`Найди сумму чисел от 1 до ${30*k}, не делящихся на 3.`,15*k*(30*k+1)-15*k*(10*k+1),'Считай лишние.','Сначала сумма всех.','Вычти утроенную сумму от 1 до трети.'),
+k=>q(`Катер шёл по течению 2 ч, обратно тот же путь 3 ч. Скорость течения ${k} км/ч. Найди расстояние в км.`,12*k,'Обозначь собственную скорость v.','Расстояния равны.','Найди v через скорость течения.'),
+k=>q(`Сколькими нулями оканчивается ${25*k}! ?`,Math.floor(25*k/5)+Math.floor(25*k/25)+Math.floor(25*k/125),'Нули дают пары 2 и 5.','Пятёрок меньше.','Не забудь 25 и 125.'),
+k=>q(`В турнире каждый сыграл с каждым один раз, всего ${(k+10)*(k+9)/2} партий. Сколько участников?`,k+10,'Партия — это пара.','n(n − 1)/2','Ищи два соседних числа.'),
+k=>q(`В мешке ${k+3} красных, ${k+5} синих и ${k+7} зелёных шаров. Сколько достать, чтобы точно были все три цвета?`,2*k+13,'Представь худший случай.','Сначала идут два самых частых цвета.','Нужен ещё один шар.'),
+k=>q(`Какой угол (в градусах, меньший) между стрелками в ${k}:20?`,Math.abs(30*k-110),'Минутная стрелка: 6° в минуту.','Часовая тоже сдвинулась.','Найди разность углов.')],
+8:[
+k=>q(`x_1 и x_2 — корни x^2 − ${k+3}x + ${k} = 0. Найди x_1^3 + x_2^3.`,(k+3)**3-3*k*(k+3),'Корни искать не нужно.','Виет.','S^3 − 3PS'),
+k=>q(`x + 1/x = ${k+1}. Найди x^4 + 1/x^4.`,((k+1)**2-2)**2-2,'Возведи в квадрат.','Найди сумму квадратов.','Возведи ещё раз.'),
+k=>{const n=3*k;let d=0;for(let i=1;i<=n*n;i++)if(n*n%i===0)d++;return q(`Сколько пар натуральных (x; y) удовлетворяют 1/x + 1/y = 1/${n}?`,d,'Избавься от знаменателей.',`(x − ${n})(y − ${n}) = ${n*n}`,'Посчитай делители правой части.');},
+k=>q(`Найди 1/(1·2) + 1/(2·3) + … + 1/(${10*k}·${10*k+1}) (дробью).`,`${10*k}/${10*k+1}`,'Разложи в разность.','Середина сокращается.','Останутся два слагаемых.'),
+k=>q(`В арифметической прогрессии a_3 + a_8 = ${2*k+9}. Найди S_10.`,10*k+45,'a_1 и d по отдельности не нужны.','a_3 + a_8 = a_1 + a_10','S_10 = 5(a_1 + a_10)'),
+k=>q(`Геометрическая прогрессия: b_1 + b_3 = ${10*k}, b_2 + b_4 = ${20*k}. Найди b_1.`,2*k,'Раздели одно равенство на другое.','Получишь q.','Подставь в первое.'),
+k=>q(`Найди наименьшее значение x^2 + y^2 − ${2*k}x + 4y + ${k*k+4+k}`,k,'Выдели два полных квадрата.','Квадраты неотрицательны.','Что остаётся?'),
+k=>q(`Из ${k+3} мальчиков и 3 девочек выбирают троих, хотя бы одна девочка. Сколько способов?`,Math.round(C(k+6,3)-C(k+3,3)),'Считай противоположное.','Все тройки.','Вычти тройки без девочек.'),
+k=>q(`Найди остаток от деления 2^${10*k+3} на 7.`,pow(2,10*k+3,7),'Найди период остатков.','2^3 даёт остаток 1.','Раздели показатель на 3.'),
+k=>q(`Катеты ${3*k} и ${4*k}. Найди радиус вписанной окружности.`,k,'Сначала гипотенуза.','r = (a + b − c)/2','Подставь стороны.')]};
+for(let i=tasks.length-1;i>=0;i--)if(/^drill/.test(tasks[i].topicId))tasks.splice(i,1);
+[[7,10000],[8,10100]].forEach(([g,base])=>{let n=0;for(let k=2;k<8;k++)T[g].forEach((f,i)=>{tasks.push(Object.assign({id:base+n,topicId:'drill'+g,grade:g,title:`Задача ${++n} · тип ${i+1}`,level:k<4?'Продвинутый':'Олимпиадный',points:k<4?20:25,theory:'Сначала реши для маленьких чисел и найди закономерность.'},f(k)));});});
+// бесконечный тренажёр берёт те же сложные задачи
+window.train=g=>{const l=tasks.filter(t=>t.topicId==='drill'+g),t=l[Math.floor(Math.random()*l.length)],h=t.hints.slice(),box=document.getElementById('trainer');
+box.innerHTML=`<p><b>${t.text}</b></p><div class="quiz" data-a="${t.check}"><input placeholder="Твой ответ"><button onclick="checkAns(this)">Проверить</button></div><button class="secondary" id="th">Подсказка</button> <button class="secondary" onclick="train(${g})">Новая задача ➜</button><div id="tl"></div>`;
+document.getElementById('th').onclick=()=>{const x=h.shift();if(x){const p=document.createElement('p');p.textContent='💡 '+x;document.getElementById('tl').append(p);}};};
+})();
+</script>
+<style>
+.about{margin-top:18px;padding:16px;border-radius:16px;border:1px solid var(--line);line-height:1.55}.about p{margin:8px 0 12px}
+.about .key{padding:12px;border-radius:12px;font-weight:700;color:#fff;background:linear-gradient(120deg,#4f46e5,#0891b2)}
+nav.card.nav{background:linear-gradient(160deg,#17153b,#2e236c 60%,#0f4c66);border:0;padding:12px;border-radius:22px;box-shadow:0 14px 36px #2e236c55}
+nav.card.nav button{color:#e8e7ff;background:#ffffff12;border:1px solid #ffffff1f;border-radius:14px;margin-top:3px;margin-bottom:3px;transition:transform .2s,background .2s,box-shadow .2s}
+nav.card.nav button:hover{background:#ffffff26;transform:translateY(-2px)}
+nav.card.nav button.active{color:#fff;background:linear-gradient(100deg,#7c3aed,#06b6d4);border-color:transparent;box-shadow:0 6px 20px #06b6d466}
+</style>
 </body></html>
