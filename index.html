@@ -2158,13 +2158,18 @@ async function page(name, btn) {
     const peers = users.filter(u => u !== current && !bans.includes(u));
     const activePeer = window._chatPeer || (peers.includes('Mopsik') ? 'Mopsik' : (peers[0] || ''));
     window._chatPeer = activePeer;
-    const messages = activePeer ? getChatThread(current, activePeer) : [];
+    const team = myChatTeam();
+    if(activePeer === '__team__') refreshTeamChat();
+    const messages = activePeer === '__team__' ? teamChatMessages : activePeer ? getChatThread(current, activePeer) : [];
     const bannedList = bans.slice();
 
     const contactsHtml = `
       <button type="button" class="chat-contact ${activePeer==='__all__'?'active':''}" onclick="openChatPeer('__all__')">
         ${avatarHtml('Общий')}<span>Общий чат</span>
       </button>
+      <div style="padding:12px 8px 4px"><b>Командные чаты</b></div>
+      ${team ? `<button type="button" class="chat-contact ${activePeer==='__team__'?'active':''}" onclick="openChatPeer('__team__')">${avatarHtml(team.name)}<span>Моя команда — ${esc(team.name)}</span></button>` : '<p class="muted" style="padding:8px">Вступи в команду, чтобы открыть чат.</p>'}
+      <div style="padding:12px 8px 4px"><b>Личные сообщения</b></div>
       ${peers.map(u => {
         const last = getChatThread(current, u).slice(-1)[0];
         const preview = last ? (last.text || '').slice(0, 28) : 'Нет сообщений';
@@ -2187,6 +2192,10 @@ async function page(name, btn) {
       const allMsg = getGeneralChat().filter(m => !bans.includes(m.from));
       logHtml = allMsg.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Пока тихо. Напиши первое сообщение.</p>';
       compose = chatComposeHtml('__all__');
+    } else if (activePeer === '__team__') {
+      headTitle = team ? 'Моя команда — ' + team.name : 'Нет команды';
+      logHtml = !team ? '<p>Ты не состоишь в команде.</p>' : messages.map(m => bubbleHtml(m,current)).join('') || '<p class="muted">' + (teamChatError || 'Пока нет сообщений.') + '</p>';
+      compose = team ? '<p class="muted">Участники: ' + (team.members || []).filter(m=>m.active!==false && !m.removed).map(m=>esc(m.displayName || m.login)).join(', ') + '</p>' + chatComposeHtml('__team__') : '';
     } else if (activePeer) {
       headTitle = activePeer;
       logHtml = messages.map(m => bubbleHtml(m, current)).join('') || '<p class="muted">Начни диалог — напиши сообщение.</p>';
@@ -2199,7 +2208,7 @@ async function page(name, btn) {
       <div class="chat-layout">
         <div class="chat-contacts">${contactsHtml}</div>
         <div class="chat-panel">
-          <div class="chat-head"><div class="rank-main">${activePeer && activePeer!=='__all__' ? avatarHtml(activePeer) : ''}<b>${esc(headTitle)}</b></div><div class="row">${headActions}</div></div>
+          <div class="chat-head"><div class="rank-main">${activePeer && activePeer!=='__all__' && activePeer!=='__team__' ? avatarHtml(activePeer) : ''}<b>${esc(headTitle)}</b></div><div class="row">${headActions}</div></div>
           <div class="chat-log" id="chatLog">${logHtml}</div>
           ${compose}
         </div>
@@ -2591,6 +2600,45 @@ async function submitFromTask(id) {
   }
 }
 
+let teamChatMessages = [];
+let teamChatKey = '';
+let teamChatError = '';
+let teamChatBusy = false;
+function myChatTeam(){
+  if(!currentProfile) return null;
+  const cg=currentProfile.classGroup, name=currentProfile.team;
+  const t=teamsForClass(cg)[name];
+  return t && (t.members||[]).some(m=>m.login===current && m.active!==false && !m.removed) ? {name,class_group:cg,members:t.members} : null;
+}
+function teamKey(t){return t.class_group+'|'+t.name;}
+async function refreshTeamChat(force=false){
+  if(teamChatBusy || !current) return;
+  const t=myChatTeam(); if(!t) {teamChatMessages=[];teamChatKey='';return;}
+  const key=teamKey(t); if(key!==teamChatKey){teamChatKey=key;teamChatMessages=[];force=true;}
+  teamChatBusy=true;
+  try{
+    const rows=await cloudLoadTeamsForClass(t.class_group);
+    const live=rows.find(r=>r.name===t.name && (r.members||[]).some(m=>m.login===current && m.active!==false && !m.removed));
+    if(!live){ currentProfile.team='';teamChatMessages=[];teamChatError=''; page('chat',document.querySelector('[data-page=chat]'));return; }
+    const msgs=await sbRequest('/rest/v1/team_chat_messages?team_key=eq.'+encodeURIComponent(key)+'&select=*&order=created_at.asc&limit=200');
+    if(key!==teamChatKey)return;
+    const next=JSON.stringify(msgs); const changed=next!==JSON.stringify(teamChatMessages);
+    teamChatMessages=msgs;teamChatError='';
+    if(changed || force) page('chat',document.querySelector('[data-page=chat]'));
+  }catch(e){teamChatError='Не удалось загрузить чат. Проверь подключение и настройку базы.'; if(force)page('chat',document.querySelector('[data-page=chat]'));}
+  finally{teamChatBusy=false;}
+}
+async function sendTeamChat(text){
+  const t=myChatTeam(); if(!t)return toast('Ты не состоишь в команде.');
+  const el=document.getElementById('chattext');
+  try{
+    const rows=await cloudLoadTeamsForClass(t.class_group);
+    if(!rows.some(r=>r.name===t.name&&(r.members||[]).some(m=>m.login===current&&m.active!==false&&!m.removed))) throw Error('Ты больше не состоишь в этой команде.');
+    await sbRequest('/rest/v1/team_chat_messages',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({id:Date.now()+'-'+Math.random().toString(36).slice(2),team_key:teamKey(t),sender:current,text:text,created_at:new Date().toISOString()})});
+    if(el)el.value=''; await refreshTeamChat(true);
+  }catch(e){toast(e.message||'Сообщение не отправлено.');}
+}
+setInterval(()=>{if(current && window._chatPeer==='__team__' && document.getElementById('chatLog'))refreshTeamChat();},3000);
 function getChatStore() {
   return JSON.parse(localStorage.getItem('math_chat_v2') || '{"dm":{},"general":[]}');
 }
@@ -4133,6 +4181,7 @@ window.sendChatMsg = function() {
   if (!text || !current) { toast('Введи сообщение'); return; }
   var peer = window._chatPeer;
   if (!peer) { toast('Выбери собеседника'); return; }
+  if (peer === '__team__') { sendTeamChat(text); return; }
   if (peer !== '__all__' && typeof isBannedBy === 'function' && isBannedBy(current, peer)) {
     toast('Этот пользователь у тебя в бане');
     return;
@@ -4981,6 +5030,30 @@ let id=11000;
 Object.entries(X).forEach(([tid,[th,ts]])=>{const tp=topics.find(t=>t.id===tid);if(!tp)return;
 tp.theoryHtml+='<h3>📖 Подробная теория</h3>'+th.map(b=>{const [t,...l]=b.split(/\|(?=\*|[А-ЯЁ«])/);return `<details class="ch"><summary>${t}</summary>${l.map(x=>x[0]==='*'?`<div class="formula-box math">${x.slice(1)}</div>`:`<p>${x}</p>`).join('')}</details>`;}).join('');
 ts.forEach(([text,check,...hints],i)=>tasks.push({id:id++,topicId:tid,grade:7,title:`Практика ${i+1}`,level:i<4?'Базовый':'Средний',points:i<4?10:15,text,check,hints,theory:'Открой раздел «Теория» этой темы.'}));});
+})();
+</script>
+<script>
+/* Единое расписание для обеих параллелей. Время задано в UTC. */
+(function(){
+const DAY=86400000, START=Date.parse('2026-12-29T00:22:00Z'), STEP=4*DAY;
+const chapters=[
+['g7-logic-start','Логика и таблицы'],['g7-divisibility','Делимость'],['g7-combo-start','Комбинаторика'],['g7-equations','Уравнения'],['g7-geom-plane','Геометрия'],['g7-olymp-bridge','Олимпиадные методы'],
+['Дроби','При сложении дробей нужен общий знаменатель. При умножении перемножаем числители и знаменатели.','1/2 + 1/4 = 3/4','3/4'],['Проценты','Процент — сотая часть. Чтобы найти p% от числа, умножаем его на p/100.','20% от 150 = 30','30'],['Отношения и пропорции','Пропорция a/b=c/d означает ad=bc при ненулевых знаменателях.','2/3 = 4/6','6'],['Целые числа','При сложении чисел разных знаков вычитаем модули.','−7+12=5','5'],['Степени','При умножении степеней с одинаковым основанием показатели складываются.','2³·2²=2⁵','5'],['НОД и НОК','НОД — наибольший общий делитель, НОК — наименьшее общее кратное.','НОД(12,18)=6','6'],['Остатки','Остаток при делении на m находится между 0 и m−1.','29=5·5+4','4'],['Координатная прямая','Расстояние между числами a и b равно |a−b|.','|−3−4|=7','7'],['Прямая пропорциональность','Если y=kx, отношение y/x постоянно.','y=3x, x=4','12'],['Обратная пропорциональность','При обратной пропорциональности произведение xy постоянно.','xy=24, x=6','4'],['Скорость и движение','Расстояние равно произведению скорости на время.','60 км/ч за 3 ч','180'],['Работа','Если работу выполняют за t часов, за час выполняют 1/t работы.','За 4 часа — 1/4 в час','1/4'],['Среднее арифметическое','Сложи все числа и раздели на их количество.','(4+8+12)/3','8'],['Углы','Сумма смежных углов равна 180°. Вертикальные углы равны.','180°−65°','115'],['Треугольники','Сумма внутренних углов треугольника равна 180°.','180°−50°−60°','70'],['Четырёхугольники','Сумма внутренних углов любого выпуклого четырёхугольника равна 360°.','360°−90°−90°−90°','90'],['Площадь','Площадь прямоугольника S=ab, треугольника S=ah/2.','5·8','40'],['Периметр','Периметр — сумма длин всех сторон.','2·(6+4)','20'],['Симметрия','При осевой симметрии точки находятся на одинаковом расстоянии от оси.','Расстояние от точки до оси 3 см','3'],['Графики','Координаты точки записываются как (x;y).','Точка (3;5), ордината','5'],['Перебор','Систематический перебор не пропускает варианты и не повторяет их.','Два варианта первого выбора и три второго','6'],['Принцип Дирихле','Если предметов больше, чем ящиков, хотя бы в одном ящике два предмета.','13 людей и 12 месяцев','2'],['Чётность','Сумма двух нечётных чисел чётная. Произведение с чётным множителем чётно.','7+9','16'],['Повторение','Разбей задачу на маленькие случаи, проверь вычисления и объясни ответ.','1+2+3+4+5','15']];
+chapters.forEach((v,i)=>{let t=topics.find(t=>t.id===v[0]);if(t){t.g7Schedule=START+i*STEP;return;}const id='scheduled7-'+i;t={id,grade:7,title:v[0],date:'Тема '+(i+1)+'/30',g7Schedule:START+i*STEP,description:v[1],theoryHtml:`<div class="item"><h3>Определение и правило</h3><p>${v[1]}</p><h3>Разобранный пример</h3><p>${v[2]}</p><details><summary>Как рассуждать</summary><p>Запиши данные, выбери подходящее правило, выполни действие и проверь результат обратным действием или оценкой.</p></details><div class="interactive-panel"><h3>Проверь себя</h3><p>${v[2]}</p><div class="quiz" data-a="${v[3]}"><input placeholder="Ответ" onkeydown="if(event.key==='Enter')checkAns(this)"><button onclick="checkAns(this)">Проверить</button></div><details><summary>Показать ответ</summary><p>${v[3]}</p></details></div></div>`};topics.push(t);});
+const originalTopics=topicsForCurrentGrade;
+topicsForCurrentGrade=function(){return originalTopics().filter(t=>!t.g7Schedule||Date.now()>=t.g7Schedule);};
+const daily7=[['Двузначные числа','Сколько двузначных чисел имеют сумму цифр 9?',9],['Хвост степени','Последняя цифра 7^100?',1],['Проценты','Число увеличили на 20%, затем уменьшили на 20% и получили 96. Найди исходное число.',100],['Куры и кролики','20 голов и 56 лап. Сколько кроликов?',8],['Гаусс','1+2+…+100',5050],['Остатки','n даёт остаток 5 при делении на 6. Остаток 4n?',2],['Рукопожатия','8 друзей пожали руки друг другу по разу. Сколько рукопожатий?',28],['Носки','Носки трёх цветов. Сколько достать, чтобы точно получить пару?',4],['Улитка','Днём +3 м, ночью −2 м. Столб 10 м. В какой день улитка достигнет вершины?',8],['Прямоугольник','Периметр 30, длина на 3 больше ширины. Найди площадь.',54]];
+const daily8=[['Квадратные уравнения','Больший корень x²−7x+12=0?',4],['Корни','√196?',14],['Комбинаторика','C(8,2)?',28],['Пифагор','Катеты 9 и 12. Гипотенуза?',15],['Виет','Сумма корней x²−11x+24=0?',11],['Остатки','Последняя цифра 3^20?',1],['Прогрессия','Сумма чисел от 1 до 30?',465],['Геометрия','Стороны квадрата 7. Площадь?',49],['Проценты','Число 250 увеличили на 12%. Результат?',280],['Делимость','НОК(12,18)?',36]];
+function daily(g,slot){const bank=g===7?daily7:daily8, v=bank[((slot%bank.length)+bank.length)%bank.length],id=g*100000+slot;let t=tasks.find(t=>t.id===id);if(!t){const topicId='daily-scheduled-'+g+'-'+slot;topics.push({id:topicId,grade:g,daily:true,title:'Задача дня',date:new Date(START+slot*DAY).toLocaleDateString('ru-RU')});t={id,topicId,grade:g,title:v[0],text:v[1],check:v[2],level:'Средний',points:20,theory:'Запиши данные и проверь вычисления.',hints:['Разбей задачу на шаги.','Проверь результат обратным действием.']};tasks.push(t);}return t;}
+const slot=()=>Math.floor((Date.now()-START)/DAY);
+const prevPage=window.page;
+window.page=async function(name,btn){
+if(name==='daily'){const g=currentGrade(), k=slot(), c=document.getElementById('content');if(k<0){c.innerHTML='<h2>Задача дня</h2><p>Первая задача ещё не опубликована.</p>'+timer('До первой задачи',START,'daily-clock');return;}const t=daily(g,k);c.innerHTML=`<h2 class="section-title">★ Задача дня · ${g} класс</h2><div class="item"><span class="tag">${t.points} баллов</span><h3>${t.title}</h3><p>${t.text}</p><button onclick="openTask(${t.id})">Решать</button></div>${timer('До следующей задачи',START+(k+1)*DAY,'daily-clock')}<p class="muted">Задача обновляется автоматически каждые 24 часа.</p>`;return;}
+await prevPage(name,btn);if(!current)return;const c=document.getElementById('content');if(name==='home'||name==='theory'||name==='tasks'){if(currentGrade()===7){const next=topics.filter(t=>t.g7Schedule>Date.now()).sort((a,b)=>a.g7Schedule-b.g7Schedule)[0];const html=next?timer('До новой темы · '+next.title,next.g7Schedule,'topic-clock'):'<p>Все 30 тем открыты.</p>';c.insertAdjacentHTML('beforeend',html);if(name==='theory'||name==='tasks'){const tabs=c.querySelector('.topic-tabs');if(tabs){tabs.innerHTML=topicsForCurrentGrade().map(t=>`<button class="topic-tab ${t.id===selectedTopicId?'active':''}" onclick="selectTopic('${t.id}','${name}')">${t.title}</button>`).join('');}}}if(name==='home'){const k=slot();c.insertAdjacentHTML('beforeend',timer('До следующей задачи',k<0?START:START+(k+1)*DAY,'home-daily-clock'));}}};
+function timer(label,at,id){return `<div class="dtimer" id="${id}" data-at="${at}"><div class="cap">${label}</div><div class="clock"><div class="cell"><b data-count>--</b><small>дни : часы : минуты : секунды</small></div></div><small>${new Date(at).toLocaleString('ru-RU')}</small></div>`;}
+let lastSlot=slot(),lastTheme=-1;
+function update(){document.querySelectorAll('[data-at]').forEach(e=>{let s=Math.max(0,Math.ceil((Number(e.dataset.at)-Date.now())/1000));e.querySelector('[data-count]').textContent=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(' : ');});const k=slot(),h=Math.floor((Date.now()-START)/STEP);if(k!==lastSlot||h!==lastTheme){const first=lastTheme===-1;lastSlot=k;lastTheme=h;if(!first){const active=document.querySelector('.nav button.active');if(active&&['daily','home','theory','tasks'].includes(active.dataset.page))window.page(active.dataset.page,active);}}}
+setInterval(update,1000);update();
 })();
 </script>
 </body></html>
