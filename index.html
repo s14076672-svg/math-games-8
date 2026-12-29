@@ -322,13 +322,15 @@ button:active:not(:disabled){transform:scale(.97)}
   <div class="key">🔑 Логин и пароль спрашивайте у своих классных руководителей. Они выданы 30.12.2026.</div></div>
  </div>
  <div id="stepSchool" class="hidden">
-  <h1>Другая школа</h1>
-  <p class="muted">Введи номер своей школы. Команды других школ хранятся отдельно: «Другие школы → номер школы → команда».</p>
+  <div class="pill" style="margin-bottom:10px">ДРУГАЯ ШКОЛА</div>
+  <h1>Похоже, вы из другой школы</h1>
+  <p class="muted">Судя по вашему логину, вы готовитесь не из основной параллели. Укажите номер своей школы — для неё создастся отдельная «папка»: <b>Другие школы → № школы → команда</b>.</p>
   <label>Номер школы</label>
-  <input id="schoolNumber" inputmode="numeric" placeholder="Например: 15 или 1234">
-  <button type="button" style="width:100%;margin-top:18px" onclick="confirmSchool()">Далее</button>
+  <input id="schoolNumber" inputmode="numeric" placeholder="Например: 15 или 1234" autocomplete="organization">
+  <button type="button" style="width:100%;margin-top:18px" onclick="confirmSchool()">Далее · выбрать команду</button>
   <button class="ghost" type="button" style="margin-top:8px" onclick="backToAuth()">← Назад</button>
   <div id="schoolerr" class="muted" style="margin-top:10px"></div>
+  <div class="notice" style="margin-top:14px">После номера школы выберите или создайте команду, укажите класс и имя — и попадёте в тот же кабинет, что и остальные участники.</div>
  </div>
  <div id="stepClass" class="hidden">
   <h1>Выбери класс</h1>
@@ -806,18 +808,50 @@ function loadProfile(login) {
 async function restoreTeamMembership(login) {
   if (login === 'Mopsik') return {login,grade:8,classGroup:'все классы',team:'Администратор',displayName:'Мопсик'};
   const local = loadProfile(login);
-  const cg = USER_META[login]?.class_group || local?.classGroup;
-  if (!cg) return null;
+  const other = isOtherSchoolLogin(login) || !!(local && local.otherSchool);
+  // Для других школ команды лежат в «папке» ext-{номер школы}, а не в 7.1/8.2
+  const teamKey = other
+    ? (local?.teamBucket || (local?.schoolNumber ? otherSchoolGroupKey(local.schoolNumber) : ''))
+    : (USER_META[login]?.class_group || local?.classGroup || '');
+  const classGroup = local?.classGroup || USER_META[login]?.class_group || '';
+  if (!teamKey && !classGroup) return null;
+  const loadKey = teamKey || classGroup;
   let rows;
-  try { rows = await cloudLoadTeamsForClass(cg); }
-  catch(e) { throw e; }
+  try { rows = await cloudLoadTeamsForClass(loadKey); }
+  catch(e) {
+    // Если есть полный локальный профиль — не блокируем вход из‑за облака
+    if (local && local.team && local.displayName && local.classGroup) {
+      return {
+        login,
+        grade: local.grade || (String(local.classGroup).startsWith('7') ? 7 : 8),
+        classGroup: local.classGroup,
+        team: local.team,
+        displayName: local.displayName,
+        otherSchool: !!local.otherSchool,
+        schoolNumber: local.schoolNumber || '',
+        teamBucket: local.teamBucket || (local.schoolNumber ? otherSchoolGroupKey(local.schoolNumber) : local.classGroup)
+      };
+    }
+    throw e;
+  }
   const team = (rows || []).find(r => (r.members || []).some(m => m.login === login && !m.removed));
   if (!team) {
     if (local) localStorage.removeItem('math_profile2_' + login);
     return null;
   }
   const member = team.members.find(m => m.login === login && !m.removed);
-  const profile = {login,grade:Number(cg[0]),classGroup:cg,team:team.name,displayName:member.displayName || login};
+  const cg = classGroup || (other ? (local?.classGroup || '') : loadKey);
+  if (!cg && other) return null; // нужна параллель 7.x / 8.x
+  const profile = {
+    login,
+    grade: Number(String(cg)[0]) || (String(cg).startsWith('7') ? 7 : 8),
+    classGroup: cg,
+    team: team.name,
+    displayName: member.displayName || login,
+    otherSchool: !!other,
+    schoolNumber: local?.schoolNumber || '',
+    teamBucket: other ? loadKey : cg
+  };
   saveProfile(profile);
   return profile;
 }
@@ -2189,25 +2223,53 @@ function toast(msg) {
   window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
+function resolveLogin(raw) {
+  const typed = String(raw || '').trim();
+  if (!typed) return '';
+  if (Object.prototype.hasOwnProperty.call(USER_PASSWORDS, typed)) return typed;
+  // Логины NEOMAVIAT и guest… не зависят от регистра
+  const upper = typed.toUpperCase();
+  if (Object.prototype.hasOwnProperty.call(USER_PASSWORDS, upper)) return upper;
+  const found = Object.keys(USER_PASSWORDS).find(k => k.toLowerCase() === typed.toLowerCase());
+  return found || typed;
+}
+
 async function login() {
-  let u = document.getElementById('username').value.trim();
+  let u = resolveLogin(document.getElementById('username').value);
   let p = document.getElementById('password').value;
   if (!Object.prototype.hasOwnProperty.call(USER_PASSWORDS, u) || p !== USER_PASSWORDS[u]) {
     document.getElementById('loginerr').textContent = 'Проверь логин и пароль.';
     return;
   }
   document.getElementById('loginerr').textContent = '';
+  document.getElementById('username').value = u; // канонический логин
   _pendingLogin = u;
+  _pendingClass = '';
+  _pendingTeam = '';
+  _pendingSchool = '';
+  _isOtherSchool = false;
   if (u === 'Mopsik') { enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик'}); return; }
   // If profile already complete — skip onboarding
   let prev;
   try { prev = await restoreTeamMembership(u); }
-  catch(e) { document.getElementById('loginerr').textContent='Нет связи с базой. Попробуй снова.'; return; }
+  catch(e) {
+    // Для первого входа NEOMAVIAT облако не обязательно — ведём на шаг школы
+    if (isOtherSchoolLogin(u)) {
+      _isOtherSchool = true;
+      showStep('stepSchool');
+      const sn = document.getElementById('schoolNumber');
+      if (sn) sn.focus();
+      return;
+    }
+    document.getElementById('loginerr').textContent='Нет связи с базой. Попробуй снова.';
+    return;
+  }
   if (prev) { enterApp(prev); return; }
   _isOtherSchool = isOtherSchoolLogin(u);
-  _pendingSchool = '';
   if (_isOtherSchool) {
     showStep('stepSchool');
+    const sn = document.getElementById('schoolNumber');
+    if (sn) { sn.value = ''; sn.focus(); }
     return;
   }
   // Suggest class from USER_META if present
@@ -2279,9 +2341,17 @@ function logout() {
   _pendingLogin = '';
   _pendingClass = '';
   _pendingTeam = '';
+  _pendingSchool = '';
+  _isOtherSchool = false;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('login').classList.remove('hidden');
   document.getElementById('password').value = '';
+  const sn = document.getElementById('schoolNumber');
+  if (sn) sn.value = '';
+  const dn = document.getElementById('displayName');
+  if (dn) dn.value = '';
+  const nt = document.getElementById('newTeamName');
+  if (nt) nt.value = '';
   showStep('stepAuth');
 }
 
