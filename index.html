@@ -5635,6 +5635,22 @@ function duelUiBusy(){
   return false;
 }
 
+let _lastListFp = '';
+let _lastRoomFp = '';
+let _roomShellBuilt = false;
+
+function duelListFp(){
+  return Object.values(cache)
+    .filter(s=>[s.host,s.opponent].includes(current))
+    .map(s=>[s.id,s.status,s.round,s.winner,JSON.stringify(s.scores||{})].join(':'))
+    .sort()
+    .join('|');
+}
+function duelRoomFp(s){
+  if(!s) return '';
+  return [s.id,s.status,s.round,!!s.solved,s.winner,JSON.stringify(s.scores||{})].join('|');
+}
+
 async function sync(){
   if(polling||!current||!sbAccessToken) return;
   polling=true;
@@ -5649,7 +5665,11 @@ async function sync(){
           if(next.solved && next.status==='active' && !next._nextQueued){
             next._nextQueued=true;
             setTimeout(async()=>{
-              try{ const n2=await act(s.id,'next'); cache[s.id]=n2; if(mode==='room') render(); }catch(e){}
+              try{
+                const n2=await act(s.id,'next');
+                cache[s.id]=n2;
+                if(mode==='room' && active===s.id) softUpdateRoom(true);
+              }catch(e){}
             },1200);
           }
         }catch(e){}
@@ -5658,12 +5678,11 @@ async function sync(){
         showInvite(s);
       }
     }
-    // list: только «Мои баттлы»; room: не перерисовывать, пока печатают ответ
+    // Без полной перерисовки страницы — только точечные обновления
     if(mode==='list'){
-      if(!duelUiBusy()) updateBattlesListOnly();
+      updateBattlesListOnly();
     } else if(mode==='room'){
-      if(duelUiBusy()) updateRoomLiveOnly();
-      else render();
+      softUpdateRoom(false);
     }
   }catch(e){
     if(mode){
@@ -5677,10 +5696,18 @@ async function sync(){
 
 function updateBattlesListOnly(){
   const host = document.getElementById('duelMyList');
-  if(!host){ if(!duelUiBusy()) render(); return; }
+  if(!host){
+    // Каркас хаба ещё не построен — один раз
+    if(!duelUiBusy()) render(true);
+    return;
+  }
+  const fp = duelListFp();
+  if(fp === _lastListFp) return; // ничего не изменилось — не трогаем DOM
+  _lastListFp = fp;
   const list=Object.values(cache).filter(s=>[s.host,s.opponent].includes(current)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  // Без CSS-анимации появления, чтобы не мигало при опросе
   host.innerHTML = list.length
-    ? list.map((s,i)=>battleMatchCard(s,i)).join('')
+    ? list.map((s,i)=>battleMatchCard(s,i,true)).join('')
     : '<div class="battle-empty">Пока пусто. Выбери соперника и отправь первый вызов.</div>';
 }
 
@@ -5720,6 +5747,8 @@ function showInvite(s){
 function openBattleWindow(id){
   active=id;
   mode='room';
+  _lastRoomFp = '';
+  _roomShellBuilt = false;
   // отдельное полноэкранное окно поверх приложения
   let wrap=document.getElementById('battleWindow');
   if(!wrap){
@@ -5739,6 +5768,9 @@ function closeBattleWindow(){
   document.body.style.overflow='';
   active='';
   mode='list';
+  _lastRoomFp = '';
+  _roomShellBuilt = false;
+  _lastListFp = '';
   window.page('battles');
 }
 
@@ -5748,17 +5780,11 @@ function statusLabel(st){
 
 
 
-function replayPageAnim(){
-  const c=document.getElementById('content');
-  if(!c) return;
-  c.style.animation='none';
-  void c.offsetWidth;
-  c.style.animation='';
-}
-function battleMatchCard(s, i){
+function battleMatchCard(s, i, quiet){
   const st = s.status||'pending';
-  const delay = Math.min((i||0)*50, 400);
-  return `<div class="battle-match" style="animation-delay:${delay}ms">
+  // quiet = обновление по опросу: без анимации появления
+  const anim = quiet ? 'animation:none' : `animation-delay:${Math.min((i||0)*50, 400)}ms`;
+  return `<div class="battle-match" style="${anim}" data-duel-id="${esc(s.id)}">
     <div class="top">
       <div class="vs">${esc(s.host)} <span style="opacity:.5">⚔</span> ${esc(s.opponent)}</div>
       <span class="battle-status ${st}">${statusLabel(st)}</span>
@@ -5773,19 +5799,22 @@ function battleMatchCard(s, i){
   </div>`;
 }
 
-function render(){
+function render(forceShell){
   if(mode==='room'){
-    const wrap=document.getElementById('battleWindow');
-    if(wrap && !wrap.classList.contains('hidden')) renderRoomInto(wrap);
-    else openBattleWindow(active);
+    softUpdateRoom(true);
     return;
   }
   // list — хаб в стиле «Мат игры»
   const c=document.getElementById('content');
   if(!c) return;
+  // Не пересобираем весь хаб при каждом опросе — только если нет каркаса
+  if(!forceShell && document.getElementById('duelMyList') && document.getElementById('duelCreate')){
+    updateBattlesListOnly();
+    return;
+  }
   const list=Object.values(cache).filter(s=>[s.host,s.opponent].includes(current)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
   const oppOptions=users.filter(u=>u!==current).map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
-  replayPageAnim();
+  // Без replayPageAnim — она и давала мигание
   c.innerHTML=`
   <div class="battle-hub">
     <div class="battle-hero">
@@ -5794,10 +5823,10 @@ function render(){
       <p>Вызови одноклассника на дуэль. 10 задач из скрытого банка — первый верный ответ приносит очко. Бой открывается в отдельном окне.</p>
     </div>
     <div class="battle-grid">
-      <div class="battle-card" style="animation-delay:40ms"><i>🎯</i><b>10 раундов</b><span>по одной задаче</span></div>
-      <div class="battle-card" style="animation-delay:90ms"><i>⏱️</i><b>На время</b><span>30 с или 6 мин</span></div>
-      <div class="battle-card" style="animation-delay:140ms"><i>🔒</i><b>Скрытый банк</b><span>как в Мат играх</span></div>
-      <div class="battle-card" style="animation-delay:190ms"><i>🏆</i><b>Победа</b><span>больше верных ответов</span></div>
+      <div class="battle-card"><i>🎯</i><b>10 раундов</b><span>по одной задаче</span></div>
+      <div class="battle-card"><i>⏱️</i><b>На время</b><span>30 с или 6 мин</span></div>
+      <div class="battle-card"><i>🔒</i><b>Скрытый банк</b><span>как в Мат играх</span></div>
+      <div class="battle-card"><i>🏆</i><b>Победа</b><span>больше верных ответов</span></div>
     </div>
     <div class="battle-create">
       <h3>Новый вызов</h3>
@@ -5819,10 +5848,11 @@ function render(){
     </div>
     <h3 style="margin:8px 0 4px">Мои баттлы</h3>
     <div id="duelMyList">
-      ${list.length ? list.map((s,i)=>battleMatchCard(s,i)).join('') : '<div class="battle-empty">Пока пусто. Выбери соперника и отправь первый вызов.</div>'}
+      ${list.length ? list.map((s,i)=>battleMatchCard(s,i,false)).join('') : '<div class="battle-empty">Пока пусто. Выбери соперника и отправь первый вызов.</div>'}
     </div>
     <div class="notice" style="margin-top:16px">Соперник увидит полноэкранную заявку. Задачи не из открытого списка тем — подглядеть условие заранее нельзя.</div>
   </div>`;
+  _lastListFp = duelListFp();
   const btn=document.getElementById('duelCreate');
   if(btn) btn.onclick=async()=>{
     const opponent=document.getElementById('duelOpp').value;
@@ -5834,7 +5864,8 @@ function render(){
       const state=await act(id,'create',{host:current,opponent,grade:g,seconds:g===7?30:360});
       cache[state.id]=state;
       toast('Заявка отправлена');
-      render();
+      _lastListFp = ''; // форсируем обновление списка
+      updateBattlesListOnly();
     }catch(e){
       const err=document.getElementById('duelError');
       if(err) err.textContent='Ошибка Supabase: '+(e.message||e)+'. Выполни SQL из комментария в HTML.';
@@ -5842,40 +5873,54 @@ function render(){
   };
 }
 
-
-function updateRoomLiveOnly(){
-  // Обновляем таймер и счёт без пересоздания input — фокус не сбрасывается
+/** Мягкое обновление окна боя: без полного innerHTML, пока не сменился раунд/статус */
+function softUpdateRoom(forceRebuild){
   const s = cache[active];
-  if(!s || s.status !== 'active') return;
-  clock();
-  // счёт
-  const scoreBox = document.querySelector('#battleWindow .duel-score');
-  if(scoreBox && s.scores){
-    scoreBox.innerHTML = Object.entries(s.scores).map(([p,v])=>`<div class="duel-player"><span>${esc(p)}</span><strong>${v}</strong></div>`).join('<span class="duel-versus">VS</span>');
-  }
-  // если раунд сменился или задача решена — нужна полная перерисовка
-  const q = document.querySelector('#battleWindow .duel-question');
-  const roundTag = document.querySelector('#battleWindow .duel-tag:nth-child(2)');
-  const shownRound = roundTag ? parseInt(String(roundTag.textContent).match(/\d+/)||['0'],10) : 0;
-  if(shownRound && shownRound !== s.round){
-    render();
+  const wrap = document.getElementById('battleWindow');
+  if(!wrap || wrap.classList.contains('hidden')){
+    if(active) openBattleWindow(active);
     return;
   }
-  if(s.solved){
-    const ans = document.getElementById('duelAnswer');
-    if(ans){
-      // заменить поле на «верно», сохранив остальное
-      const wrap = ans.closest('.duel-answer');
-      if(wrap) wrap.outerHTML = '<div class="duel-panel">Верно! Следующая задача через мгновение…</div>';
-    }
+  if(!s){
+    if(!_roomShellBuilt || forceRebuild) renderRoomInto(wrap);
+    return;
   }
-  if(s.status === 'finished') render();
+  const fp = duelRoomFp(s);
+  const shellOk = _roomShellBuilt && wrap.querySelector('.duel-ui');
+  // Полная пересборка только при смене раунда / статуса / solved или если каркаса нет
+  const needFull = forceRebuild || !shellOk || !_lastRoomFp ||
+    (function(){
+      const prev = _lastRoomFp.split('|');
+      const cur = fp.split('|');
+      // id, status, round, solved — индексы 0..3
+      return prev[0]!==cur[0] || prev[1]!==cur[1] || prev[2]!==cur[2] || prev[3]!==cur[3];
+    })();
+
+  if(needFull){
+    // Сохраняем текст ответа, если поле есть
+    renderRoomInto(wrap);
+    _lastRoomFp = fp;
+    return;
+  }
+  // Только счёт (таймер обновляет clock)
+  const scoreBox = wrap.querySelector('.duel-score');
+  if(scoreBox && s.scores){
+    const html = Object.entries(s.scores).map(([p,v])=>`<div class="duel-player"><span>${esc(p)}</span><strong>${v}</strong></div>`).join('<span class="duel-versus">VS</span>');
+    if(scoreBox.innerHTML !== html) scoreBox.innerHTML = html;
+  }
+  _lastRoomFp = fp;
+  clock();
+}
+
+function updateRoomLiveOnly(){
+  softUpdateRoom(false);
 }
 
 function renderRoomInto(hostEl){
   const s=cache[active];
   if(!s){
     hostEl.innerHTML='<div class="battle-window-inner"><p id="duelError">Загрузка баттла…</p><button class="secondary" onclick="closeBattleWindow()">Закрыть</button></div>';
+    _roomShellBuilt = false;
     return;
   }
   if(s.status==='finished'){
@@ -5889,22 +5934,26 @@ function renderRoomInto(hostEl){
           <button class="duel-primary" onclick="closeBattleWindow()">К списку баттлов</button>
         </div>
       </div>`;
+    _roomShellBuilt = true;
+    _lastRoomFp = duelRoomFp(s);
     return;
   }
   if(s.status!=='active'){
     hostEl.innerHTML=`<div class="battle-window-inner"><p>Статус: ${statusLabel(s.status)}</p><button class="secondary" onclick="closeBattleWindow()">Назад</button></div>`;
+    _roomShellBuilt = false;
     return;
   }
   let t;
   try{ t=task(s.grade, (s.order||[])[s.round-1]); }catch(e){ t=['Задача недоступна',0]; }
   const oldInput=document.getElementById('duelAnswer');
   const val=oldInput&&oldInput.dataset.round===String(s.round)?oldInput.value:'';
+  const hadFocus = document.activeElement && document.activeElement.id==='duelAnswer';
   hostEl.innerHTML=`
     <div class="battle-window-inner duel-ui">
       <header class="duel-hero">
         <div class="duel-row">
           <span class="duel-tag">⚡ Дуэль · ${s.grade} класс</span>
-          <span class="duel-tag">Задача ${s.round} / 10</span>
+          <span class="duel-tag" id="duelRoundTag">Задача ${s.round} / 10</span>
         </div>
         <div class="duel-score">${Object.entries(s.scores||{}).map(([p,v])=>`<div class="duel-player"><span>${esc(p)}</span><strong>${v}</strong></div>`).join('<span class="duel-versus">VS</span>')}</div>
       </header>
@@ -5919,10 +5968,12 @@ function renderRoomInto(hostEl){
         ${esc(t[0])}
       </div>
       ${s.solved
-        ? '<div class="duel-panel">Верно! Следующая задача через мгновение…</div>'
+        ? '<div class="duel-panel" id="duelSolvedMsg">Верно! Следующая задача через мгновение…</div>'
         : '<div class="duel-answer"><input id="duelAnswer" placeholder="Целый числовой ответ" inputmode="numeric" autocomplete="off"><button class="duel-primary" id="duelSend">Ответить</button></div>'}
       <button class="duel-secondary" onclick="closeBattleWindow()">← Свернуть к списку</button>
     </div>`;
+  _roomShellBuilt = true;
+  _lastRoomFp = duelRoomFp(s);
   if(!s.solved){
     const inp=document.getElementById('duelAnswer');
     if(inp){
@@ -5937,12 +5988,11 @@ function renderRoomInto(hostEl){
           cache[active]=result;
           if(!result.solved){ toast('Неверно'); inp.disabled=false; }
           else {
-            // авто next
             setTimeout(async()=>{
-              try{ const n2=await act(active,'next'); cache[active]=n2; render(); }catch(e){}
+              try{ const n2=await act(active,'next'); cache[active]=n2; softUpdateRoom(true); }catch(e){}
             },1000);
           }
-          render();
+          softUpdateRoom(true);
         }catch(e){
           toast('Ошибка ответа');
           inp.disabled=false;
@@ -5950,13 +6000,14 @@ function renderRoomInto(hostEl){
       };
       document.getElementById('duelSend').onclick=send;
       inp.onkeydown=e=>{ if(e.key==='Enter') send(); };
-      // Восстановить фокус и позицию курсора, если перерисовка всё же случилась
-      const pos = (window.__duelCaret|0) || inp.value.length;
-      inp.focus();
-      try { inp.setSelectionRange(pos, pos); } catch(e) {}
       inp.addEventListener('input', function(){ window.__duelCaret = this.selectionStart; }, {passive:true});
       inp.addEventListener('click', function(){ window.__duelCaret = this.selectionStart; }, {passive:true});
       inp.addEventListener('keyup', function(){ window.__duelCaret = this.selectionStart; }, {passive:true});
+      if(hadFocus || val){
+        const pos = (window.__duelCaret|0) || inp.value.length;
+        inp.focus();
+        try { inp.setSelectionRange(pos, pos); } catch(e) {}
+      }
     }
   }
   clock();
@@ -5993,11 +6044,14 @@ window.page=async function(name,btn){
     const wrap=document.getElementById('battleWindow');
     if(wrap){ wrap.classList.add('hidden'); }
     document.body.style.overflow='';
-    render();
+    _lastListFp = '';
+    render(true); // один раз каркас хаба
     await sync();
     return;
   }
   mode='';
+  _lastListFp = '';
+  _lastRoomFp = '';
   return oldPage(name,btn);
 };
 
@@ -6009,6 +6063,16 @@ setInterval(()=>{ if(!mode&&current&&sbAccessToken) sync(); },4000);
 </script>
 
 <style>
+/* Баттлы: без мигания при опросе состояния */
+.battle-hub, .battle-window, .battle-window-inner, .duel-ui{
+  animation:none !important;
+}
+.battle-match{
+  transition:none;
+}
+.battle-match[style*="animation:none"]{
+  animation:none !important;
+}
 /* Баттлы: меню как у «Мат игр» + отдельное окно боя + полноэкранная заявка */
 #content:has(.duel-ui){max-width:980px;margin-inline:auto}
 .duel-ui{display:grid;gap:18px;padding:8px 0 28px;color:inherit}
