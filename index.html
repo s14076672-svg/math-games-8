@@ -319,9 +319,30 @@ async function cloudPhotoUrl(path) {
   return signed.startsWith('http') ? signed : SUPABASE_URL + '/storage/v1' + signed;
 }
 async function cloudSaveSubmission(item) {
-  const photo_path = await uploadCloudPhoto(item.photoData, item.user);
-  const row = {username:item.user, task_id:String(item.taskId), task_name:item.taskName, title:item.title, answer_text:item.text, photo_path, status:'pending', comment:'', points:0, submitted_at:item.submittedAt};
-  const rows = await sbRequest('/rest/v1/submissions', {method:'POST', headers:{'Content-Type':'application/json','Prefer':'return=representation'}, body:JSON.stringify(row)});
+  let photo_path = '';
+  try {
+    if (item.photoData) photo_path = await uploadCloudPhoto(item.photoData, item.user);
+  } catch (pe) {
+    console.warn('photo upload', pe);
+    // text still goes through even if photo fails
+  }
+  const row = {
+    username: item.user,
+    task_id: String(item.taskId),
+    task_name: item.taskName || '',
+    title: item.title || '',
+    answer_text: item.text || '',
+    photo_path: photo_path || null,
+    status: 'pending',
+    comment: '',
+    points: 0,
+    submitted_at: item.submittedAt || new Date().toISOString()
+  };
+  const rows = await sbRequest('/rest/v1/submissions', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Prefer':'return=representation'},
+    body: JSON.stringify(row)
+  });
   return rows?.[0];
 }
 async function cloudLoadSubmissions() {
@@ -1276,26 +1297,53 @@ function hint(id) {
 
 function getSubs() { return JSON.parse(localStorage.getItem('subs') || '{}'); }
 async function saveSub(t, text, photo, photoData) {
-  const tp = getTopicById(t.topicId);
-  const item = {user:current, taskId:t.id, taskName:t.title, title:`${tp.title} (${tp.date}) — ${t.title}`, text, photo:photo||'', photoData:photoData||'', status:'pending', comment:'', points:0, submittedAt:new Date().toISOString(), pendingCloud:true};
+  if (!t) throw new Error('Задача не найдена');
+  const tp = getTopicById(t.topicId) || {title: 'Задача', date: ''};
+  const item = {
+    user: current,
+    taskId: t.id,
+    taskName: t.title,
+    title: (tp.title || '') + (tp.date ? ' (' + tp.date + ')' : '') + ' — ' + t.title,
+    text: text || '',
+    photo: photo || '',
+    photoData: photoData || '',
+    status: 'pending',
+    comment: '',
+    points: 0,
+    submittedAt: new Date().toISOString(),
+    pendingCloud: true
+  };
   const s = getSubs();
-  const localId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+  const localId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
   s[localId] = item;
   localStorage.setItem('subs', JSON.stringify(s));
+  // Always keep local copy first — mentor can see via same browser / later sync
   try {
     if (!sbAccessToken) await sbAuthAnonymous();
     const saved = await cloudSaveSubmission(item);
-    const latest = getSubs();
-    delete latest[localId];
-    latest[String(saved.id)] = {...item, pendingCloud:false, cloudId:saved.id, photo:saved.photo_path||'', photoData:'', photoUrl: await cloudPhotoUrl(saved.photo_path)};
-    localStorage.setItem('subs', JSON.stringify(latest));
-    cloudAvailable = true;
-    setCloudWarning(false);
+    if (saved && saved.id != null) {
+      const latest = getSubs();
+      delete latest[localId];
+      latest[String(saved.id)] = Object.assign({}, item, {
+        pendingCloud: false,
+        cloudId: saved.id,
+        photo: saved.photo_path || '',
+        photoData: '',
+        photoUrl: saved.photo_path ? await cloudPhotoUrl(saved.photo_path) : ''
+      });
+      localStorage.setItem('subs', JSON.stringify(latest));
+      cloudAvailable = true;
+      setCloudWarning(false);
+      return {ok: true, cloud: true};
+    }
   } catch (e) {
+    console.warn('saveSub cloud', e);
     cloudAvailable = false;
-    setCloudWarning(true, isCloudNetworkError(e) ? 'ВКЛЮЧИТЕ VPN, ЧТОБЫ ЗАГРУЗИТЬ ФОТО: СЕРВЕРА SUPABASE МОГУТ БЫТЬ НЕДОСТУПНЫ В РОССИИ. Решение и фото сохранены на этом устройстве и будут отправлены после восстановления соединения.' : 'Облако отклонило отправку. Проверьте настройки доступа Supabase. Решение и фото сохранены на этом устройстве.');
-    // Keep the solution and compressed photo locally; it will be retried later.
+    setCloudWarning(true, isCloudNetworkError(e)
+      ? 'Текст решения сохранён на этом устройстве. Облако недоступно (часто нужен VPN) — синхронизация позже.'
+      : 'Текст решения сохранён локально. Облако: ' + (e.message || e));
   }
+  return {ok: true, cloud: false};
 }
 async function syncPendingSubmissions() {
   if (pendingSyncRunning) return;
@@ -1423,9 +1471,7 @@ async function submitTask() {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    msg.textContent = f && !imageData
-      ? 'Решение сохранено, но фото не удалось обработать. Попробуй JPG или PNG.'
-      : (cloudAvailable ? 'Решение и фотография отправлены на проверку.' : 'Решение сохранено на этом устройстве. Включите VPN/восстановите соединение, чтобы отправить фото на проверку.');
+    msg.textContent = cloudAvailable ? 'Решение отправлено наставнику.' : 'Решение сохранено локально (облако недоступно — текст всё равно записан).';
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -1440,7 +1486,7 @@ async function submitFromTask(id) {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    toast(cloudAvailable ? 'Решение и фото отправлены на проверку.' : 'Решение сохранено на устройстве. Включите VPN/восстановите соединение для отправки фото на проверку.');
+    toast(cloudAvailable ? 'Решение отправлено наставнику на проверку.' : 'Решение сохранено. Наставник увидит его после синхронизации (если облако недоступно — откройте сайт с того же браузера или включите VPN).');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
@@ -2812,6 +2858,230 @@ window.nimTake = function (k) {
     if (st) st.textContent = window.nimN === 0 ? ('Компьютер взял ' + ai + ' — проигрыш') : ('Компьютер взял ' + ai);
   }
 };
+</script>
+
+
+<script>
+/* ===== FIXES: mod interactives, battle notify, chat ===== */
+window.modCalcRest = function() {
+  var a = Number(document.getElementById('modA2').value);
+  var m = Number(document.getElementById('modM2').value);
+  var out = document.getElementById('modOut2');
+  if (!m) { out.textContent = 'модуль ≠ 0'; return; }
+  var r = ((a % m) + m) % m;
+  out.textContent = '= ' + r;
+};
+window.modCheckEq = function() {
+  var a = Number(document.getElementById('modEqA').value);
+  var b = Number(document.getElementById('modEqB').value);
+  var m = Number(document.getElementById('modEqM').value);
+  var out = document.getElementById('modEqOut');
+  if (!m) { out.textContent = 'Укажи модуль'; return; }
+  var ok = (((a - b) % m) + m) % m === 0;
+  out.textContent = ok ? ('Верно: ' + a + ' ≡ ' + b + ' (mod ' + m + ')') : ('Неверно: разность ' + (a-b) + ' не делится на ' + m);
+  out.style.color = ok ? 'var(--green)' : 'var(--red)';
+};
+window.modOpRun = function() {
+  var a = Number(document.getElementById('modOpA').value);
+  var b = Number(document.getElementById('modOpB').value);
+  var m = Number(document.getElementById('modOpM').value);
+  var kind = document.getElementById('modOpKind').value;
+  var out = document.getElementById('modOpOut');
+  if (!m) return;
+  var raw = kind === 'add' ? a + b : kind === 'sub' ? a - b : a * b;
+  out.textContent = ((raw % m) + m) % m;
+};
+window.modLastDigit = function() {
+  var b = Math.abs(Number(document.getElementById('modPowB').value)) % 10;
+  var e = Number(document.getElementById('modPowE').value);
+  var out = document.getElementById('modPowOut');
+  var cyc = document.getElementById('modPowCycle');
+  if (e < 0) { out.textContent = '—'; return; }
+  if (e === 0) { out.textContent = '1'; return; }
+  var cycle = [];
+  var x = b;
+  for (var i = 0; i < 20; i++) {
+    cycle.push(x);
+    x = (x * b) % 10;
+    if (x === cycle[0] && cycle.length > 1) break;
+    if (cycle.length > 1 && x === cycle[1] && b !== cycle[0]) { /* continue */ }
+  }
+  // proper cycle: keep multiplying until repeat start
+  cycle = [];
+  x = b % 10;
+  var seen = {};
+  while (seen[x] == null) { seen[x] = cycle.length; cycle.push(x); x = (x * b) % 10; }
+  var len = cycle.length;
+  var digit = cycle[(e - 1) % len];
+  out.textContent = String(digit);
+  if (cyc) cyc.textContent = 'Цикл последних цифр: ' + cycle.join(', ') + ' (длина ' + len + ')';
+};
+window._modQuiz = {ans: 0, streak: 0};
+window.modQuizNew = function() {
+  var m = 2 + Math.floor(Math.random() * 11);
+  var a = Math.floor(Math.random() * 200) - 50;
+  window._modQuiz.ans = ((a % m) + m) % m;
+  var q = document.getElementById('modQuizQ');
+  if (q) q.textContent = 'Чему равен остаток ' + a + ' mod ' + m + '?';
+  var o = document.getElementById('modQuizOut'); if (o) o.textContent = '';
+  var inp = document.getElementById('modQuizA'); if (inp) inp.value = '';
+};
+window.modQuizCheck = function() {
+  var v = Number(document.getElementById('modQuizA').value);
+  var o = document.getElementById('modQuizOut');
+  var sc = document.getElementById('modQuizScore');
+  if (v === window._modQuiz.ans) {
+    window._modQuiz.streak++;
+    if (o) { o.textContent = 'Верно!'; o.style.color = 'var(--green)'; }
+    if (sc) sc.textContent = window._modQuiz.streak;
+    setTimeout(modQuizNew, 600);
+  } else {
+    window._modQuiz.streak = 0;
+    if (o) { o.textContent = 'Неверно. Правильный ответ: ' + window._modQuiz.ans; o.style.color = 'var(--red)'; }
+    if (sc) sc.textContent = '0';
+  }
+};
+window.modDrawTable = function() {
+  var m = Number(document.getElementById('modTableM').value) || 5;
+  m = Math.max(2, Math.min(12, m));
+  var host = document.getElementById('modTableHost');
+  if (!host) return;
+  var h = '<table class="rating-table" style="display:table;min-width:0"><tr><th>+</th>';
+  for (var i = 0; i < m; i++) h += '<th>' + i + '</th>';
+  h += '</tr>';
+  for (var r = 0; r < m; r++) {
+    h += '<tr><th>' + r + '</th>';
+    for (var c = 0; c < m; c++) h += '<td>' + ((r + c) % m) + '</td>';
+    h += '</tr>';
+  }
+  h += '</table>';
+  host.innerHTML = h;
+};
+
+/* Battle notifications */
+function getBattleNotifs() {
+  return JSON.parse(localStorage.getItem('math_battle_notifs_' + (current || '')) || '[]');
+}
+function pushBattleNotif(text) {
+  if (!current) return;
+  var list = getBattleNotifs();
+  list.unshift({text: text, at: new Date().toISOString(), read: false});
+  list = list.slice(0, 30);
+  localStorage.setItem('math_battle_notifs_' + current, JSON.stringify(list));
+  showBattleBanner(text);
+}
+function showBattleBanner(text) {
+  var el = document.getElementById('battleBanner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'battleBanner';
+    el.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;background:#1e3a8a;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700;max-width:92%;cursor:pointer';
+    el.onclick = function() { el.style.display = 'none'; try { page('battles', document.querySelector('[data-page=battles]')); } catch(e) {} };
+    document.body.appendChild(el);
+  }
+  el.textContent = text + ' — нажми, чтобы открыть баттлы';
+  el.style.display = 'block';
+  clearTimeout(window._battleBannerT);
+  window._battleBannerT = setTimeout(function() { el.style.display = 'none'; }, 8000);
+}
+
+// Wrap createBattleInvite to notify opponent (same-device multi-account via localStorage)
+var _createBattleInviteOrig = window.createBattleInvite;
+window.createBattleInvite = function() {
+  if (typeof _createBattleInviteOrig === 'function') _createBattleInviteOrig();
+  else return;
+  // After invite created, write notif for each invited user
+  try {
+    var battles = JSON.parse(localStorage.getItem('math_battles_v1') || '{}');
+    var list = Object.values(battles).sort(function(a,b){ return new Date(b.createdAt) - new Date(a.createdAt); });
+    var b = list[0];
+    if (!b) return;
+    (b.invited || []).forEach(function(u) {
+      var key = 'math_battle_notifs_' + u;
+      var arr = JSON.parse(localStorage.getItem(key) || '[]');
+      arr.unshift({text: 'Вас вызвал ' + b.host + ' на баттл (' + b.format + ')', at: new Date().toISOString(), read: false, battleId: b.id});
+      localStorage.setItem(key, JSON.stringify(arr.slice(0, 30)));
+    });
+    toast('Вызов отправлен. Соперник увидит уведомление, когда зайдёт в свой аккаунт.');
+  } catch (e) { console.warn(e); }
+};
+
+// Poll for new battle invites for current user
+function pollBattleInvites() {
+  if (!current) return;
+  try {
+    var battles = JSON.parse(localStorage.getItem('math_battles_v1') || '{}');
+    var seenKey = 'math_battle_seen_' + current;
+    var seen = JSON.parse(localStorage.getItem(seenKey) || '{}');
+    Object.values(battles).forEach(function(b) {
+      if (b.status !== 'pending') return;
+      if (!(b.invited || []).includes(current)) return;
+      if ((b.accepted || []).includes(current)) return;
+      if (seen[b.id]) return;
+      seen[b.id] = true;
+      pushBattleNotif('Вас вызвал ' + b.host + ' на баттл (' + (b.format || '1v1') + ')');
+    });
+    localStorage.setItem(seenKey, JSON.stringify(seen));
+  } catch (e) {}
+}
+setInterval(pollBattleInvites, 2500);
+setTimeout(pollBattleInvites, 800);
+
+/* Chat: ensure messages persist and UI refreshes */
+var _sendChatMsgOrig = window.sendChatMsg;
+window.sendChatMsg = function() {
+  var textEl = document.getElementById('chattext');
+  var text = (textEl && textEl.value || '').trim();
+  if (!text || !current) { toast('Введи сообщение'); return; }
+  var peer = window._chatPeer;
+  if (!peer) { toast('Выбери собеседника'); return; }
+  if (peer !== '__all__' && typeof isBannedBy === 'function' && isBannedBy(current, peer)) {
+    toast('Этот пользователь у тебя в бане');
+    return;
+  }
+  var msg = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), from: current, to: peer, text: text, at: new Date().toISOString() };
+  var store = typeof getChatStore === 'function' ? getChatStore() : {dm:{}, general:[]};
+  if (peer === '__all__') {
+    store.general = store.general || [];
+    store.general.push(msg);
+  } else {
+    var key = typeof dmKey === 'function' ? dmKey(current, peer) : [current, peer].sort().join('|');
+    store.dm = store.dm || {};
+    store.dm[key] = store.dm[key] || [];
+    store.dm[key].push(msg);
+  }
+  if (typeof saveChatStore === 'function') saveChatStore(store);
+  else localStorage.setItem('math_chat_v2', JSON.stringify(store));
+  if (textEl) textEl.value = '';
+  page('chat', document.querySelector('[data-page=chat]'));
+};
+
+console.log('Mod theory interactives + battle notify + chat/submit fixes loaded');
+</script>
+
+
+<script>
+(function(){
+  var rich = "\n<div class=\"item\">\n  <h3>1. Что такое сравнение по модулю</h3>\n  <p>Говорят, что целые числа <span class=\"math\">a</span> и <span class=\"math\">b</span> <b>сравнимы по модулю</b> <span class=\"math\">m</span> (где m &gt; 0), если их разность делится на m:</p>\n  <div class=\"formula-box math\">a ≡ b (mod m)  ⇔  m делит (a − b)</div>\n  <p>Иначе говоря, a и b дают <b>один и тот же остаток</b> при делении на m.</p>\n  <div class=\"notice\"><b>Пример.</b> 17 ≡ 5 (mod 12), потому что 17 − 5 = 12.</div>\n</div>\n<div class=\"item\">\n  <h3>2. Остатки и классы вычетов</h3>\n  <p>При делении на m остаток лежит в множестве {0, 1, …, m−1}. Числа с одним остатком образуют <b>класс вычетов</b>.</p>\n</div>\n<div class=\"item\">\n  <h3>3. Свойства</h3>\n  <div class=\"theory-step\"><b>Рефлексивность:</b> a ≡ a (mod m)</div>\n  <div class=\"theory-step\"><b>Симметричность:</b> a ≡ b ⇒ b ≡ a</div>\n  <div class=\"theory-step\"><b>Транзитивность:</b> a ≡ b и b ≡ c ⇒ a ≡ c</div>\n  <div class=\"theory-step\"><b>Сложение и вычитание:</b> a ≡ b, c ≡ d ⇒ a±c ≡ b±d</div>\n  <div class=\"theory-step\"><b>Умножение:</b> a ≡ b, c ≡ d ⇒ ac ≡ bd</div>\n  <div class=\"theory-step\"><b>Степень:</b> a ≡ b ⇒ a^n ≡ b^n</div>\n  <div class=\"notice\"><b>Осторожно с делением.</b> Из ac ≡ bc (mod m) не всегда следует a ≡ b. Если d = НОД(c,m) делит обе части, модуль становится m/d.</div>\n</div>\n<div class=\"item\">\n  <h3>4. Отрицательные числа</h3>\n  <p>Остаток берут неотрицательный: −5 mod 7 = 2, так как −5 = 7·(−1) + 2.</p>\n</div>\n<div class=\"item\">\n  <h3>5. Линейные сравнения</h3>\n  <p>ax ≡ b (mod m) разрешимо ⇔ НОД(a,m) делит b. Число решений по модулю m равно этому НОДу.</p>\n</div>\n<div class=\"item\">\n  <h3>6. Зачем на олимпиаде</h3>\n  <p>Последние цифры, делимость, инварианты, «нельзя так расставить» — часто сводятся к модулю 2, 3, 4, 5, 8, 9, 10.</p>\n</div>\n<div class=\"interactive-panel\">\n  <h3>Интерактив 1 · Остаток</h3>\n  <div class=\"row\">\n    <input id=\"modA2\" type=\"number\" value=\"17\" style=\"max-width:110px\">\n    <span>mod</span>\n    <input id=\"modM2\" type=\"number\" value=\"5\" style=\"max-width:90px\">\n    <button type=\"button\" class=\"secondary\" onclick=\"modCalcRest()\">Посчитать</button>\n    <b id=\"modOut2\"></b>\n  </div>\n</div>\n<div class=\"interactive-panel\">\n  <h3>Интерактив 2 · Проверка a ≡ b (mod m)</h3>\n  <div class=\"row\">\n    <input id=\"modEqA\" type=\"number\" value=\"45\" style=\"max-width:90px\">\n    <span>≡</span>\n    <input id=\"modEqB\" type=\"number\" value=\"17\" style=\"max-width:90px\">\n    <span>(mod</span>\n    <input id=\"modEqM\" type=\"number\" value=\"14\" style=\"max-width:70px\">)\n    <button type=\"button\" class=\"secondary\" onclick=\"modCheckEq()\">Проверить</button>\n  </div>\n  <p id=\"modEqOut\" class=\"muted\"></p>\n</div>\n<div class=\"interactive-panel\">\n  <h3>Интерактив 3 · Сложение и умножение классов</h3>\n  <div class=\"row\">\n    <input id=\"modOpA\" type=\"number\" value=\"6\" style=\"max-width:70px\">\n    <select id=\"modOpKind\" style=\"width:auto\"><option value=\"add\">+</option><option value=\"mul\">×</option><option value=\"sub\">−</option></select>\n    <input id=\"modOpB\" type=\"number\" value=\"8\" style=\"max-width:70px\">\n    <span>mod</span>\n    <input id=\"modOpM\" type=\"number\" value=\"10\" style=\"max-width:70px\">\n    <button type=\"button\" class=\"secondary\" onclick=\"modOpRun()\">=</button>\n    <b id=\"modOpOut\"></b>\n  </div>\n</div>\n<div class=\"interactive-panel\">\n  <h3>Интерактив 4 · Последняя цифра n^k</h3>\n  <div class=\"row\">\n    <input id=\"modPowB\" type=\"number\" value=\"7\" style=\"max-width:70px\">\n    <span>^</span>\n    <input id=\"modPowE\" type=\"number\" value=\"2026\" style=\"max-width:100px\">\n    <button type=\"button\" class=\"secondary\" onclick=\"modLastDigit()\">Цифра</button>\n    <b id=\"modPowOut\"></b>\n  </div>\n  <p id=\"modPowCycle\" class=\"muted\"></p>\n</div>\n<div class=\"interactive-panel\">\n  <h3>Интерактив 5 · Тренажёр</h3>\n  <p id=\"modQuizQ\" class=\"muted\">Нажми «Новый вопрос»</p>\n  <div class=\"row\">\n    <input id=\"modQuizA\" type=\"number\" style=\"max-width:100px\">\n    <button type=\"button\" class=\"secondary\" onclick=\"modQuizCheck()\">Ответить</button>\n    <button type=\"button\" class=\"ghost\" onclick=\"modQuizNew()\">Новый вопрос</button>\n  </div>\n  <p id=\"modQuizOut\"></p>\n  <p class=\"muted\">Верных подряд: <b id=\"modQuizScore\">0</b></p>\n</div>\n<div class=\"interactive-panel\">\n  <h3>Интерактив 6 · Таблица сложения</h3>\n  <div class=\"row\">\n    <input id=\"modTableM\" type=\"number\" value=\"5\" min=\"2\" max=\"12\" style=\"max-width:70px\">\n    <button type=\"button\" class=\"secondary\" onclick=\"modDrawTable()\">Показать</button>\n  </div>\n  <div id=\"modTableHost\" style=\"overflow:auto;margin-top:10px\"></div>\n</div>\n";
+  function apply() {
+    try {
+      if (typeof CURRICULUM_TOPICS !== 'undefined') {
+        for (var i = 0; i < CURRICULUM_TOPICS.length; i++) {
+          if (CURRICULUM_TOPICS[i].id === 'mod-repeat') {
+            CURRICULUM_TOPICS[i].theoryHtml = rich;
+          }
+        }
+      }
+      if (typeof topics !== 'undefined') {
+        for (var j = 0; j < topics.length; j++) {
+          if (topics[j].id === 'mod-repeat') topics[j].theoryHtml = rich;
+        }
+      }
+    } catch (e) { console.warn(e); }
+  }
+  apply();
+  setTimeout(apply, 0);
+})();
 </script>
 
 </body></html>
