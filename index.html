@@ -5336,9 +5336,10 @@ async function loadMyDuels(){
 }
 
 function duelUiBusy(){
-  // Не перерисовываем список, пока открыт select / фокус в поле — иначе выпадающий список сразу закрывается
+  // Не трогаем DOM, пока пользователь печатает или открыл select
   const a = document.activeElement;
-  if(!a) return false;
+  if(!a || a === document.body) return false;
+  if(a.id === 'duelAnswer' || a.id === 'duelOpp' || a.id === 'duelGrade') return true;
   if(a.tagName === 'SELECT' || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') return true;
   if(a.isContentEditable) return true;
   return false;
@@ -5367,11 +5368,12 @@ async function sync(){
         showInvite(s);
       }
     }
-    // list: обновляем только блок «Мои баттлы», не трогая форму с select
+    // list: только «Мои баттлы»; room: не перерисовывать, пока печатают ответ
     if(mode==='list'){
       if(!duelUiBusy()) updateBattlesListOnly();
     } else if(mode==='room'){
-      render();
+      if(duelUiBusy()) updateRoomLiveOnly();
+      else render();
     }
   }catch(e){
     if(mode){
@@ -5530,6 +5532,36 @@ function render(){
   };
 }
 
+
+function updateRoomLiveOnly(){
+  // Обновляем таймер и счёт без пересоздания input — фокус не сбрасывается
+  const s = cache[active];
+  if(!s || s.status !== 'active') return;
+  clock();
+  // счёт
+  const scoreBox = document.querySelector('#battleWindow .duel-score');
+  if(scoreBox && s.scores){
+    scoreBox.innerHTML = Object.entries(s.scores).map(([p,v])=>`<div class="duel-player"><span>${esc(p)}</span><strong>${v}</strong></div>`).join('<span class="duel-versus">VS</span>');
+  }
+  // если раунд сменился или задача решена — нужна полная перерисовка
+  const q = document.querySelector('#battleWindow .duel-question');
+  const roundTag = document.querySelector('#battleWindow .duel-tag:nth-child(2)');
+  const shownRound = roundTag ? parseInt(String(roundTag.textContent).match(/\d+/)||['0'],10) : 0;
+  if(shownRound && shownRound !== s.round){
+    render();
+    return;
+  }
+  if(s.solved){
+    const ans = document.getElementById('duelAnswer');
+    if(ans){
+      // заменить поле на «верно», сохранив остальное
+      const wrap = ans.closest('.duel-answer');
+      if(wrap) wrap.outerHTML = '<div class="duel-panel">Верно! Следующая задача через мгновение…</div>';
+    }
+  }
+  if(s.status === 'finished') render();
+}
+
 function renderRoomInto(hostEl){
   const s=cache[active];
   if(!s){
@@ -5608,7 +5640,13 @@ function renderRoomInto(hostEl){
       };
       document.getElementById('duelSend').onclick=send;
       inp.onkeydown=e=>{ if(e.key==='Enter') send(); };
-      setTimeout(()=>inp.focus(),50);
+      // Восстановить фокус и позицию курсора, если перерисовка всё же случилась
+      const pos = (window.__duelCaret|0) || inp.value.length;
+      inp.focus();
+      try { inp.setSelectionRange(pos, pos); } catch(e) {}
+      inp.addEventListener('input', function(){ window.__duelCaret = this.selectionStart; }, {passive:true});
+      inp.addEventListener('click', function(){ window.__duelCaret = this.selectionStart; }, {passive:true});
+      inp.addEventListener('keyup', function(){ window.__duelCaret = this.selectionStart; }, {passive:true});
     }
   }
   clock();
