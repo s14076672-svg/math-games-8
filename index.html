@@ -294,7 +294,6 @@ button, .filelabel { min-height: 44px; }
    <button data-page="theory" onclick="page('theory',this)">▤ Теория</button>
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
-   <button data-page="submit" onclick="page('submit',this)">⇧ Сдать решение</button>
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
    <button data-page="battles" onclick="page('battles',this)">⚡ Баттлы</button>
    <button data-page="mathgames" onclick="page('mathgames',this)">♟ Мат игры</button>
@@ -549,32 +548,56 @@ let currentProfile = null; // {login, grade, classGroup, team, displayName}
 const CLASS_GROUPS = ['7.1','7.2','7.3','7.4','7.5','8.1','8.2','8.3','8.4','8.5'];
 
 function getTeamsStore() {
-  return JSON.parse(localStorage.getItem('math_teams_v2') || '{}');
+  try { return JSON.parse(localStorage.getItem('math_teams_v2') || '{}'); } catch(e) { return {}; }
 }
-function saveTeamsStore(st) {
-  localStorage.setItem('math_teams_v2', JSON.stringify(st));
-}
-function teamsForClass(cg) {
+function saveTeamsStore(st) { localStorage.setItem('math_teams_v2', JSON.stringify(st)); }
+function teamsForClass(cg) { return getTeamsStore()[cg] || {}; }
+function cacheTeam(team) {
   const st = getTeamsStore();
-  return st[cg] || {};
+  if (!st[team.class_group]) st[team.class_group] = {};
+  st[team.class_group][team.name] = {
+    name: team.name, createdBy: team.created_by || '', createdAt: team.created_at || '',
+    members: Array.isArray(team.members) ? team.members : []
+  };
+  saveTeamsStore(st);
 }
-function ensureTeam(cg, teamName, creator) {
+// Общая таблица Supabase: math_teams (class_group, name, created_by, created_at, members JSONB).
+async function loadTeamsForClass(cg) {
+  if (cloudAvailable) {
+    const rows = await sbRequest('/rest/v1/math_teams?select=*&class_group=eq.' + encodeURIComponent(cg) + '&order=created_at.asc');
+    const result = {};
+    (rows || []).forEach(r => { cacheTeam(r); result[r.name] = {name:r.name, createdBy:r.created_by, createdAt:r.created_at, members:Array.isArray(r.members)?r.members:[]}; });
+    return result;
+  }
+  return teamsForClass(cg);
+}
+async function ensureTeam(cg, teamName, creator) {
+  if (!cloudAvailable) throw new Error('Облако недоступно');
   const st = getTeamsStore();
   if (!st[cg]) st[cg] = {};
-  if (!st[cg][teamName]) {
-    st[cg][teamName] = { name: teamName, createdBy: creator, createdAt: new Date().toISOString(), members: [] };
-  }
+  if (!st[cg][teamName]) st[cg][teamName] = {name:teamName, createdBy:creator, createdAt:new Date().toISOString(), members:[]};
   saveTeamsStore(st);
+  if (cloudAvailable) {
+    const row = {class_group:cg, name:teamName, created_by:creator, created_at:st[cg][teamName].createdAt, members:st[cg][teamName].members || []};
+    const rows = await sbRequest('/rest/v1/math_teams?on_conflict=class_group,name', {method:'POST', headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'}, body:JSON.stringify(row)});
+    if (rows?.[0]) cacheTeam(rows[0]);
+  }
   return st[cg][teamName];
 }
-function addMemberToTeam(cg, teamName, login, displayName) {
-  const st = getTeamsStore();
-  if (!st[cg] || !st[cg][teamName]) return;
-  const m = st[cg][teamName].members || [];
-  if (!m.find(x => x.login === login)) {
-    m.push({ login, displayName, joinedAt: new Date().toISOString() });
-    st[cg][teamName].members = m;
-    saveTeamsStore(st);
+async function addMemberToTeam(cg, teamName, login, displayName) {
+  if (!cloudAvailable) throw new Error('Облако недоступно');
+  let team = teamsForClass(cg)[teamName];
+  if (cloudAvailable) {
+    const rows = await sbRequest('/rest/v1/math_teams?select=*&class_group=eq.' + encodeURIComponent(cg) + '&name=eq.' + encodeURIComponent(teamName));
+    if (rows?.[0]) { cacheTeam(rows[0]); team = teamsForClass(cg)[teamName]; }
+  }
+  if (!team) return;
+  const members = team.members || [];
+  if (!members.some(x => x.login === login)) members.push({login, displayName, joinedAt:new Date().toISOString()});
+  team.members = members;
+  const st = getTeamsStore(); st[cg][teamName] = team; saveTeamsStore(st);
+  if (cloudAvailable) {
+    await sbRequest('/rest/v1/math_teams?class_group=eq.' + encodeURIComponent(cg) + '&name=eq.' + encodeURIComponent(teamName), {method:'PATCH', headers:{'Content-Type':'application/json','Prefer':'return=minimal'}, body:JSON.stringify({members})});
   }
 }
 function saveProfile(p) {
@@ -608,10 +631,16 @@ function pickClass(cg) {
   setTimeout(() => { showStep('stepTeam'); renderTeamList(); }, 150);
 }
 
-function renderTeamList() {
+async function renderTeamList() {
   const host = document.getElementById('teamList');
   if (!host) return;
-  const teams = teamsForClass(_pendingClass);
+  host.dataset.classGroup = _pendingClass;
+  host.innerHTML = '<p class="muted">Загружаем команды класса…</p>';
+  let teams;
+  try { teams = await loadTeamsForClass(_pendingClass); }
+  catch(e) { console.warn('Не удалось загрузить команды из облака', e); teams = teamsForClass(_pendingClass); }
+  if (_pendingClass !== host.dataset.classGroup) return;
+  host.dataset.classGroup = _pendingClass;
   const names = Object.keys(teams);
   if (!names.length) {
     host.innerHTML = '<p class="muted">Пока нет команд в этом классе. Создай первую!</p>';
@@ -633,24 +662,36 @@ function selectTeam(name) {
   if (prev && prev.displayName) document.getElementById('displayName').value = prev.displayName;
 }
 
-function createTeam() {
+async function createTeam() {
   const name = (document.getElementById('newTeamName').value || '').trim();
   const err = document.getElementById('teamerr');
   if (!name) { err.textContent = 'Введи название команды'; return; }
   if (name.length > 40) { err.textContent = 'Слишком длинное название'; return; }
-  ensureTeam(_pendingClass, name, _pendingLogin);
-  _pendingTeam = name;
   err.textContent = '';
-  showStep('stepName');
+  const button = document.querySelector('#stepTeam button[onclick="createTeam()"]');
+  if (button) button.disabled = true;
+  try {
+    await ensureTeam(_pendingClass, name, _pendingLogin);
+    _pendingTeam = name;
+    showStep('stepName');
+  } catch(e) {
+    err.textContent = 'Не удалось сохранить команду в облаке. Проверь подключение и попробуй ещё раз.';
+    console.error(e);
+  } finally { if (button) button.disabled = false; }
 }
 
-function finishOnboarding() {
+async function finishOnboarding() {
   const name = (document.getElementById('displayName').value || '').trim();
   const err = document.getElementById('nameerr');
   if (!name) { err.textContent = 'Напиши своё имя'; return; }
   if (!_pendingClass || !_pendingTeam) { err.textContent = 'Вернись и выбери класс и команду'; return; }
-  ensureTeam(_pendingClass, _pendingTeam, _pendingLogin);
-  addMemberToTeam(_pendingClass, _pendingTeam, _pendingLogin, name);
+  try {
+    await ensureTeam(_pendingClass, _pendingTeam, _pendingLogin);
+    await addMemberToTeam(_pendingClass, _pendingTeam, _pendingLogin, name);
+  } catch(e) {
+    err.textContent = 'Не удалось сохранить участие в команде. Проверь подключение и попробуй ещё раз.';
+    console.error(e); return;
+  }
   const grade = _pendingClass.startsWith('7') ? 7 : 8;
   const profile = {
     login: _pendingLogin,
@@ -1817,6 +1858,9 @@ async function login() {
       b.classList.toggle('active', b.dataset.class === _pendingClass);
     });
   }
+  // Подключаем облако до выбора/создания команды, иначе команды останутся локальными.
+  try { await withTimeout(sbAuthAnonymous(), 8000); cloudAvailable = true; }
+  catch(e) { cloudAvailable = false; console.warn('Облачный список команд недоступен', e); }
 }
 
 
