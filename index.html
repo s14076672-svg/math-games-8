@@ -321,9 +321,18 @@ button:active:not(:disabled){transform:scale(.97)}
   <div class="about"><b>🎓 Что мы здесь делаем</b><p>Готовимся к математическим играм среди 7 и 8 классов: разбираем теорию, решаем задачи с подсказками и задачу дня, тренируемся в играх и собираем команды.</p>
   <div class="key">🔑 Логин и пароль спрашивайте у своих классных руководителей. Они выданы 30.12.2026.</div></div>
  </div>
+ <div id="stepSchool" class="hidden">
+  <h1>Другая школа</h1>
+  <p class="muted">Введи номер своей школы. Команды других школ хранятся отдельно: «Другие школы → номер школы → команда».</p>
+  <label>Номер школы</label>
+  <input id="schoolNumber" inputmode="numeric" placeholder="Например: 15 или 1234">
+  <button type="button" style="width:100%;margin-top:18px" onclick="confirmSchool()">Далее</button>
+  <button class="ghost" type="button" style="margin-top:8px" onclick="backToAuth()">← Назад</button>
+  <div id="schoolerr" class="muted" style="margin-top:10px"></div>
+ </div>
  <div id="stepClass" class="hidden">
   <h1>Выбери класс</h1>
-  <p class="muted">Коды раздаются по параллелям. Укажи свой класс.</p>
+  <p class="muted" id="classHint">Коды раздаются по параллелям. Укажи свой класс.</p>
   <div class="topic-tabs" style="margin:16px 0" id="classTabs">
    <button type="button" class="topic-tab" data-class="7.1" onclick="pickClass('7.1')">7.1</button>
    <button type="button" class="topic-tab" data-class="7.2" onclick="pickClass('7.2')">7.2</button>
@@ -336,19 +345,19 @@ button:active:not(:disabled){transform:scale(.97)}
    <button type="button" class="topic-tab" data-class="8.4" onclick="pickClass('8.4')">8.4</button>
    <button type="button" class="topic-tab" data-class="8.5" onclick="pickClass('8.5')">8.5</button>
   </div>
-  <button class="ghost" type="button" onclick="backToAuth()">← Назад</button>
+  <button class="ghost" type="button" id="classBackBtn" onclick="backToAuth()">← Назад</button>
   <div id="classerr" class="muted" style="margin-top:10px"></div>
  </div>
  <div id="stepTeam" class="hidden">
   <h1>Команда</h1>
-  <p class="muted">Выбери свою команду или создай новую.</p>
+  <p class="muted" id="teamHint">Выбери свою команду или создай новую.</p>
   <div id="teamList" style="margin:12px 0;max-height:220px;overflow:auto"></div>
   <label>Или создай новую команду</label>
   <div class="row">
    <input id="newTeamName" class="grow" placeholder="Название команды">
    <button type="button" class="secondary" onclick="createTeam()">Создать</button>
   </div>
-  <button class="ghost" type="button" style="margin-top:12px" onclick="backToClass()">← Назад</button>
+  <button class="ghost" type="button" style="margin-top:12px" id="teamBackBtn" onclick="backToClass()">← Назад</button>
   <div id="teamerr" class="muted" style="margin-top:10px"></div>
  </div>
  <div id="stepName" class="hidden">
@@ -509,6 +518,36 @@ const USER_PASSWORDS = Object.freeze({
   "Guest2": "12345",
   "Mopsik": "Mopsik123",
   "Yuriy": "411",
+  "NEOMAVIAT01": "Neo87622d78",
+  "NEOMAVIAT02": "Neob749abe4",
+  "NEOMAVIAT03": "Neoc563b53e",
+  "NEOMAVIAT04": "Neoc308c2d8",
+  "NEOMAVIAT05": "Neof1a99b10",
+  "NEOMAVIAT06": "Neo9c260a7c",
+  "NEOMAVIAT07": "Neoc2cdd0fa",
+  "NEOMAVIAT08": "Neo0b6e47bf",
+  "NEOMAVIAT09": "Neoa03b23cc",
+  "NEOMAVIAT10": "Neo8e9789ad",
+  "NEOMAVIAT11": "Neoac74215e",
+  "NEOMAVIAT12": "Neof26511ab",
+  "NEOMAVIAT13": "Neoaa0d4dda",
+  "NEOMAVIAT14": "Neo1b2b36ac",
+  "NEOMAVIAT15": "Neobf42ae1e",
+  "NEOMAVIAT16": "Neo02fa5372",
+  "NEOMAVIAT17": "Neo6bb40b10",
+  "NEOMAVIAT18": "Neo436df07e",
+  "NEOMAVIAT19": "Neo2a279fbf",
+  "NEOMAVIAT20": "Neo163d94e1",
+  "NEOMAVIAT21": "Neo03ffd287",
+  "NEOMAVIAT22": "Neod496a8d7",
+  "NEOMAVIAT23": "Neo19478c5c",
+  "NEOMAVIAT24": "Neo99e682bf",
+  "NEOMAVIAT25": "Neo73fb3467",
+  "NEOMAVIAT26": "Neo3c1c55e8",
+  "NEOMAVIAT27": "Neo0c45f402",
+  "NEOMAVIAT28": "Neo5e1b295f",
+  "NEOMAVIAT29": "Neobfca1d4b",
+  "NEOMAVIAT30": "Neo72f02e34",
 });
 const USER_META = Object.freeze({
   "guest7.1.01": {"grade": 7, "class_group": "7.1", "suggested": true},
@@ -619,6 +658,36 @@ const USER_META = Object.freeze({
   "Guest2": {"grade": 8, "class_group": "8.1", "admin": false},
   "Mopsik": {"grade": 8, "class_group": "8.1", "admin": true},
   "Yuriy": {"grade": 8, "class_group": "8.1", "admin": false},
+  "NEOMAVIAT01": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT02": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT03": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT04": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT05": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT06": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT07": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT08": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT09": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT10": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT11": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT12": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT13": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT14": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT15": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT16": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT17": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT18": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT19": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT20": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT21": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT22": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT23": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT24": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT25": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT26": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT27": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT28": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT29": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
+  "NEOMAVIAT30": {"grade": 0, "class_group": "", "other_school": true, "suggested": false},
 });
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
@@ -778,9 +847,39 @@ async function renderAdminTeams() {
 let _pendingLogin = '';
 let _pendingClass = '';
 let _pendingTeam = '';
+let _pendingSchool = '';
+let _isOtherSchool = false;
+
+
+function isOtherSchoolLogin(login){
+  const meta = (typeof USER_META !== 'undefined' && USER_META[login]) ? USER_META[login] : null;
+  if(meta && meta.other_school) return true;
+  return String(login||'').toUpperCase().startsWith('NEOMAVIAT');
+}
+function otherSchoolGroupKey(schoolNo){
+  return 'ext-' + String(schoolNo).trim();
+}
+function confirmSchool(){
+  const raw = (document.getElementById('schoolNumber').value||'').trim();
+  const err = document.getElementById('schoolerr');
+  if(!raw){ err.textContent = 'Введи номер школы'; return; }
+  if(!/^[0-9A-Za-zА-Яа-яЁё\-]{1,20}$/.test(raw)){ err.textContent = 'Номер школы: цифры или короткий код'; return; }
+  _pendingSchool = raw;
+  _isOtherSchool = true;
+  // ключ «папки» школы для команд
+  _pendingClass = otherSchoolGroupKey(_pendingSchool); // временно как bucket для команд
+  err.textContent = '';
+  const hint = document.getElementById('teamHint');
+  if(hint) hint.textContent = 'Школа № '+_pendingSchool+' · другие школы. Выбери команду или создай новую.';
+  const tb = document.getElementById('teamBackBtn');
+  if(tb) tb.setAttribute('onclick', 'backToSchool()');
+  showStep('stepTeam');
+  renderTeamList();
+}
+function backToSchool(){ showStep('stepSchool'); }
 
 function showStep(id) {
-  ['stepAuth','stepClass','stepTeam','stepName'].forEach(s => {
+  ['stepAuth','stepSchool','stepClass','stepTeam','stepName'].forEach(s => {
     const el = document.getElementById(s);
     if (el) el.classList.toggle('hidden', s !== id);
   });
@@ -790,11 +889,16 @@ function backToClass() { showStep('stepClass'); }
 function backToTeam() { showStep('stepTeam'); renderTeamList(); }
 
 function pickClass(cg) {
-  _pendingClass = cg;
   document.querySelectorAll('#classTabs .topic-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.class === cg);
   });
-  // auto advance
+  if (_isOtherSchool) {
+    // для других школ класс выбирается после команды
+    _pendingClass = cg; // реальный класс 7.1 / 8.2
+    setTimeout(() => { showStep('stepName'); }, 150);
+    return;
+  }
+  _pendingClass = cg;
   setTimeout(() => { showStep('stepTeam'); renderTeamList(); }, 150);
 }
 
@@ -802,7 +906,7 @@ async function renderTeamList() {
   const host = document.getElementById('teamList');
   if (!host) return;
   const show = () => {
-    const teams = teamsForClass(_pendingClass);
+    const teams = teamsForClass(teamBucket());
     const names = Object.keys(teams).sort((a,b)=>a.localeCompare(b,'ru'));
     if (!names.length) {
       host.innerHTML = '<p class="muted">Пока нет команд в этом классе. Создай первую!</p>';
@@ -818,8 +922,8 @@ async function renderTeamList() {
       </button>`;
     }).join('');
   };
-  if (!_pendingClass) return;
-  try { await refreshTeamsFromCloud(_pendingClass); show(); }
+  if (!teamBucket()) return;
+  try { await refreshTeamsFromCloud(teamBucket()); show(); }
   catch(e) {
     console.warn('Не удалось загрузить команды из облака:', e);
     const err = document.getElementById('teamerr');
@@ -829,20 +933,33 @@ async function renderTeamList() {
 
 function selectTeam(name) {
   _pendingTeam = name;
+  if (_isOtherSchool) {
+    // сначала класс, потом имя
+    const hint = document.getElementById('classHint');
+    if (hint) hint.textContent = 'Школа № '+_pendingSchool+' · команда «'+name+'». Укажи класс (параллель), с которой готовишься.';
+    const cb = document.getElementById('classBackBtn');
+    if (cb) cb.setAttribute('onclick', 'backToTeam()');
+    showStep('stepClass');
+    return;
+  }
   showStep('stepName');
   const prev = loadProfile(_pendingLogin);
   if (prev && prev.displayName) document.getElementById('displayName').value = prev.displayName;
 }
 
+function teamBucket(){
+  if (_isOtherSchool && _pendingSchool) return otherSchoolGroupKey(_pendingSchool);
+  return _pendingClass;
+}
 async function createTeam() {
   const name = (document.getElementById('newTeamName').value || '').trim();
   const err = document.getElementById('teamerr');
   if (!name) { err.textContent = 'Введи название команды'; return; }
   if (name.length > 40) { err.textContent = 'Слишком длинное название'; return; }
-  if (!_pendingClass) { err.textContent = 'Сначала выбери класс'; return; }
+  if (!teamBucket()) { err.textContent = _isOtherSchool ? 'Сначала укажи номер школы' : 'Сначала выбери класс'; return; }
   err.textContent = 'Проверяю список команд…';
   try {
-    const cloudRows = await cloudLoadTeamsForClass(_pendingClass);
+    const cloudRows = await cloudLoadTeamsForClass(teamBucket());
     if ((cloudRows || []).some(r => String(r.name).toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
       err.textContent = 'Команда с таким названием уже существует. Выбери её в общем списке.';
       await renderTeamList();
@@ -861,7 +978,7 @@ async function createTeam() {
   err.textContent = 'Сохраняю команду…';
   try {
     await cloudSaveTeam({
-      class_group:_pendingClass, name, created_by:_pendingLogin,
+      class_group:teamBucket(), name, created_by:_pendingLogin,
       created_at:team.createdAt, members:team.members || []
     });
     err.textContent = '';
@@ -871,6 +988,15 @@ async function createTeam() {
     err.textContent = 'Команда сохранена на этом устройстве. Синхронизация с общим списком произойдёт при восстановлении интернета.';
   }
   document.getElementById('newTeamName').value = '';
+  if (_isOtherSchool) {
+    _pendingTeam = name;
+    const hint = document.getElementById('classHint');
+    if (hint) hint.textContent = 'Школа № '+_pendingSchool+' · команда «'+name+'». Укажи класс.';
+    const cb = document.getElementById('classBackBtn');
+    if (cb) cb.setAttribute('onclick', 'backToTeam()');
+    showStep('stepClass');
+    return;
+  }
   showStep('stepName');
 }
 
@@ -878,11 +1004,13 @@ async function finishOnboarding() {
   const name = (document.getElementById('displayName').value || '').trim();
   const err = document.getElementById('nameerr');
   if (!name) { err.textContent = 'Напиши своё имя'; return; }
-  if (!_pendingClass || !_pendingTeam) { err.textContent = 'Вернись и выбери класс и команду'; return; }
+  if (!_pendingTeam) { err.textContent = 'Вернись и выбери команду'; return; }
+  if (!_pendingClass) { err.textContent = 'Вернись и выбери класс'; return; }
+  if (_isOtherSchool && !_pendingSchool) { err.textContent = 'Укажи номер школы'; return; }
   err.textContent = 'Добавляем тебя в команду…';
   try {
     // Берём последнюю версию команды из облака перед добавлением участника.
-    let rows = await cloudLoadTeamsForClass(_pendingClass);
+    let rows = await cloudLoadTeamsForClass(teamBucket());
     let row = (rows || []).find(r => r.name === _pendingTeam);
     let members = Array.isArray(row?.members) ? row.members.slice() : (teamsForClass(_pendingClass)[_pendingTeam]?.members || []).slice();
     const other = (rows || []).find(r => (r.members || []).some(m => m.login === _pendingLogin && !m.removed));
@@ -893,14 +1021,15 @@ async function finishOnboarding() {
     if (existing >= 0) members[existing] = {...members[existing], displayName:name};
     else members.push(member);
     await cloudSaveTeam({
-      class_group:_pendingClass, name:_pendingTeam,
+      class_group:teamBucket(), name:_pendingTeam,
       created_by:row?.created_by || _pendingLogin,
       created_at:row?.created_at || new Date().toISOString(),
       members
     });
     const st = getTeamsStore();
-    if (!st[_pendingClass]) st[_pendingClass] = {};
-    st[_pendingClass][_pendingTeam] = {
+    const _tb = teamBucket();
+    if (!st[_tb]) st[_tb] = {};
+    st[_tb][_pendingTeam] = {
       name:_pendingTeam, createdBy:row?.created_by || _pendingLogin,
       createdAt:row?.created_at || new Date().toISOString(), members: members.filter(m => !m.removed)
     };
@@ -917,13 +1046,16 @@ async function finishOnboarding() {
     });
     err.textContent = 'Ты вошёл в команду на этом устройстве. Состав синхронизируется с общим списком, когда облако станет доступно.';
   }
-  const grade = _pendingClass.startsWith('7') ? 7 : 8;
+  const grade = String(_pendingClass).startsWith('7') ? 7 : 8;
   const profile = {
     login: _pendingLogin,
     grade,
     classGroup: _pendingClass,
     team: _pendingTeam,
-    displayName: name
+    displayName: name,
+    otherSchool: !!_isOtherSchool,
+    schoolNumber: _isOtherSchool ? _pendingSchool : '',
+    teamBucket: teamBucket()
   };
   saveProfile(profile);
   enterApp(profile);
@@ -938,7 +1070,7 @@ function enterApp(profile) {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   const welcomeName = profile.displayName || profile.login;
-  document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + profile.classGroup + ' · ' + profile.team;
+  document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + (profile.otherSchool ? ('шк. '+profile.schoolNumber+' · ') : '') + profile.classGroup + ' · ' + profile.team;
   document.getElementById('rolepill').textContent = profile.grade === 7 ? '7 класс' : '8 класс';
   document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
   const ten=document.getElementById('toureditnav'); if(ten) ten.classList.toggle('hidden', profile.login !== 'Mopsik');
@@ -2072,6 +2204,12 @@ async function login() {
   try { prev = await restoreTeamMembership(u); }
   catch(e) { document.getElementById('loginerr').textContent='Нет связи с базой. Попробуй снова.'; return; }
   if (prev) { enterApp(prev); return; }
+  _isOtherSchool = isOtherSchoolLogin(u);
+  _pendingSchool = '';
+  if (_isOtherSchool) {
+    showStep('stepSchool');
+    return;
+  }
   // Suggest class from USER_META if present
   const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
   if (meta && meta.class_group) {
@@ -6005,7 +6143,11 @@ setInterval(()=>{ if(!mode&&current&&sbAccessToken) sync(); },4000);
   async function listAllTeams(){
     const st = (typeof getTeamsStore==='function') ? getTeamsStore() : {};
     const out = [];
-    const groups = (typeof CLASS_GROUPS!=='undefined') ? CLASS_GROUPS : ['7.1','7.2','7.3','7.4','7.5','8.1','8.2','8.3','8.4','8.5'];
+    const groups = (typeof CLASS_GROUPS!=='undefined') ? CLASS_GROUPS.slice() : ['7.1','7.2','7.3','7.4','7.5','8.1','8.2','8.3','8.4','8.5'];
+    try{
+      const stAll = (typeof getTeamsStore==='function') ? getTeamsStore() : {};
+      Object.keys(stAll).forEach(k=>{ if(String(k).startsWith('ext-') && !groups.includes(k)) groups.push(k); });
+    }catch(e){}
     for(const cg of groups){
       try{
         if(typeof cloudLoadTeamsForClass==='function'){
