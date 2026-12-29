@@ -5335,6 +5335,15 @@ async function loadMyDuels(){
   return Object.values(cache);
 }
 
+function duelUiBusy(){
+  // Не перерисовываем список, пока открыт select / фокус в поле — иначе выпадающий список сразу закрывается
+  const a = document.activeElement;
+  if(!a) return false;
+  if(a.tagName === 'SELECT' || a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') return true;
+  if(a.isContentEditable) return true;
+  return false;
+}
+
 async function sync(){
   if(polling||!current||!sbAccessToken) return;
   polling=true;
@@ -5346,11 +5355,10 @@ async function sync(){
         try{
           const next=await act(s.id,'tick');
           cache[s.id]=next;
-          // если раунд решён — через 1.2с просим next
           if(next.solved && next.status==='active' && !next._nextQueued){
             next._nextQueued=true;
             setTimeout(async()=>{
-              try{ const n2=await act(s.id,'next'); cache[s.id]=n2; if(mode) render(); }catch(e){}
+              try{ const n2=await act(s.id,'next'); cache[s.id]=n2; if(mode==='room') render(); }catch(e){}
             },1200);
           }
         }catch(e){}
@@ -5359,7 +5367,12 @@ async function sync(){
         showInvite(s);
       }
     }
-    if(mode) render();
+    // list: обновляем только блок «Мои баттлы», не трогая форму с select
+    if(mode==='list'){
+      if(!duelUiBusy()) updateBattlesListOnly();
+    } else if(mode==='room'){
+      render();
+    }
   }catch(e){
     if(mode){
       const el=document.getElementById('duelError');
@@ -5368,6 +5381,26 @@ async function sync(){
   }finally{
     polling=false;
   }
+}
+
+function updateBattlesListOnly(){
+  const host = document.getElementById('duelMyList');
+  if(!host){ if(!duelUiBusy()) render(); return; }
+  const list=Object.values(cache).filter(s=>[s.host,s.opponent].includes(current)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  host.innerHTML = list.length ? list.map(s=>`
+      <div class="item">
+        <div class="row" style="justify-content:space-between">
+          <div><b>${esc(s.host)}</b> ⚔ <b>${esc(s.opponent)}</b></div>
+          <span class="tag">${statusLabel(s.status)}</span>
+        </div>
+        <p class="muted" style="margin:6px 0">${Object.entries(s.scores||{}).map(([p,v])=>esc(p)+': '+v).join(' · ')} · ${s.grade||'?'} кл.</p>
+        <div class="row">
+          ${s.status==='pending'&&s.opponent===current?`<button type="button" onclick="duelReply('${s.id}',true)">Принять</button><button type="button" class="secondary" onclick="duelReply('${s.id}',false)">Отклонить</button>`:''}
+          ${s.status==='pending'&&s.host===current?`<span class="muted">Ждём ответа…</span>`:''}
+          ${s.status==='active'?`<button type="button" onclick="duelOpen('${s.id}')">Войти в баттл</button>`:''}
+          ${s.status==='finished'?`<span class="muted">Победитель: <b>${esc(s.winner||'—')}</b></span>`:''}
+        </div>
+      </div>`).join('') : '<p class="muted">Пока нет баттлов. Отправь первый вызов!</p>';
 }
 
 function showInvite(s){
@@ -5460,6 +5493,7 @@ function render(){
       <button type="button" id="duelCreate" style="margin-top:14px;width:100%">⚔ Бросить вызов</button>
     </div>
     <h3 style="margin-top:22px">Мои баттлы</h3>
+    <div id="duelMyList">
     ${list.length? list.map(s=>`
       <div class="item">
         <div class="row" style="justify-content:space-between">
@@ -5474,6 +5508,7 @@ function render(){
           ${s.status==='finished'?`<span class="muted">Победитель: <b>${esc(s.winner||'—')}</b></span>`:''}
         </div>
       </div>`).join('') : '<p class="muted">Пока нет баттлов. Отправь первый вызов!</p>'}
+    </div>
     <div class="notice">Задачи берутся из скрытого банка (как в «Мат играх»). Соперник увидит полноэкранную заявку «Вам кинули заявку на баттл».</div>
   `;
   const btn=document.getElementById('duelCreate');
