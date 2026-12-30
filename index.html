@@ -12561,4 +12561,163 @@ button.secondary{
   console.log('Home new-checks: ephemeral grade cards for students; pending queue for Mopsik; rest of home kept');
 })();
 </script>
+
+<script id="mg-home-inline-review-v1">
+(function(){
+  'use strict';
+  if (window.__mgHomeInlineReviewV1) return;
+  window.__mgHomeInlineReviewV1 = true;
+
+  function plain(html){
+    try {
+      const d = document.createElement('div');
+      d.innerHTML = html || '';
+      return (d.textContent || '').replace(/\s+/g,' ').trim();
+    } catch(e) {
+      return String(html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    }
+  }
+  function taskCond(taskId){
+    try {
+      const t = (tasks||[]).find(x => Number(x.id) === Number(taskId));
+      return t ? plain(t.text).slice(0, 420) : '';
+    } catch(e){ return ''; }
+  }
+
+  window.reviewFromHome = async function(subId){
+    if (current !== 'Mopsik') { toast('Только для Mopsik'); return; }
+    const statusEl = document.getElementById('home-status-' + subId);
+    const commentEl = document.getElementById('home-comment-' + subId);
+    const btn = document.getElementById('home-review-btn-' + subId);
+    if (!statusEl) { toast('Не найден статус'); return; }
+    const status = statusEl.value;
+    if (!status || status === 'pending') {
+      toast('Выбери результат: верно, неверно или частично');
+      return;
+    }
+    // Mirror admin form fields expected by reviewSubmission
+    let sel = document.getElementById('status-' + subId);
+    let ta = document.getElementById('comment-' + subId);
+    if (!sel) {
+      sel = document.createElement('select');
+      sel.id = 'status-' + subId;
+      sel.style.display = 'none';
+      document.body.appendChild(sel);
+      ['pending','correct','wrong','partial'].forEach(v => {
+        const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o);
+      });
+    }
+    if (!ta) {
+      ta = document.createElement('textarea');
+      ta.id = 'comment-' + subId;
+      ta.style.display = 'none';
+      document.body.appendChild(ta);
+    }
+    sel.value = status;
+    ta.value = (commentEl && commentEl.value) ? commentEl.value : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Сохраняем…'; }
+    try {
+      if (typeof reviewSubmission === 'function') {
+        await reviewSubmission(subId);
+      } else {
+        toast('Функция проверки недоступна');
+        if (btn) { btn.disabled = false; btn.textContent = 'Сохранить проверку'; }
+        return;
+      }
+      // Remove card from home immediately
+      const card = document.getElementById('home-card-' + subId);
+      if (card) card.remove();
+      const host = document.getElementById('mgNewChecks');
+      if (host) {
+        const left = host.querySelectorAll('.nc-item').length;
+        const title = host.querySelector('h3');
+        if (title) title.textContent = 'Новые сдачи · ' + left;
+        if (!left) {
+          host.innerHTML = '<h3>Новые сдачи · 0</h3><div class="nc-empty">Новых непроверенных задач нет.</div>';
+        }
+      }
+      toast('Проверка сохранена');
+    } catch (e) {
+      toast(e.message || String(e));
+      if (btn) { btn.disabled = false; btn.textContent = 'Сохранить проверку'; }
+    }
+  };
+
+  function buildMopsikInline(){
+    const entries = Object.entries((typeof getSubs==='function'?getSubs():{})||{})
+      .filter(([,v]) => v && (!v.status || v.status==='pending'))
+      .sort((a,b)=> new Date(b[1].submittedAt||0)-new Date(a[1].submittedAt||0));
+
+    let h = '<div class="mg-new-checks" id="mgNewChecks">';
+    h += '<h3>Новые сдачи · ' + entries.length + '</h3>';
+    if (!entries.length) {
+      h += '<div class="nc-empty">Новых непроверенных задач нет.</div></div>';
+      return h;
+    }
+    h += entries.slice(0, 30).map(([id,v]) => {
+      const sid = String(id).replace(/"/g, '');
+      const num = v.taskId!=null ? ('№ '+esc(String(v.taskId))) : '№ —';
+      const who = esc(v.user||'ученик');
+      const title = esc(v.taskName||v.title||'Задача');
+      const when = v.submittedAt ? new Date(v.submittedAt).toLocaleString('ru-RU') : '';
+      const condRaw = taskCond(v.taskId);
+      const cond = esc(condRaw);
+      const sol = esc(String(v.text||'').trim().slice(0,600));
+      const photo = v.photoUrl || v.photoData || '';
+      return '<div class="nc-item" id="home-card-'+esc(sid)+'">'
+        + '<div class="nc-head"><div><b>Вам сдали задачу '+num+'</b>'
+        + '<div class="muted" style="margin-top:4px">'+who+' · '+title+'</div>'
+        + '<div class="muted">'+esc(when)+'</div></div>'
+        + '<span class="nc-pill wait">На проверке</span></div>'
+        + (cond?'<div class="nc-body"><b>Условие:</b> '+cond+(condRaw.length>420?'…':'')+'</div>':'')
+        + '<div class="nc-body"><b>Решение:</b> '+(sol || (photo?'см. фото':'—'))+'</div>'
+        + (photo?'<a href="'+photo+'" target="_blank" rel="noopener"><img class="nc-photo" src="'+photo+'" alt="Фото решения"></a>':'')
+        + '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">'
+        + '<label style="font-weight:700;font-size:13px">Результат</label>'
+        + '<select id="home-status-'+esc(sid)+'" style="width:100%;margin:6px 0 10px">'
+        + '<option value="pending">Выбери…</option>'
+        + '<option value="correct">Верно</option>'
+        + '<option value="wrong">Неверно</option>'
+        + '<option value="partial">Частично верно</option>'
+        + '</select>'
+        + '<label style="font-weight:700;font-size:13px">Комментарий Mopsik</label>'
+        + '<textarea id="home-comment-'+esc(sid)+'" placeholder="Комментарий ученику…" style="min-height:72px;margin-top:6px"></textarea>'
+        + '<button type="button" id="home-review-btn-'+esc(sid)+'" style="margin-top:10px" '
+        + 'onclick="reviewFromHome(\''+String(sid).replace(/'/g,"\\'")+'\')">Сохранить проверку</button>'
+        + '</div></div>';
+    }).join('');
+    h += '<p class="muted" style="margin:8px 0 0;font-size:13px">После сохранения задача пропадёт с главной, ученик увидит результат и комментарий.</p></div>';
+    return h;
+  }
+
+  function injectMopsikInline(){
+    if (current !== 'Mopsik') return;
+    const c = document.getElementById('content');
+    if (!c) return;
+    const prev = document.getElementById('mgNewChecks');
+    if (prev) prev.remove();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = buildMopsikInline();
+    const node = wrap.firstElementChild;
+    if (!node) return;
+    const title = c.querySelector('.section-title, h2');
+    if (title) title.insertAdjacentElement('afterend', node);
+    else c.insertBefore(node, c.firstChild);
+  }
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'home' && current === 'Mopsik') {
+        setTimeout(injectMopsikInline, 0);
+        setTimeout(injectMopsikInline, 60);
+      }
+    } catch(e) {}
+    return res;
+  };
+
+  console.log('Mopsik inline review on home ready');
+})();
+</script>
 </body></html>
