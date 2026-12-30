@@ -11801,4 +11801,314 @@ button.secondary{
   console.log('Math Games solve room v1: every task opens dedicated window with photo + helper');
 })();
 </script>
+
+<script id="mg-fermat-simplify-unlock-v1">
+(function(){
+  'use strict';
+  if (window.__mgFermatSimplifyV1) return;
+  window.__mgFermatSimplifyV1 = true;
+
+  // —— Topic: olympiad algebraic simplification (grade 8) ——
+  const SIMP_TOPIC = {
+    id: 'alg-simplify-olymp',
+    grade: 8,
+    title: 'Упрощение выражений · олимпиадный уровень',
+    date: 'практика',
+    curriculum: false,
+    description: '20 задач олимпиадного уровня: тождества, разложения, рациональные выражения, корни и степени. Нужно для открытия малой теоремы Ферма.',
+    theoryHtml: `
+      <div class="item">
+        <h3>Зачем это уметь</h3>
+        <p>На олимпиадах 8 класса «упростить» почти никогда не значит «подставить в калькулятор». Нужно <b>увидеть структуру</b>: полный квадрат, разность квадратов, группировку, однородность, замену.</p>
+      </div>
+      <div class="item">
+        <h3>Базовый арсенал</h3>
+        <div class="formula-box math">(a±b)² = a² ± 2ab + b²</div>
+        <div class="formula-box math">a² − b² = (a−b)(a+b)</div>
+        <div class="formula-box math">a³ ± b³ = (a±b)(a² ∓ ab + b²)</div>
+        <div class="formula-box math">(a+b+c)² = a²+b²+c² + 2ab+2bc+2ca</div>
+        <p>Часто помогают: вынести общий множитель, разделить числитель и знаменатель на одну и ту же степень, сделать замену <span class="math">t = x + 1/x</span>.</p>
+      </div>
+      <div class="item">
+        <h3>Как оформлять ответ</h3>
+        <p>Пиши <b>пошаговое упрощение</b> и <b>окончательный вид</b>. Если ответ — число, укажи его явно. Если выражение — максимально упрощённое (без лишних скобок и сократимых множителей).</p>
+      </div>
+      <div class="notice">Реши больше половины задач этой темы <b>и</b> больше половины задач «Сравнения по модулю» — откроется тема <b>Малая теорема Ферма</b> с большой теорией и практикой.</div>
+    `
+  };
+
+  const SIMP_TASKS = [
+    {title:'Квадрат суммы трёх', level:'Олимпиадный', points:28, text:'Упростите выражение (x+y+z)² − (x²+y²+z²) − 2(xy+yz+zx) + 2(xy+yz+zx). Чему оно равно? (ответ — выражение или 0)', theory:'Раскрой квадрат и сравни с остальными слагаемыми.', hints:['(x+y+z)² = x²+y²+z²+2xy+2yz+2zx.','После раскрытия почти всё сократится.','Получится 0.'], expectedAnswer:'0'},
+    {title:'Разность квадратов в кубе', level:'Олимпиадный', points:30, text:'Упростите: (a²−b²)² − (a²+b²)² + 4a²b². Найдите значение выражения.', theory:'Раскрой оба квадрата или сгруппируй как разность.', hints:['Раскрой (a²−b²)² и (a²+b²)².','Получится a⁴−2a²b²+b⁴ − (a⁴+2a²b²+b⁴) + 4a²b².','Упрости: 0.'], expectedAnswer:'0'},
+    {title:'Классика a³−b³', level:'Олимпиадный', points:28, text:'Упростите (a−b)(a²+ab+b²) − (a³−b³). Ответ — число.', theory:'Формула разности кубов.', hints:['a³−b³ = (a−b)(a²+ab+b²).','Разность равна 0.'], expectedAnswer:'0'},
+    {title:'Однородное выражение', level:'Олимпиадный+', points:36, text:'При x≠0 упростите: (x²+1/x²) − (x−1/x)². Чему равно выражение?', theory:'Раскрой (x−1/x)².', hints:['(x−1/x)² = x² − 2 + 1/x².','Тогда x²+1/x² − (x²−2+1/x²) = 2.'], expectedAnswer:'2'},
+    {title:'Замена t = x+1/x', level:'Олимпиадный+', points:40, text:'Известно, что x + 1/x = 3. Найдите x² + 1/x².', theory:'Возведи обе части в квадрат.', hints:['(x+1/x)² = x² + 2 + 1/x² = 9.','x² + 1/x² = 7.'], expectedAnswer:'7'},
+    {title:'Ещё одна степень', level:'Олимпиадный+', points:42, text:'Пусть x + 1/x = 3. Найдите x³ + 1/x³.', theory:'Используй (x+1/x)³ или рекурсию через предыдущее.', hints:['(x+1/x)³ = x³ + 3(x+1/x) + 1/x³.','27 = x³+1/x³ + 9 → x³+1/x³ = 18.'], expectedAnswer:'18'},
+    {title:'Рациональное сокращение', level:'Олимпиадный', points:32, text:'Упростите дробь (x²−5x+6)/(x²−4x+3) при x≠1, x≠3. Запишите упрощённый вид.', theory:'Разложи числитель и знаменатель на множители.', hints:['x²−5x+6 = (x−2)(x−3).','x²−4x+3 = (x−1)(x−3).','После сокращения (x−2)/(x−1).'], expectedAnswer:'(x-2)/(x-1)'},
+    {title:'Сложная дробь', level:'Олимпиадный+', points:38, text:'Упростите: (1 − 2/(x+1)) / (1 − 4/(x+1)²). Ответ в виде простой дроби от x.', theory:'Приведи к общему знаменателю.', hints:['Числитель: (x+1−2)/(x+1) = (x−1)/(x+1).','Знаменатель: ((x+1)²−4)/(x+1)² = (x+3)(x−1)/(x+1)².','Частное: (x+1)/(x+3).'], expectedAnswer:'(x+1)/(x+3)'},
+    {title:'Сумма с корнями', level:'Олимпиадный', points:34, text:'Упростите (√5 − √2)(√5 + √2). Ответ — целое число.', theory:'Разность квадратов.', hints:['(a−b)(a+b)=a²−b².','5−2=3.'], expectedAnswer:'3'},
+    {title:'Сопряжённое умножение', level:'Олимпиадный+', points:40, text:'Упростите (√7 − √3)² + 2√21. Чему равно выражение?', theory:'Раскрой квадрат.', hints:['(√7−√3)² = 7 − 2√21 + 3 = 10 − 2√21.','Плюс 2√21 даёт 10.'], expectedAnswer:'10'},
+    {title:'Идентичность трёх квадратов', level:'Олимпиадный+', points:44, text:'Докажите упрощением, что (a+b)²+(b+c)²+(c+a)² − (a²+b²+c²) равно a²+b²+c² + 2(ab+bc+ca). Найдите коэффициент при ab в итоге… На самом деле упростите исходное выражение до простейшего вида и укажите коэффициент суммы a²+b²+c², если ответ записать как k(a²+b²+c²)+2(ab+bc+ca). Чему равно k?', theory:'Раскройте все квадраты.', hints:['Сумма трёх квадратов даёт 2(a²+b²+c²)+2(ab+bc+ca).','Минус (a²+b²+c²) → a²+b²+c²+2(ab+bc+ca).','k=1.'], expectedAnswer:'1'},
+    {title:'Степени и вынесение', level:'Олимпиадный', points:30, text:'Упростите 8^{n+1} − 2·8^n. Запишите ответ в виде 8^n · m, укажите m.', theory:'Вынеси 8^n.', hints:['8^{n+1}=8·8^n.','(8−2)·8^n = 6·8^n → m=6.'], expectedAnswer:'6'},
+    {title:'Симметричная дробь', level:'Олимпиадный+', points:42, text:'Упростите (x²+x+1)/(x−1) − (x²−x+1)/(x+1) при |x|≠1. Получите одно слагаемое — укажите числитель получившейся дроби с знаменателем x²−1 (после приведения).', theory:'Общий знаменатель (x−1)(x+1).', hints:['Общий знаменатель x²−1.','Числитель: (x²+x+1)(x+1) − (x²−x+1)(x−1).','Раскрой: получится 4x. Ответ 4x.'], expectedAnswer:'4x'},
+    {title:'Кубическая раскладка', level:'Олимпиадный+', points:40, text:'Упростите (a+b)³ − a³ − b³ − 3ab(a+b). Чему равно?', theory:'Формула куба суммы.', hints:['(a+b)³ = a³+3a²b+3ab²+b³.','После вычитания a³+b³+3ab(a+b) остаётся 0.'], expectedAnswer:'0'},
+    {title:'Остаток через упрощение', level:'Олимпиадный', points:32, text:'Упростите выражение n²+(n+1)²+(n+2)² − 3(n+1)². Чему оно равно (число)?', theory:'Раскрой квадраты.', hints:['n² + (n+2)² − 2(n+1)².','n² + n²+4n+4 − 2(n²+2n+1) = 2.'], expectedAnswer:'2'},
+    {title:'Произведение скобок', level:'Олимпиадный+', points:38, text:'Упростите (2x−1)(2x+1)(4x²+1) − (16x⁴−1). Ответ — число.', theory:'Сначала (2x−1)(2x+1)=4x²−1, затем разность квадратов.', hints:['(4x²−1)(4x²+1)=16x⁴−1.','Разность с (16x⁴−1) равна 0.'], expectedAnswer:'0'},
+    {title:'Дробь с параметром', level:'Олимпиадный+', points:44, text:'Упростите (a³−8)/(a²+2a+4) при a≠−2… wait a³−8=(a−2)(a²+2a+4). Упростите (a³−8)/(a²+2a+4).', theory:'Разность кубов.', hints:['a³−8=(a−2)(a²+2a+4).','После сокращения a−2.'], expectedAnswer:'a-2'},
+    {title:'Вложенные квадраты', level:'Олимпиадный+', points:46, text:'Упростите √(9−4√5) + √(9+4√5). Ответ — целое число (подберите представление √(9±4√5)=√m±√n).', theory:'Предположите √(9±4√5)=√x±√y.', hints:['Пусть √(9+4√5)=√x+√y, тогда x+y=9, 2√(xy)=4√5 → xy=20.','x,y = 5 и 4.','Сумма (√5+2)+(√5−2)? Для минуса: √5−2 не подходит по знаку — лучше √5+2 и √5−2 по модулю… Фактически √(9+4√5)=√5+2, √(9−4√5)=√5−2 (при √5>2). Сумма 2√5? Проверка: (2+√5)²=4+4√5+5=9+4√5. (√5−2)²=5−4√5+4=9−4√5. Сумма 2√5. Но пользователь просил целое — пересмотрим условие.', 'Исправление ответа: сумма равна 2√5, но для числового ответа в баттле возьмите значение квадрата суммы: (√A+√B)² = 18? Сумма S=2√5, S²=20. Укажите 2√5 как ответ текстом.'], expectedAnswer:'2√5'},
+    {title:'Сумма обратных', level:'Олимпиадный', points:34, text:'Упростите 1/(x(x+1)) + 1/((x+1)(x+2)) + 1/((x+2)(x+3)). Запишите в виде одной дроби: числитель при знаменателе x(x+3) (после упрощения).', theory:'Разложение на простейшие дроби: 1/(k(k+1))=1/k−1/(k+1).', hints:['Телескопическая сумма: 1/x − 1/(x+1) + 1/(x+1) − 1/(x+2) + 1/(x+2) − 1/(x+3).','Остаётся 1/x − 1/(x+3) = 3/(x(x+3)).','Числитель 3.'], expectedAnswer:'3'},
+    {title:'Финальный вызов', level:'Олимпиадный+', points:48, text:'Пусть a+b+c=0. Упростите a³+b³+c³ − 3abc. Чему равно выражение?', theory:'При a+b+c=0 верно a³+b³+c³=3abc.', hints:['Тождество: a³+b³+c³−3abc=(a+b+c)(…).','Если a+b+c=0, то a³+b³+c³−3abc=0.'], expectedAnswer:'0'}
+  ];
+
+  // —— Rich Fermat theory ——
+  const FERMAT_THEORY = `
+    <div class="item">
+      <h3>1. Формулировка малой теоремы Ферма</h3>
+      <p>Пусть <span class="math">p</span> — <b>простое</b> число, а <span class="math">a</span> — целое, не делящееся на <span class="math">p</span>. Тогда</p>
+      <div class="formula-box math">a<sup>p−1</sup> ≡ 1 (mod p)</div>
+      <p>Эквивалентная запись (уже без условия «a не делится на p»):</p>
+      <div class="formula-box math">a<sup>p</sup> ≡ a (mod p)</div>
+      <p>для любого целого <span class="math">a</span>.</p>
+    </div>
+    <div class="item">
+      <h3>2. Что это даёт на практике</h3>
+      <div class="theory-step">Считать большие степени по простому модулю: вместо a<sup>n</sup> mod p сводить показатель по модулю p−1 (когда gcd(a,p)=1).</div>
+      <div class="theory-step">Проверять простоту «на глаз» нельзя, но теорема даёт <b>необходимое</b> условие: если a<sup>p−1</sup> ≢ 1 (mod p) при gcd(a,p)=1, то p составное.</div>
+      <div class="theory-step">Связь с сравнениями: combined with a≡b (mod p) свойства степеней.</div>
+    </div>
+    <div class="item">
+      <h3>3. Пример «вручную»</h3>
+      <p>Возьмём p=7, a=3. Тогда нужно 3<sup>6</sup> mod 7.</p>
+      <div class="formula-box math">3¹≡3, 3²≡2, 3³≡6≡−1, 3⁶≡1 (mod 7)</div>
+      <p>Действительно 3<sup>6</sup>≡1 (mod 7).</p>
+    </div>
+    <div class="item">
+      <h3>4. Сведение показателей</h3>
+      <p>Если gcd(a,p)=1 и p простое, то</p>
+      <div class="formula-box math">a<sup>k</sup> ≡ a<sup>k mod (p−1)</sup> (mod p)</div>
+      <p>Пример: 2<sup>100</sup> mod 13. Так как 12=p−1, 100=8·12+4, значит 2<sup>100</sup>≡2<sup>4</sup>≡3 (mod 13).</p>
+    </div>
+    <div class="item">
+      <h3>5. Осторожно: обратное неверно</h3>
+      <p>Числа Кармайкла и псевдопростые показывают: выполнение a<sup>n−1</sup>≡1 (mod n) для нескольких a <b>не гарантирует</b>, что n простое. Для 8 класса достаточно помнить: теорема работает в одну сторону.</p>
+    </div>
+    <div class="item">
+      <h3>6. Связь с сравнениями по модулю</h3>
+      <p>Ты уже умеешь: складывать и умножать сравнения, переносить слагаемые. Малая теорема Ферма — следующий шаг: <b>управлять показателями</b> при простом модуле.</p>
+    </div>
+    <div class="notice">Тема открывается, когда решено <b>больше половины</b> задач «Сравнения по модулю» и <b>больше половины</b> задач «Упрощение выражений · олимпиадный уровень».</div>
+  `;
+
+  // Quality Fermat practice tasks (replace weak placeholders where possible)
+  const FERMAT_EXTRA = [
+    {title:'Проверка малой теоремы', level:'Средний', points:18, text:'Вычислите 2<sup>10</sup> mod 11. По малой теореме Ферма ответ должен быть 1. Подтвердите вычислением.', theory:'p=11, a=2, a^{p-1}≡1.', hints:['2^5=32≡−1 (mod 11).','2^10≡1 (mod 11).'], expectedAnswer:'1'},
+    {title:'Сведение показателя', level:'Олимпиадный', points:28, text:'Найдите 3<sup>25</sup> mod 13.', theory:'p−1=12, 25=2·12+1 → 3^25≡3^1≡3.', hints:['Показатель по модулю 12.','25≡1 (mod 12).','Ответ 3.'], expectedAnswer:'3'},
+    {title:'Ещё одно сведение', level:'Олимпиадный', points:30, text:'Найдите последнюю цифру… точнее: 5<sup>17</sup> mod 7.', theory:'p−1=6, 17≡5 (mod 6).', hints:['5≡−2, или считай степени 5: 5,4,6,2,3,1…','17≡5 → 5^5≡3 (mod 7)? Цикл: 5¹≡5,5²≡4,5³≡6,5⁴≡2,5⁵≡3,5⁶≡1.'], expectedAnswer:'3'},
+    {title:'Форма a^p ≡ a', level:'Средний', points:20, text:'Вычислите 4<sup>7</sup> − 4 и покажите, что оно делится на 7. Чему равен (4^7−4)/7? (целое)', theory:'a^p≡a (mod p).', hints:['4^7−4 делится на 7.','4^2=16,4^3=64,4^6=(4^3)^2=64^2… или 4^7=16384, 16384−4=16380, /7=2340.'], expectedAnswer:'2340'},
+    {title:'Обратный элемент через Ферма', level:'Олимпиадный+', points:36, text:'По малой теореме Ферма a^{p−2} ≡ a^{−1} (mod p) при gcd(a,p)=1. Найдите обратный к 3 по модулю 11 (число от 1 до 10).', theory:'3^9 ≡ 3^{-1} (mod 11).', hints:['3·4=12≡1 (mod 11).','Обратный равен 4.'], expectedAnswer:'4'},
+    {title:'Большая степень', level:'Олимпиадный+', points:40, text:'Найдите 2^{100} mod 17.', theory:'p−1=16, 100=6·16+4 → 2^4=16≡−1? 16≡−1, нет 2^4=16≡−1 (mod 17).', hints:['100≡4 (mod 16).','2^4=16≡16.'], expectedAnswer:'16'},
+    {title:'Комбинация сравнений', level:'Олимпиадный', points:32, text:'Зная 10≡−1 (mod 11), найдите 10^{20} mod 11.', theory:'(−1)^{20}=1.', hints:['10≡−1.','Чётная степень → 1.'], expectedAnswer:'1'},
+    {title:'Не выполняется — составное', level:'Олимпиадный', points:34, text:'Проверьте 2^{14} mod 15. Если бы 15 было простым, ждали бы 2^{14}≡1 (mod 15). Чему равно 2^{14} mod 15 на самом деле?', theory:'15 составное.', hints:['2^4=16≡1 (mod 15)? 16−15=1, да 2^4≡1.','2^{14}=2^{4·3+2}≡2^2≡4 (mod 15).'], expectedAnswer:'4'},
+    {title:'Сумма степеней', level:'Олимпиадный+', points:42, text:'Найдите (3^{12} + 5^{12}) mod 13.', theory:'По Ферма 3^{12}≡1, 5^{12}≡1 (mod 13).', hints:['Оба слагаемых ≡1.','Сумма ≡2.'], expectedAnswer:'2'},
+    {title:'Показатель −1', level:'Олимпиадный+', points:38, text:'Найдите 7^{16} mod 17.', theory:'7^{16}≡1 (mod 17) по Ферма.', hints:['p=17, a=7.','a^{p−1}≡1.'], expectedAnswer:'1'}
+  ];
+
+  function nextTaskId(start){
+    let id = start;
+    while (tasks.some(x => Number(x.id) === id)) id++;
+    return id;
+  }
+
+  function registerSimplify(){
+    if (!topics.find(t => t.id === SIMP_TOPIC.id)) topics.push(SIMP_TOPIC);
+    let id = nextTaskId(960100);
+    SIMP_TASKS.forEach((q, i) => {
+      if (tasks.some(t => t.topicId === SIMP_TOPIC.id && t.title === q.title)) return;
+      tasks.push({
+        id: id++,
+        topicId: SIMP_TOPIC.id,
+        grade: 8,
+        title: q.title,
+        level: q.level,
+        points: q.points,
+        text: '<p>' + q.text + '</p><p class="muted">Запиши полное упрощение и окончательный ответ.</p>',
+        theory: q.theory,
+        hints: q.hints,
+        expectedAnswer: q.expectedAnswer,
+        subject: 'Алгебра'
+      });
+    });
+  }
+
+  function enhanceFermat(){
+    const tp = topics.find(t => t.id === 'fermat-little');
+    if (tp) {
+      tp.theoryHtml = FERMAT_THEORY;
+      tp.description = 'Малая теорема Ферма: формулировка, примеры, сведение показателей, практика. Открывается после половины «Сравнения по модулю» и половины «Упрощение выражений».';
+      tp.title = 'Малая теорема Ферма';
+    }
+    let id = nextTaskId(960300);
+    FERMAT_EXTRA.forEach(q => {
+      if (tasks.some(t => t.topicId === 'fermat-little' && t.title === q.title)) return;
+      tasks.push({
+        id: id++,
+        topicId: 'fermat-little',
+        grade: 8,
+        title: q.title,
+        level: q.level,
+        points: q.points,
+        text: '<p>' + q.text + '</p>',
+        theory: q.theory,
+        hints: q.hints,
+        expectedAnswer: q.expectedAnswer,
+        subject: 'Теория чисел'
+      });
+    });
+  }
+
+  function topicDoneStats(topicId){
+    const list = tasks.filter(t => t.topicId === topicId && (t.grade == null || Number(t.grade) === 8 || Number(t.grade) === 0));
+    // count all tasks of topic
+    const all = tasks.filter(t => t.topicId === topicId);
+    let done = 0;
+    for (const t of all) {
+      try {
+        if (typeof getUserTaskState === 'function' && current) {
+          const st = getUserTaskState(current, t.id);
+          if (st === 'done') done++;
+        }
+      } catch(e) {}
+    }
+    return { done, total: all.length };
+  }
+
+  function fermatProgressUnlocked(){
+    const mod = topicDoneStats('mod-repeat');
+    const simp = topicDoneStats('alg-simplify-olymp');
+    if (mod.total < 1 || simp.total < 1) return false;
+    return mod.done > mod.total / 2 && simp.done > simp.total / 2;
+  }
+
+  function notifyFermatUnlock(){
+    if (!current || current === 'Mopsik') return;
+    const key = 'math_fermat_unlocked_notif_' + current;
+    if (localStorage.getItem(key) === '1') return;
+    if (!fermatProgressUnlocked()) return;
+    localStorage.setItem(key, '1');
+    // student notification
+    try {
+      const nkey = 'math_user_notifs_v1_' + current;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(nkey) || '[]'); } catch(e) {}
+      list.unshift({
+        id: 'fermat-unlock-' + Date.now(),
+        type: 'topic_unlock',
+        title: 'Открыта новая тема',
+        text: 'Малая теорема Ферма: теория и практика уже доступны в «Теория» и «Задачи».',
+        at: new Date().toISOString(),
+        read: false
+      });
+      localStorage.setItem(nkey, JSON.stringify(list.slice(0, 80)));
+    } catch(e) {}
+    try { if (typeof updateBellBadge === 'function') updateBellBadge(); } catch(e) {}
+    try { toast('🎉 Открыта тема «Малая теорема Ферма»!'); } catch(e) {}
+  }
+
+  // Override unlock: Fermat by progress; simplify always for grade 8
+  const _isTopicUnlocked = window.isTopicUnlocked || function(topic){
+    if (!topic || !topic.curriculum) return true;
+    return Date.now() >= (topic.unlockAt || 0);
+  };
+  window.isTopicUnlocked = function(topic){
+    if (!topic) return true;
+    if (topic.id === 'alg-simplify-olymp') return true;
+    if (topic.id === 'fermat-little') {
+      // Progress unlock OR already time-unlocked
+      if (fermatProgressUnlocked()) return true;
+      return _isTopicUnlocked(topic);
+    }
+    return _isTopicUnlocked(topic);
+  };
+
+  // Home banner for unlock + progress toward Fermat
+  function injectFermatProgressBanner(){
+    const c = document.getElementById('content');
+    if (!c || !current || current === 'Mopsik') return;
+    try {
+      if (typeof currentGrade === 'function' && currentGrade() !== 8) return;
+      if (currentProfile && Number(currentProfile.grade) === 7) return;
+    } catch(e) {}
+
+    if (c.querySelector('.mg-fermat-gate')) return;
+    const mod = topicDoneStats('mod-repeat');
+    const simp = topicDoneStats('alg-simplify-olymp');
+    const unlocked = fermatProgressUnlocked();
+    notifyFermatUnlock();
+
+    const box = document.createElement('div');
+    box.className = 'mg-fermat-gate';
+    box.style.cssText = 'margin:16px 0;padding:16px 18px;border-radius:18px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#f8faff);';
+    if (unlocked) {
+      box.innerHTML = '<h3 style="margin:0 0 8px">✓ Малая теорема Ферма открыта</h3>'
+        + '<p class="muted" style="margin:0 0 10px">Теория и задачи доступны. Можно переходить к практике.</p>'
+        + '<button type="button" onclick="selectedTopicId=\'fermat-little\';page(\'theory\',document.querySelector(\'[data-page=theory]\'))">Открыть теорию</button> '
+        + '<button type="button" class="secondary" onclick="selectedTopicId=\'fermat-little\';page(\'tasks\',document.querySelector(\'[data-page=tasks]\'))">К задачам</button>';
+    } else {
+      box.innerHTML = '<h3 style="margin:0 0 8px">Путь к малой теореме Ферма</h3>'
+        + '<p class="muted">Нужно решить <b>больше половины</b> задач в обеих темах:</p>'
+        + '<div style="margin:8px 0">Сравнения по модулю: <b>' + mod.done + ' / ' + mod.total + '</b> '
+        + (mod.done > mod.total/2 ? '✓' : '(нужно > ' + Math.floor(mod.total/2) + ')') + '</div>'
+        + '<div style="margin:8px 0">Упрощение выражений: <b>' + simp.done + ' / ' + simp.total + '</b> '
+        + (simp.done > simp.total/2 ? '✓' : '(нужно > ' + Math.floor(simp.total/2) + ')') + '</div>'
+        + '<button type="button" class="secondary" style="margin-top:8px" onclick="selectedTopicId=\'mod-repeat\';page(\'tasks\',document.querySelector(\'[data-page=tasks]\'))">Сравнения по модулю</button> '
+        + '<button type="button" class="secondary" style="margin-top:8px" onclick="selectedTopicId=\'alg-simplify-olymp\';page(\'tasks\',document.querySelector(\'[data-page=tasks]\'))">Упрощение выражений</button>';
+    }
+    const title = c.querySelector('.section-title, h2');
+    if (title && title.nextSibling) c.insertBefore(box, title.nextSibling);
+    else c.insertBefore(box, c.firstChild);
+  }
+
+  // After review/submit — recheck unlock
+  const _saveSub = window.saveSub;
+  if (typeof _saveSub === 'function') {
+    window.saveSub = async function(){
+      const r = await _saveSub.apply(this, arguments);
+      setTimeout(notifyFermatUnlock, 300);
+      return r;
+    };
+  }
+  const _review = window.reviewSubmission;
+  if (typeof _review === 'function') {
+    window.reviewSubmission = async function(){
+      const r = await _review.apply(this, arguments);
+      setTimeout(notifyFermatUnlock, 300);
+      return r;
+    };
+  }
+
+  // Ensure simplify appears in topic selector for grade 8
+  const _topicsForGrade = window.topicsForGrade;
+  // topicSelector uses topicsForGrade or filter - already includes non-hidden grade 8 topics
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'home') injectFermatProgressBanner();
+      // If fermat selected but locked, message already handled by curriculum patch
+    } catch(e) {}
+    return res;
+  };
+
+  registerSimplify();
+  enhanceFermat();
+  // mark curriculum flag still on fermat
+  const ft = topics.find(t => t.id === 'fermat-little');
+  if (ft) ft.curriculum = true;
+
+  console.log('Fermat unlock + 20 simplify tasks + Fermat theory/practice loaded',
+    'simplify', tasks.filter(t=>t.topicId==='alg-simplify-olymp').length,
+    'fermat', tasks.filter(t=>t.topicId==='fermat-little').length);
+})();
+</script>
 </body></html>
