@@ -12786,4 +12786,84 @@ button.secondary{
   console.log('Stay on home after Mopsik review');
 })();
 </script>
+
+<script id="mg-clear-test-subs-v1">
+(function(){
+  'use strict';
+  if (window.__mgClearTestSubsV1) return;
+  window.__mgClearTestSubsV1 = true;
+
+  const FLAG = 'math_cleared_test_subs_2026_12_30';
+
+  function clearAllPendingSubs(){
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem('subs') || '{}'); } catch(e) { s = {}; }
+    const next = {};
+    let removed = 0;
+    for (const [id, item] of Object.entries(s)) {
+      // remove pending / empty-status test submissions
+      if (!item || !item.status || item.status === 'pending') {
+        removed++;
+        continue;
+      }
+      next[id] = item;
+    }
+    localStorage.setItem('subs', JSON.stringify(next));
+    // also clear related Mopsik new_submission notifs
+    try {
+      const nk = 'math_user_notifs_v1_Mopsik';
+      let list = JSON.parse(localStorage.getItem(nk) || '[]');
+      list = list.filter(n => n && n.type !== 'new_submission');
+      localStorage.setItem(nk, JSON.stringify(list));
+    } catch(e) {}
+    return removed;
+  }
+
+  // One-time auto clear of pending test submissions (user asked to delete accidental tests)
+  if (!localStorage.getItem(FLAG)) {
+    const n = clearAllPendingSubs();
+    localStorage.setItem(FLAG, '1');
+    console.log('Cleared pending test submissions:', n);
+  }
+
+  window.clearPendingSubsAdmin = function(){
+    if (typeof current !== 'undefined' && current && current !== 'Mopsik') {
+      toast('Только Mopsik может очищать очередь');
+      return;
+    }
+    if (!confirm('Удалить все непроверенные сдачи (тестовые)? Проверенные останутся.')) return;
+    const n = clearAllPendingSubs();
+    toast('Удалено непроверенных: ' + n);
+    try {
+      const homeBtn = document.querySelector('[data-page=home]');
+      if (homeBtn) page('home', homeBtn);
+    } catch(e) {}
+  };
+
+  // Button on Mopsik home feed
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'home' && current === 'Mopsik') {
+        setTimeout(function(){
+          const host = document.getElementById('mgNewChecks');
+          if (!host || document.getElementById('mgClearPendingBtn')) return;
+          const b = document.createElement('button');
+          b.id = 'mgClearPendingBtn';
+          b.type = 'button';
+          b.className = 'secondary';
+          b.style.marginTop = '10px';
+          b.textContent = 'Очистить все непроверенные (тест)';
+          b.onclick = function(){ clearPendingSubsAdmin(); };
+          host.appendChild(b);
+        }, 80);
+      }
+    } catch(e) {}
+    return res;
+  };
+
+  console.log('Test pending submissions cleaner ready');
+})();
+</script>
 </body></html>
