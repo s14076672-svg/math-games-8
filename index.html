@@ -7277,6 +7277,11 @@ function g8ecQuiz(n){
   else out.textContent = 'Параллель к BC через A не даст прямого угла на BC.';
 }
 
+  
+  window.g8ecAngle = g8ecAngle;
+  window.g8ecMid = g8ecMid;
+  window.g8ecQuiz = g8ecQuiz;
+
   function install(){
     if (typeof topics === "undefined" || typeof tasks === "undefined") return false;
     if (!topics.find(function(t){ return t.id === TOPIC.id; })) topics.push(TOPIC);
@@ -8420,6 +8425,452 @@ function indQuiz(k){
   }
 
   console.log('Battles without team: enabled for Mopsik and everyone');
+})();
+</script>
+
+
+<script id="g8-ec-interactive-fix">
+(function(){
+  function $(id){ return document.getElementById(id); }
+  window.g8ecAngle = function(){
+    var a = Number(($('g8ecA')||{}).value);
+    var b = Number(($('g8ecB')||{}).value);
+    var out = $('g8ecOut');
+    if (!out) return;
+    if (!isFinite(a) || !isFinite(b)) { out.textContent = 'Введи числа'; return; }
+    var c = 180 - a - b;
+    if (c <= 0) out.textContent = 'Так треугольник не существует (сумма A+B ≥ 180).';
+    else out.textContent = ' ∠C = ' + c + '°';
+  };
+  window.g8ecMid = function(){
+    var bc = Number(($('g8ecBC')||{}).value);
+    var out = $('g8ecMidOut');
+    if (!out) return;
+    if (!isFinite(bc) || bc <= 0) { out.textContent = 'Введи положительную длину'; return; }
+    out.textContent = ' DE = ' + (bc/2) + ' (половина BC)';
+  };
+  window.g8ecQuiz = function(n){
+    var out = $('g8ecQuizOut');
+    if (!out) return;
+    if (n === 2) out.innerHTML = '<span class="success">Верно.</span> Сравниваем △ABM и △ACM: AB=AC, BM=MC, AM общая → SSS → углы при M по 90°.';
+    else if (n === 1) out.textContent = 'Окружность может помочь в других задачах, но здесь достаточно равенства треугольников.';
+    else out.textContent = 'Параллель к BC через A не даст прямой угол на BC.';
+  };
+  // Delegate clicks in case inline onclick fails after HTML injection
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t) return;
+    if (t.matches && t.matches('button[onclick*="g8ecAngle"]')) { e.preventDefault(); window.g8ecAngle(); }
+    if (t.matches && t.matches('button[onclick*="g8ecMid"]')) { e.preventDefault(); window.g8ecMid(); }
+    if (t.matches && t.matches('button[onclick*="g8ecQuiz"]')) {
+      var m = String(t.getAttribute('onclick')||'').match(/g8ecQuiz\((\d+)\)/);
+      if (m) { e.preventDefault(); window.g8ecQuiz(Number(m[1])); }
+    }
+  }, true);
+  console.log('g8 extra constructions interactives fixed');
+})();
+</script>
+
+
+<script id="theory-interactive-globals">
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function num(id){ return Number((el(id)||{}).value); }
+
+  // --- Доп. построения ---
+  window.g8ecAngle = window.g8ecAngle || function(){
+    var a=num('g8ecA'), b=num('g8ecB'), out=el('g8ecOut'); if(!out) return;
+    if(!isFinite(a)||!isFinite(b)){ out.textContent='Введи числа'; return; }
+    var c=180-a-b; out.textContent = c<=0 ? 'Треугольник не существует' : (' ∠C = '+c+'°');
+  };
+  window.g8ecMid = window.g8ecMid || function(){
+    var bc=num('g8ecBC'), out=el('g8ecMidOut'); if(!out) return;
+    out.textContent = (!isFinite(bc)||bc<=0) ? 'Введи длину' : (' DE = '+(bc/2)+' (половина BC)');
+  };
+  window.g8ecQuiz = window.g8ecQuiz || function(n){
+    var out=el('g8ecQuizOut'); if(!out) return;
+    if(n===2) out.innerHTML='<span class="success">Верно.</span> △ABM = △ACM (SSS) → углы при M по 90°.';
+    else if(n===1) out.textContent='Окружность здесь не обязательна — достаточно равенства треугольников.';
+    else out.textContent='Параллель к BC через A не доказывает прямой угол на BC.';
+  };
+
+  // --- Геометрия доказательства ---
+  window.g8gpAdjCalc = window.g8gpAdjCalc || function(){
+    var a=num('g8gpAdj'), out=el('g8gpAdjOut'); if(out) out.textContent=' Смежный = '+(180-a)+'°';
+  };
+  window.g8gpThird = window.g8gpThird || function(){
+    var a=num('g8gpA'), b=num('g8gpB'), out=el('g8gpThirdOut'); if(!out) return;
+    var c=180-a-b; out.textContent = c>0 ? (' ∠C = '+c+'°') : ' не существует';
+  };
+  window.g8gpSign = window.g8gpSign || function(n){
+    var out=el('g8gpSignOut'); if(!out) return;
+    if(n===2) out.innerHTML='<span class="success">Верно — SAS</span>';
+    else if(n===1) out.textContent='SSS — три стороны.';
+    else out.textContent='ASA — сторона и два угла.';
+  };
+  window.g8gpExt = window.g8gpExt || function(){
+    var v=num('g8gpExtTry'), out=el('g8gpExtOut'); if(!out) return;
+    out.innerHTML = v===105 ? ' <span class="success">Верно, 105°</span>' : ' Внешний = 40+65 = 105.';
+  };
+
+  // --- Полный курс геометрии ---
+  window.geoCourseAdjF = window.geoCourseAdjF || function(){
+    var a=num('geoCourseAdj'), out=el('geoCourseAdjOut'); if(out) out.textContent=' '+(180-a)+'°';
+  };
+  window.geoCourseThird = window.geoCourseThird || function(){
+    var a=num('geoCourseA'), b=num('geoCourseB'), out=el('geoCourseThirdOut'); if(!out) return;
+    var c=180-a-b; out.textContent = c>0 ? (' ∠C = '+c+'°') : ' не существует';
+  };
+  window.geoCoursePy = window.geoCoursePy || function(){
+    var a=num('geoCoursePa'), b=num('geoCoursePb'), out=el('geoCoursePyOut');
+    if(out) out.textContent=' c = '+Math.sqrt(a*a+b*b);
+  };
+  window.geoCourseMid = window.geoCourseMid || function(){
+    var bc=num('geoCourseBC'), out=el('geoCourseMidOut'); if(out) out.textContent=' DE = '+(bc/2);
+  };
+  window.geoCourseS = window.geoCourseS || function(){
+    var a=num('geoCourseSa'), h=num('geoCourseSh'), out=el('geoCourseSOut');
+    if(out) out.textContent=' S = '+(a*h/2);
+  };
+  window.geoCourseSign = window.geoCourseSign || function(k){
+    var out=el('geoCourseSignOut'); if(!out) return;
+    out.innerHTML = k==='sas' ? '<span class="success">Верно: SAS</span>' : 'Нет. Нужен SAS.';
+  };
+
+  // Event delegation for theory panels (works after innerHTML inject)
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var oc = t.getAttribute('onclick') || '';
+    if (!oc) return;
+    var map = [
+      [/^g8ecAngle\s*\(/, function(){ window.g8ecAngle(); }],
+      [/^g8ecMid\s*\(/, function(){ window.g8ecMid(); }],
+      [/^g8ecQuiz\s*\(\s*(\d+)/, function(m){ window.g8ecQuiz(Number(m[1])); }],
+      [/^g8gpAdjCalc\s*\(/, function(){ window.g8gpAdjCalc(); }],
+      [/^g8gpThird\s*\(/, function(){ window.g8gpThird(); }],
+      [/^g8gpSign\s*\(\s*(\d+)/, function(m){ window.g8gpSign(Number(m[1])); }],
+      [/^g8gpExt\s*\(/, function(){ window.g8gpExt(); }],
+      [/^geoCourseAdjF\s*\(/, function(){ window.geoCourseAdjF(); }],
+      [/^geoCourseThird\s*\(/, function(){ window.geoCourseThird(); }],
+      [/^geoCoursePy\s*\(/, function(){ window.geoCoursePy(); }],
+      [/^geoCourseMid\s*\(/, function(){ window.geoCourseMid(); }],
+      [/^geoCourseS\s*\(/, function(){ window.geoCourseS(); }],
+      [/^geoCourseSign\s*\(\s*['\"]?(\w+)/, function(m){ window.geoCourseSign(m[1]); }]
+    ];
+    for (var i=0;i<map.length;i++){
+      var mm = oc.trim().match(map[i][0]);
+      if (mm) { e.preventDefault(); map[i][1](mm); return; }
+    }
+  }, true);
+
+  console.log('Theory interactives: global handlers ready');
+})();
+</script>
+
+
+<script id="solo-battles-arcade">
+(function(){
+  // ===== Одиночные баттлы: 1 на 1 и 1 на 1 на 1 (каждый сам за себя) =====
+  var L1 = 'math_local_duels_v1';
+  var FF = 'math_ffa_battles_v1';
+
+  function esc(s){
+    return String(s||'').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function load(k){ try{ return JSON.parse(localStorage.getItem(k)||'{}'); }catch(e){ return {}; } }
+  function save(k,m){ localStorage.setItem(k, JSON.stringify(m)); }
+
+  function bankFor(grade){
+    var bank=[];
+    try{
+      if (typeof TB_BANK!=='undefined' && TB_BANK && TB_BANK.length) bank = TB_BANK;
+      else if (typeof banks!=='undefined' && banks[String(grade)]) bank = banks[String(grade)];
+    }catch(e){}
+    if(!bank.length) bank=[['2+2=?',4],['5+7=?',12],['9-3=?',6],['4·5=?',20],['15/3=?',5],['3²=?',9],['10−4=?',6],['8+8=?',16],['6·6=?',36],['100/4=?',25]];
+    return bank;
+  }
+  function pickQs(grade, n){
+    var bank=bankFor(grade), idx=bank.map(function(_,i){return i;}), out=[];
+    for(var i=idx.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+    for(var k=0;k<n;k++){ var q=bank[idx[k%idx.length]]; out.push({text:q[0], answer:Number(q[1])}); }
+    return out;
+  }
+  function userOpts(exclude){
+    var list=(typeof users!=='undefined'?users:[]).filter(function(u){ return exclude.indexOf(u)<0; });
+    if(!list.length) list=['Guest1','Guest2','Yuriy'];
+    return list.map(function(u){ return '<option value="'+esc(u)+'">'+esc(u)+'</option>'; }).join('');
+  }
+
+  // --- create ---
+  function create1v1(opp, grade){
+    if(!current){ toast('Сначала войди'); return null; }
+    if(!opp || opp===current){ toast('Выбери другого игрока'); return null; }
+    var id='ld'+Date.now()+Math.random().toString(36).slice(2,6);
+    var scores={}; scores[current]=0; scores[opp]=0;
+    var st={
+      id:id, host:current, opponent:opp, players:[current,opp],
+      grade:Number(grade)||8, status:'active', round:1, maxRounds:10,
+      scores:scores, questions:pickQs(grade,10),
+      seconds: Number(grade)===7?30:360, roundStarted:Date.now(),
+      answered:{}, mode:'1v1', winner:null, created:Date.now()
+    };
+    var all=load(L1); all[id]=st; save(L1,all);
+    return st;
+  }
+  function createFFA(ops, grade){
+    if(!current){ toast('Сначала войди'); return null; }
+    ops=(ops||[]).filter(function(u){ return u && u!==current; });
+    ops=ops.filter(function(u,i,a){ return a.indexOf(u)===i; }).slice(0,2);
+    if(ops.length<2){ toast('Для режима «1 на 1 на 1» выбери двух соперников'); return null; }
+    var players=[current].concat(ops);
+    var scores={}; players.forEach(function(p){ scores[p]=0; });
+    var id='ffa'+Date.now()+Math.random().toString(36).slice(2,6);
+    var st={
+      id:id, host:current, players:players, playerCount:3,
+      grade:Number(grade)||8, status:'active', round:1, maxRounds:10,
+      scores:scores, questions:pickQs(grade,10),
+      seconds: Number(grade)===7?30:360, roundStarted:Date.now(),
+      answered:{}, mode:'ffa3', winner:null, created:Date.now()
+    };
+    var all=load(FF); all[id]=st; save(FF,all);
+    return st;
+  }
+
+  function timeLeft(s){
+    if(!s||s.status!=='active') return 0;
+    return Math.max(0, Math.floor((s.seconds||60)-(Date.now()-(s.roundStarted||Date.now()))/1000));
+  }
+  function advance(s, key){
+    if(!s||s.status!=='active') return s;
+    var r=s.round||1;
+    var ans=(s.answered&&s.answered[r])||{};
+    var players=s.players||[s.host,s.opponent].filter(Boolean);
+    var allDone=players.every(function(p){ return ans[p]; });
+    var timed=timeLeft(s)<=0;
+    if(!allDone && !timed) return s;
+    if(r>=(s.maxRounds||10)){
+      s.status='finished';
+      var best=-1, winners=[];
+      players.forEach(function(p){
+        var v=s.scores[p]||0;
+        if(v>best){ best=v; winners=[p]; }
+        else if(v===best) winners.push(p);
+      });
+      s.winner=winners.join(', ');
+    } else {
+      s.round=r+1; s.roundStarted=Date.now();
+    }
+    var all=load(key); all[s.id]=s; save(key,all);
+    return s;
+  }
+  function getBattle(id){
+    return load(L1)[id] || load(FF)[id] || null;
+  }
+  function keyOf(s){ return s.mode==='1v1'?L1:FF; }
+
+  window.soloSubmit = function(id, answer){
+    var s=getBattle(id);
+    if(!s||s.status!=='active') return toast('Баттл не активен');
+    var players=s.players||[s.host,s.opponent];
+    if(players.indexOf(current)<0) return toast('Ты не в этом баттле');
+    s=advance(s, keyOf(s));
+    if(s.status!=='active'){ openSoloRoom(id); return; }
+    var r=s.round;
+    s.answered=s.answered||{}; s.answered[r]=s.answered[r]||{};
+    if(s.answered[r][current]) return toast('Уже ответил в этом раунде');
+    var q=s.questions[r-1];
+    var ok=Number(answer)===Number(q.answer);
+    s.answered[r][current]=true;
+    if(ok) s.scores[current]=(s.scores[current]||0)+1;
+    var all=load(keyOf(s)); all[s.id]=s; save(keyOf(s),all);
+    advance(s, keyOf(s));
+    toast(ok?'Верно! +1':('Неверно. Ответ: '+q.answer));
+    openSoloRoom(id);
+  };
+
+  function openSoloRoom(id){
+    window._soloId=id;
+    var s=getBattle(id);
+    if(!s) return toast('Баттл не найден');
+    s=advance(s, keyOf(s));
+    var wrap=document.getElementById('battleWindow');
+    if(!wrap){
+      wrap=document.createElement('div');
+      wrap.id='battleWindow';
+      wrap.className='battle-window';
+      document.body.appendChild(wrap);
+    }
+    wrap.classList.remove('hidden');
+    document.body.style.overflow='hidden';
+    var players=s.players||[s.host,s.opponent].filter(Boolean);
+    var scoresHtml=players.map(function(p){
+      return '<div class="duel-player"><span>'+esc(p)+(p===current?' (ты)':'')+'</span><strong>'+(s.scores[p]||0)+'</strong></div>';
+    }).join('');
+    if(s.status==='finished'){
+      wrap.innerHTML='<div class="battle-window-inner duel-ui arcade-room">'+
+        '<div class="duel-hero"><h1>🏁 Финиш</h1><p>Победитель: <b>'+esc(s.winner||'—')+'</b></p></div>'+
+        '<div class="duel-score">'+scoresHtml+'</div>'+
+        '<button type="button" class="secondary" onclick="window.closeSoloRoom()">Закрыть</button></div>';
+      return;
+    }
+    var q=s.questions[s.round-1]||{text:'—'};
+    var ans=(s.answered&&s.answered[s.round])||{};
+    var meDone=!!ans[current];
+    var who=Object.keys(ans).filter(function(k){return ans[k];}).map(esc).join(', ')||'пока никто';
+    var tag=s.mode==='1v1'?'⚔ 1 на 1':'👥 1 × 1 × 1 · каждый сам за себя';
+    wrap.innerHTML='<div class="battle-window-inner duel-ui arcade-room">'+
+      '<div class="duel-hero"><span class="duel-tag">'+tag+' · '+s.grade+' кл.</span>'+
+      '<h1>Раунд '+s.round+' / 10</h1><p class="duel-time" id="soloTimer">⏱ '+timeLeft(s)+' с</p></div>'+
+      '<div class="duel-score">'+scoresHtml+'</div>'+
+      '<div class="duel-question"><p style="font-size:17px;line-height:1.45;color:#fff">'+q.text+'</p></div>'+
+      '<p class="muted" style="color:#a8c4e8">Ответили: '+who+'</p>'+
+      (meDone
+        ? '<p class="success">Ты уже ответил. Ждём остальных или таймер…</p>'
+        : '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">'+
+            '<input id="soloAnswer" type="number" placeholder="Твой ответ" style="max-width:180px;background:#1a1530;color:#fff;border:1px solid #00f0ff66;padding:10px;border-radius:10px">'+
+            '<button type="button" class="duel-primary" onclick="window.soloSubmit(window._soloId, document.getElementById(\'soloAnswer\').value)">Ответить</button></div>')+
+      '<div class="row" style="margin-top:16px;gap:8px">'+
+        '<button type="button" class="secondary" onclick="window.closeSoloRoom()">Свернуть</button>'+
+        '<button type="button" class="ghost" onclick="window.openSoloRoom(\''+id+'\')">Обновить</button></div></div>';
+    var inp=document.getElementById('soloAnswer');
+    if(inp) inp.onkeydown=function(e){ if(e.key==='Enter') window.soloSubmit(id, inp.value); };
+  }
+  window.openSoloRoom=openSoloRoom;
+  window.closeSoloRoom=function(){
+    var w=document.getElementById('battleWindow');
+    if(w) w.classList.add('hidden');
+    document.body.style.overflow='';
+    window._soloId=null;
+  };
+
+  setInterval(function(){
+    if(!window._soloId) return;
+    var s=getBattle(window._soloId);
+    if(!s) return;
+    var prev=s.round+':'+s.status;
+    s=advance(s, keyOf(s));
+    var t=document.getElementById('soloTimer');
+    if(t) t.textContent='⏱ '+timeLeft(s)+' с';
+    if(s.round+':'+s.status!==prev) openSoloRoom(s.id);
+  }, 400);
+
+  function mineList(){
+    var a=Object.values(load(L1)).concat(Object.values(load(FF)));
+    return a.filter(function(s){
+      var pl=s.players||[s.host,s.opponent];
+      return pl.indexOf(current)>=0;
+    }).sort(function(x,y){ return (y.created||0)-(x.created||0); });
+  }
+
+  function card(s){
+    var pl=(s.players||[s.host,s.opponent]).filter(Boolean);
+    var scores=pl.map(function(p){ return esc(p)+':'+(s.scores[p]||0); }).join(' · ');
+    var label=s.mode==='1v1'?'1 на 1':'1×1×1 FFA';
+    return '<div class="battle-match arcade-card">'+
+      '<div class="top"><div class="vs">'+pl.map(esc).join(' ⚔ ')+'</div>'+
+      '<span class="battle-status '+(s.status||'')+'">'+label+' · '+(s.status||'')+'</span></div>'+
+      '<div class="meta">'+scores+' · раунд '+(s.round||1)+'/10</div>'+
+      '<button type="button" class="go" style="margin-top:8px" onclick="window.openSoloRoom(\''+s.id+'\')">Открыть</button></div>';
+  }
+
+  function renderSoloHub(){
+    var c=document.getElementById('content');
+    if(!c || !current) return;
+    var g=8;
+    try{ if(typeof currentGrade==='function') g=currentGrade(); }catch(e){}
+    var list=mineList();
+    c.innerHTML=
+      '<div class="battle-hub arcade-solo-hub">'+
+        '<div class="battle-hero">'+
+          '<span class="pill-soft">Math Games · Solo Arena</span>'+
+          '<h1>⚡ Одиночные баттлы</h1>'+
+          '<p style="color:#fff!important;text-shadow:0 1px 4px #000">Зови конкретных игроков. Без команды. Два режима: <b>1 на 1</b> и <b>трое — каждый сам за себя</b>.</p>'+
+        '</div>'+
+        '<div class="battle-grid">'+
+          '<div class="battle-card"><i>⚔</i><b>1 на 1</b><span>ты против одного</span></div>'+
+          '<div class="battle-card"><i>👥</i><b>1 × 1 × 1</b><span>трое, свои очки</span></div>'+
+          '<div class="battle-card"><i>🎯</i><b>10 раундов</b><span>общий банк задач</span></div>'+
+          '<div class="battle-card"><i>🏆</i><b>Победа</b><span>больше верных</span></div>'+
+        '</div>'+
+        '<div class="battle-create arcade-create">'+
+          '<h3 style="color:inherit">Создать баттл</h3>'+
+          '<div class="fields">'+
+            '<div><label>Класс / сложность</label>'+
+              '<select id="soloGrade"><option value="7">7 класс · 30 сек</option>'+
+              '<option value="8"'+(g===8?' selected':'')+'>8 класс · 6 мин</option></select></div>'+
+          '</div>'+
+          '<div class="row" style="flex-wrap:wrap;gap:10px;margin:14px 0">'+
+            '<button type="button" class="go" id="soloTab1v1" style="flex:1;min-width:140px">⚔ Режим 1 на 1</button>'+
+            '<button type="button" class="go" id="soloTab3" style="flex:1;min-width:160px;background:linear-gradient(90deg,#ff2d95,#7c3aed,#00f0ff)">👥 1 на 1 на 1 · каждый сам за себя</button>'+
+          '</div>'+
+          '<div id="soloOppBox"></div>'+
+          '<button type="button" class="go" id="soloStartBtn" style="width:100%;margin-top:12px">🚀 Создать и открыть</button>'+
+          '<p class="muted" id="soloHint" style="margin-top:8px;color:#b8d4f0">Выбери режим и игроков из списка.</p>'+
+        '</div>'+
+        '<h3 style="margin:16px 0 8px;color:#7ef9ff">Мои одиночные баттлы</h3>'+
+        '<div id="soloMyList">'+(list.length?list.map(card).join(''):'<p class="muted">Пока пусто — создай 1 на 1 или тройной FFA.</p>')+'</div>'+
+        '<p class="muted" style="margin-top:20px">Командные баттлы — отдельно в разделе команд (если есть команда). Здесь только <b>личные</b>.</p>'+
+      '</div>';
+
+    window._soloMode = window._soloMode || '1v1';
+    function paintOpps(){
+      var box=document.getElementById('soloOppBox');
+      var hint=document.getElementById('soloHint');
+      var opts=userOpts([current]);
+      if(window._soloMode==='1v1'){
+        if(hint) hint.textContent='1 на 1: выбери одного соперника. Счёт личный.';
+        box.innerHTML='<div class="fields"><div><label>Соперник</label><select id="soloOpp1">'+opts+'</select></div></div>';
+        var b1=document.getElementById('soloTab1v1'), b3=document.getElementById('soloTab3');
+        if(b1){ b1.style.outline='2px solid #00f0ff'; b1.style.boxShadow='0 0 14px #00f0ff66'; }
+        if(b3){ b3.style.outline=''; b3.style.boxShadow=''; }
+      } else {
+        if(hint) hint.textContent='Трое игроков: ты + двое соперников. Один вопрос на всех, очки у каждого свои. Побеждает набравший больше.';
+        box.innerHTML='<div class="fields">'+
+          '<div><label>Игрок 2</label><select id="soloOpp1">'+opts+'</select></div>'+
+          '<div><label>Игрок 3</label><select id="soloOpp2">'+opts+'</select></div></div>';
+        var b1=document.getElementById('soloTab1v1'), b3=document.getElementById('soloTab3');
+        if(b3){ b3.style.outline='2px solid #ff2d95'; b3.style.boxShadow='0 0 14px #ff2d9566'; }
+        if(b1){ b1.style.outline=''; b1.style.boxShadow=''; }
+      }
+    }
+    document.getElementById('soloTab1v1').onclick=function(){ window._soloMode='1v1'; paintOpps(); };
+    document.getElementById('soloTab3').onclick=function(){ window._soloMode='ffa3'; paintOpps(); };
+    document.getElementById('soloStartBtn').onclick=function(){
+      var grade=Number(document.getElementById('soloGrade').value)||8;
+      if(window._soloMode==='1v1'){
+        var opp=document.getElementById('soloOpp1').value;
+        var st=create1v1(opp, grade);
+        if(st){ toast('Баттл 1 на 1: '+current+' ⚔ '+opp); openSoloRoom(st.id); }
+      } else {
+        var o1=document.getElementById('soloOpp1').value;
+        var o2=document.getElementById('soloOpp2').value;
+        if(o1===o2){ toast('Выбери двух разных соперников'); return; }
+        var st=createFFA([o1,o2], grade);
+        if(st){ toast('FFA 1×1×1 создан'); openSoloRoom(st.id); }
+      }
+    };
+    paintOpps();
+  }
+
+  // Hook page router — solo hub is primary battles view
+  var _page = window.page;
+  window.page = async function(name, btn){
+    if(name==='battles'){
+      document.querySelectorAll('.nav button').forEach(function(x){
+        x.classList.toggle('active', x.dataset.page==='battles');
+      });
+      if(!current){ toast('Сначала войди'); return; }
+      // show solo arcade hub (works without team, for Mopsik too)
+      renderSoloHub();
+      return;
+    }
+    if(typeof _page==='function') return _page.apply(this, arguments);
+  };
+
+  console.log('Solo arcade battles: 1v1 + 1v1v1 ready');
 })();
 </script>
 
