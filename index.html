@@ -2866,11 +2866,21 @@ async function reviewSubmission(id) {
     });
   } catch(e) {
     toast('Проверка сохранена локально, облако: ' + e.message);
-    page('admin',document.querySelector('[data-page=admin]'));
+    if (typeof afterReviewStay === 'function') afterReviewStay();
+    else {
+      const onHome = document.querySelector('.nav button.active[data-page="home"]');
+      if (onHome) page('home', onHome);
+      else page('admin', document.querySelector('[data-page=admin]'));
+    }
     return;
   }
   toast('Проверка сохранена. Отметка ученика обновлена.');
-  page('admin',document.querySelector('[data-page=admin]'));
+  if (typeof afterReviewStay === 'function') afterReviewStay();
+  else {
+    const onHome = document.querySelector('.nav button.active[data-page="home"]');
+    if (onHome) page('home', onHome);
+    else page('admin', document.querySelector('[data-page=admin]'));
+  }
 }
 function getProfiles(){try{return JSON.parse(localStorage.getItem('math_profiles')||'{}');}catch(e){return {};}}
 function saveProfiles(p){try{localStorage.setItem('math_profiles',JSON.stringify(p));}catch(e){throw e;}}
@@ -12718,6 +12728,62 @@ button.secondary{
   };
 
   console.log('Mopsik inline review on home ready');
+})();
+</script>
+
+<script id="mg-stay-on-home-after-review">
+(function(){
+  'use strict';
+  if (window.__mgStayHomeReview) return;
+  window.__mgStayHomeReview = true;
+
+  window.afterReviewStay = function(){
+    try {
+      const homeActive = document.querySelector('.nav button.active[data-page="home"]');
+      const adminActive = document.querySelector('.nav button.active[data-page="admin"]');
+      if (homeActive || document.getElementById('mgNewChecks')) {
+        // Stay on home and refresh the queue without jumping to admin
+        page('home', document.querySelector('[data-page=home]'));
+        return;
+      }
+      if (adminActive) {
+        page('admin', document.querySelector('[data-page=admin]'));
+        return;
+      }
+      // default: stay where we are if possible
+      const active = document.querySelector('.nav button.active');
+      if (active && active.dataset.page) page(active.dataset.page, active);
+    } catch(e) {
+      console.warn(e);
+    }
+  };
+
+  // reviewFromHome already removes card; prevent double navigation noise
+  const _rfh = window.reviewFromHome;
+  if (typeof _rfh === 'function') {
+    window.reviewFromHome = async function(subId){
+      // mark that next afterReviewStay should just soft-refresh home
+      window.__reviewFromHome = true;
+      try {
+        return await _rfh.apply(this, arguments);
+      } finally {
+        setTimeout(() => { window.__reviewFromHome = false; }, 500);
+      }
+    };
+  }
+
+  const prevAfter = window.afterReviewStay;
+  window.afterReviewStay = function(){
+    if (window.__reviewFromHome) {
+      // card already removed in reviewFromHome; optional light refresh
+      const homeBtn = document.querySelector('[data-page=home]');
+      if (homeBtn) page('home', homeBtn);
+      return;
+    }
+    return prevAfter();
+  };
+
+  console.log('Stay on home after Mopsik review');
 })();
 </script>
 </body></html>
