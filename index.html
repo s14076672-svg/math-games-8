@@ -808,40 +808,40 @@ function loadProfile(login) {
 async function restoreTeamMembership(login) {
   if (login === 'Mopsik') return {login,grade:8,classGroup:'все классы',team:'Администратор',displayName:'Мопсик'};
   const local = loadProfile(login);
+  // Локальный полный профиль — сразу вход, без ожидания облака
+  if (local && local.team && local.displayName && local.classGroup) {
+    return {
+      login,
+      grade: local.grade || (String(local.classGroup).startsWith('7') ? 7 : 8),
+      classGroup: local.classGroup,
+      team: local.team,
+      displayName: local.displayName,
+      otherSchool: !!local.otherSchool,
+      schoolNumber: local.schoolNumber || '',
+      teamBucket: local.teamBucket || (local.schoolNumber ? otherSchoolGroupKey(local.schoolNumber) : local.classGroup)
+    };
+  }
   const other = isOtherSchoolLogin(login) || !!(local && local.otherSchool);
-  // Для других школ команды лежат в «папке» ext-{номер школы}, а не в 7.1/8.2
   const teamKey = other
     ? (local?.teamBucket || (local?.schoolNumber ? otherSchoolGroupKey(local.schoolNumber) : ''))
     : (USER_META[login]?.class_group || local?.classGroup || '');
   const classGroup = local?.classGroup || USER_META[login]?.class_group || '';
   if (!teamKey && !classGroup) return null;
   const loadKey = teamKey || classGroup;
-  let rows;
-  try { rows = await cloudLoadTeamsForClass(loadKey); }
-  catch(e) {
-    // Если есть полный локальный профиль — не блокируем вход из‑за облака
-    if (local && local.team && local.displayName && local.classGroup) {
-      return {
-        login,
-        grade: local.grade || (String(local.classGroup).startsWith('7') ? 7 : 8),
-        classGroup: local.classGroup,
-        team: local.team,
-        displayName: local.displayName,
-        otherSchool: !!local.otherSchool,
-        schoolNumber: local.schoolNumber || '',
-        teamBucket: local.teamBucket || (local.schoolNumber ? otherSchoolGroupKey(local.schoolNumber) : local.classGroup)
-      };
-    }
-    throw e;
+  let rows = null;
+  try {
+    rows = await Promise.race([
+      cloudLoadTeamsForClass(loadKey),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2500))
+    ]);
+  } catch(e) {
+    return null; // нет локального профиля и облако недоступно — пойдём в онбординг
   }
   const team = (rows || []).find(r => (r.members || []).some(m => m.login === login && !m.removed));
-  if (!team) {
-    if (local) localStorage.removeItem('math_profile2_' + login);
-    return null;
-  }
+  if (!team) return null;
   const member = team.members.find(m => m.login === login && !m.removed);
   const cg = classGroup || (other ? (local?.classGroup || '') : loadKey);
-  if (!cg && other) return null; // нужна параллель 7.x / 8.x
+  if (!cg && other) return null;
   const profile = {
     login,
     grade: Number(String(cg)[0]) || (String(cg).startsWith('7') ? 7 : 8),
@@ -949,19 +949,24 @@ async function renderTeamList() {
     host.innerHTML = names.map(n => {
       const t = teams[n];
       const cnt = (t.members || []).length;
-      // Название команды передаётся через dataset, чтобы кавычки
-      // в названии не ломали HTML-обработчик кнопки.
       return `<button type="button" class="secondary team-choice" data-team="${esc(n)}" style="width:100%;margin:4px 0;text-align:left" onclick="selectTeam(this.dataset.team)">
         <b>${esc(n)}</b> <span class="muted">· ${cnt} чел.</span><span style="float:right">Вступить →</span>
       </button>`;
     }).join('');
   };
   if (!teamBucket()) return;
-  try { await refreshTeamsFromCloud(teamBucket()); show(); }
-  catch(e) {
+  show(); // сразу локальный список
+  try {
+    await Promise.race([
+      refreshTeamsFromCloud(teamBucket()),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2500))
+    ]);
+    show();
+  } catch(e) {
     console.warn('Не удалось загрузить команды из облака:', e);
     const err = document.getElementById('teamerr');
-    if (err) err.textContent = 'Облачный список временно недоступен. Показаны сохранённые на этом устройстве команды.';
+    if (err) err.textContent = 'Облачный список временно недоступен. Показаны команды с этого устройства.';
+    show();
   }
 }
 
@@ -991,39 +996,30 @@ async function createTeam() {
   if (!name) { err.textContent = 'Введи название команды'; return; }
   if (name.length > 40) { err.textContent = 'Слишком длинное название'; return; }
   if (!teamBucket()) { err.textContent = _isOtherSchool ? 'Сначала укажи номер школы' : 'Сначала выбери класс'; return; }
-  err.textContent = 'Проверяю список команд…';
-  try {
-    const cloudRows = await cloudLoadTeamsForClass(teamBucket());
-    if ((cloudRows || []).some(r => String(r.name).toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
-      err.textContent = 'Команда с таким названием уже существует. Выбери её в общем списке.';
-      await renderTeamList();
-      return;
-    }
-  } catch(e) {
-    console.warn('Проверка облачного списка команд не удалась:', e);
-  }
-  const existingLocal = null;
-  if (existingLocal) {
-    err.textContent = 'Команда с таким названием уже существует. Выбери её в списке.';
+  const localTeams = teamsForClass(teamBucket());
+  if (Object.keys(localTeams).some(n => n.toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru'))) {
+    err.textContent = 'Команда с таким названием уже есть. Выбери её в списке.';
     return;
   }
-  let team = {createdAt:new Date().toISOString(),members:[]};
+  const createdAt = new Date().toISOString();
+  // Локально сразу
+  const st = getTeamsStore();
+  const tb = teamBucket();
+  if (!st[tb]) st[tb] = {};
+  st[tb][name] = { name, createdBy: _pendingLogin, createdAt, members: [] };
+  saveTeamsStore(st);
   _pendingTeam = name;
-  err.textContent = 'Сохраняю команду…';
-  try {
-    await cloudSaveTeam({
-      class_group:teamBucket(), name, created_by:_pendingLogin,
-      created_at:team.createdAt, members:team.members || []
-    });
-    err.textContent = '';
-  } catch(e) {
-    console.warn('Не удалось сохранить команду в облаке:', e);
-    return;
-    err.textContent = 'Команда сохранена на этом устройстве. Синхронизация с общим списком произойдёт при восстановлении интернета.';
-  }
+  // Фоновая попытка в облако (не блокирует)
+  cloudSaveTeam({
+    class_group: tb, name, created_by: _pendingLogin,
+    created_at: createdAt, members: []
+  }).catch(e => {
+    console.warn('Облако: команда пока только локально', e);
+    queueTeamCloudSync({ class_group: tb, name, created_by: _pendingLogin, created_at: createdAt, members: [] });
+  });
   document.getElementById('newTeamName').value = '';
+  err.textContent = '';
   if (_isOtherSchool) {
-    _pendingTeam = name;
     const hint = document.getElementById('classHint');
     if (hint) hint.textContent = 'Школа № '+_pendingSchool+' · команда «'+name+'». Укажи класс.';
     const cb = document.getElementById('classBackBtn');
@@ -1041,45 +1037,30 @@ async function finishOnboarding() {
   if (!_pendingTeam) { err.textContent = 'Вернись и выбери команду'; return; }
   if (!_pendingClass) { err.textContent = 'Вернись и выбери класс'; return; }
   if (_isOtherSchool && !_pendingSchool) { err.textContent = 'Укажи номер школы'; return; }
-  err.textContent = 'Добавляем тебя в команду…';
-  try {
-    // Берём последнюю версию команды из облака перед добавлением участника.
-    let rows = await cloudLoadTeamsForClass(teamBucket());
-    let row = (rows || []).find(r => r.name === _pendingTeam);
-    let members = Array.isArray(row?.members) ? row.members.slice() : (teamsForClass(_pendingClass)[_pendingTeam]?.members || []).slice();
-    const other = (rows || []).find(r => (r.members || []).some(m => m.login === _pendingLogin && !m.removed));
-    if (other && other.name !== _pendingTeam) { err.textContent = 'Ты уже состоишь в другой команде.'; return; }
-    const existing = members.findIndex(m => m.login === _pendingLogin);
-    if (existing >= 0 && members[existing].removed) { err.textContent = 'Ты исключён из этой команды. Выбери другую.'; return; }
-    const member = {login:_pendingLogin, displayName:name, joinedAt:new Date().toISOString()};
-    if (existing >= 0) members[existing] = {...members[existing], displayName:name};
-    else members.push(member);
-    await cloudSaveTeam({
-      class_group:teamBucket(), name:_pendingTeam,
-      created_by:row?.created_by || _pendingLogin,
-      created_at:row?.created_at || new Date().toISOString(),
-      members
-    });
-    const st = getTeamsStore();
-    const _tb = teamBucket();
-    if (!st[_tb]) st[_tb] = {};
-    st[_tb][_pendingTeam] = {
-      name:_pendingTeam, createdBy:row?.created_by || _pendingLogin,
-      createdAt:row?.created_at || new Date().toISOString(), members: members.filter(m => !m.removed)
-    };
-    saveTeamsStore(st);
-  } catch(e) {
-    console.warn('Не удалось синхронизировать состав команды:', e);
-    err.textContent = 'Нет связи с общей базой. Подключись к интернету и попробуй снова.';
-    return;
-    queueTeamCloudSync({
-      class_group:_pendingClass, name:_pendingTeam,
-      created_by:localTeam?.createdBy || _pendingLogin,
-      created_at:localTeam?.createdAt || new Date().toISOString(),
-      members:localTeam?.members || [{login:_pendingLogin,displayName:name,joinedAt:new Date().toISOString()}]
-    });
-    err.textContent = 'Ты вошёл в команду на этом устройстве. Состав синхронизируется с общим списком, когда облако станет доступно.';
+  const member = {login:_pendingLogin, displayName:name, joinedAt:new Date().toISOString()};
+  const tb = teamBucket();
+  const st = getTeamsStore();
+  if (!st[tb]) st[tb] = {};
+  if (!st[tb][_pendingTeam]) {
+    st[tb][_pendingTeam] = { name:_pendingTeam, createdBy:_pendingLogin, createdAt:new Date().toISOString(), members: [] };
   }
+  let members = (st[tb][_pendingTeam].members || []).slice();
+  const existing = members.findIndex(m => m.login === _pendingLogin);
+  if (existing >= 0) members[existing] = {...members[existing], displayName:name, removed:false};
+  else members.push(member);
+  st[tb][_pendingTeam].members = members.filter(m => !m.removed);
+  saveTeamsStore(st);
+  // Облако в фоне — не блокируем вход
+  const teamPayload = {
+    class_group: tb, name: _pendingTeam,
+    created_by: st[tb][_pendingTeam].createdBy || _pendingLogin,
+    created_at: st[tb][_pendingTeam].createdAt || new Date().toISOString(),
+    members: st[tb][_pendingTeam].members
+  };
+  cloudSaveTeam(teamPayload).catch(e => {
+    console.warn('Состав команды пока локально', e);
+    queueTeamCloudSync(teamPayload);
+  });
   const grade = String(_pendingClass).startsWith('7') ? 7 : 8;
   const profile = {
     login: _pendingLogin,
@@ -1089,9 +1070,10 @@ async function finishOnboarding() {
     displayName: name,
     otherSchool: !!_isOtherSchool,
     schoolNumber: _isOtherSchool ? _pendingSchool : '',
-    teamBucket: teamBucket()
+    teamBucket: tb
   };
   saveProfile(profile);
+  err.textContent = '';
   enterApp(profile);
 }
 
@@ -2249,22 +2231,16 @@ async function login() {
   _pendingSchool = '';
   _isOtherSchool = false;
   if (u === 'Mopsik') { enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик'}); return; }
-  // If profile already complete — skip onboarding
-  let prev;
-  try { prev = await restoreTeamMembership(u); }
-  catch(e) {
-    // Для первого входа NEOMAVIAT облако не обязательно — ведём на шаг школы
-    if (isOtherSchoolLogin(u)) {
-      _isOtherSchool = true;
-      showStep('stepSchool');
-      const sn = document.getElementById('schoolNumber');
-      if (sn) sn.focus();
-      return;
-    }
-    document.getElementById('loginerr').textContent='Нет связи с базой. Попробуй снова.';
-    return;
-  }
-  if (prev) { enterApp(prev); return; }
+  // Локальный профиль или быстрый таймаут облака — вход не должен зависать
+  let prev = null;
+  try {
+    prev = await Promise.race([
+      restoreTeamMembership(u),
+      new Promise(resolve => setTimeout(() => resolve(null), 2800))
+    ]);
+  } catch(e) { prev = null; }
+  if (prev && prev.team && prev.displayName && prev.classGroup) { enterApp(prev); return; }
+  // Нет профиля — онбординг без блокировки облаком
   _isOtherSchool = isOtherSchoolLogin(u);
   if (_isOtherSchool) {
     showStep('stepSchool');
@@ -3146,138 +3122,110 @@ const DAY = 24*60*60*1000;
 const F = (a,b) => frac(a,b);
 const Q = (title, level, points, text, theory, h1, h2, h3) => ({title, level, points, text, theory, hints:[h1,h2,h3]});
 const LIST = [
- Q('Замки в коридоре','Олимпиадный',25,
-  'В коридоре ОМАВИАТа стоят <b>12</b> закрытых кабинок в ряд. За ход разрешается переключить состояние (открыто/закрыто) у <b>любых трёх подряд</b> идущих кабинок. Можно ли после нескольких ходов получить <b>ровно 10 открытых</b> кабинок, если <b>первую кабинку вообще запрещено трогать</b>?',
-  'Смотри на инварианты: какие кабинки можно менять и с какой чётностью.',
-  'Кабинка 1 запрещена — её состояние всегда «закрыта».',
-  'Каждый ход меняет ровно три подряд: удобно думать над GF(2) или про раскраску.',
-  'Проверь достижимость конфигурации с 10 открытыми при фиксированной первой.'),
+ Q('Сумма нечётных','Средний',20,
+  'Докажите, что для любого натурального n верно: 1 + 3 + 5 + … + (2n − 1) = n².',
+  'База при n = 1.',
+  'Предположение: сумма первых k нечётных равна k².',
+  'Добавь следующее нечётное 2k + 1.',
+  'k² + 2k + 1 = (k + 1)².'),
 
- Q('Сортировка картриджей','Олимпиадный',25,
-  'Максим Илюха разложил в ряд <b>8 различных</b> картриджей, среди которых есть «протёкший» и «запасной». Сколькими способами их можно расставить так, чтобы эти два <b>не стояли на краях</b>, <b>не стояли рядом</b> и между ними было <b>чётное</b> число других картриджей?',
-  'Сначала выбери позиции для двух особых, потом переставь остальные.',
-  'Края — места 1 и 8. Для особых остаются места 2…7.',
-  'Между позициями i и j (i&lt;j) стоит j−i−1 картриджей; это число должно быть чётным, и они не соседние.',
-  'Два особых различны: для каждой пары позиций 2 порядка. Остальные 6!.'),
+ Q('Неравенство средних','Средний+',25,
+  'Докажите, что для любых положительных a, b выполняется a/b + b/a ≥ 2. Укажите, когда равенство.',
+  'Рассмотрите (a − b)² ≥ 0.',
+  'Раскройте: a² + b² ≥ 2ab.',
+  'Разделите на ab > 0.',
+  'Равенство при a = b.'),
 
- Q('Дежурство на вахте','Олимпиадный',30,
-  'В зоне <b>7 человек</b> (включая Грю, Яблонского, Амиева и Оляха). Докажите, что можно составить расписание на <b>7 дней</b> (по <b>3 дежурных</b> в день), чтобы <b>любые два</b> человека встретились на вахте <b>ровно один раз</b>, и приведите пример.',
-  'Это блок-схема: v=7, k=3, λ=1.',
-  'Пронумеруй людей 0,1,2,3,4,5,6.',
-  'Возьми тройку {0,1,3} и сдвигай на +1 по модулю 7 каждый день.',
-  'Проверь, что каждая пара встречается ровно в одном блоке.'),
+ Q('Делимость 3ⁿ − 1','Средний+',25,
+  'Докажите методом математической индукции, что для любого натурального n число 3ⁿ − 1 делится на 2.',
+  'База: 3¹ − 1 = 2.',
+  'Предположение: 3ᵏ − 1 чётно.',
+  '3ᵏ⁺¹ − 1 = 3·3ᵏ − 1 = 3(3ᵏ − 1) + 2.',
+  'Сумма чётных чётна.'),
 
- Q('Очередь в MFC','Олимпиадный',20,
-  'В очереди к Чумазой за карри стоят <b>10 человек</b>. Пара «опасная», если между ними стоит <b>ровно один</b> человек. Какое <b>максимальное</b> число людей можно <b>оставить</b>, чтобы не осталось ни одной опасной пары? (Места после ухода не сдвигаются.)',
-  'Опасная пара — позиции (i, i+2). Нужна независимая система в этом графе.',
-  'Граф распадается на два пути: нечётные и чётные места.',
-  'В пути из 5 вершин максимум независимых — 3.',
-  'Сложи ответы по двум цепочкам.'),
+ Q('Сумма углов треугольника','Продвинутый',30,
+  'Докажите, что сумма углов любого треугольника равна 180°. (Можно провести через вершину прямую, параллельную противоположной стороне.)',
+  'Через вершину A проведите прямую, параллельную BC.',
+  'Получите накрест лежащие углы.',
+  'Два внутренних угла равны накрест лежащим.',
+  'Три угла на прямой образуют 180°.'),
 
- Q('Мозговой штурм','Олимпиадный',25,
-  'На экране 10 идей с номерами от 1 до 10. Их делят на 3 непустые группы. Сумма номеров в «перспективной» <b>нечётна</b>, в ней <b>не меньше 2</b> идей. Сколько способов выбрать состав «перспективной» группы?',
-  'Нечётность суммы = нечётное число нечётных слагаемых. Нечётные: 1,3,5,7,9.',
-  'Бери 1, 3 или 5 нечётных и любое подмножество чётных, всего элементов ≥2.',
-  'Чётные: 2,4,6,8,10 — пять штук.',
-  'Вычти случаи, когда в группе меньше 2 идей.'),
+ Q('Равнобедренный треугольник','Средний+',25,
+  'Докажите: в равнобедренном треугольнике углы при основании равны. (Пользуйтесь признаками равенства треугольников.)',
+  'Проведите медиану к основанию.',
+  'Два треугольника с равными боковыми сторонами и общей медианой.',
+  'Равенство по трём сторонам (SSS).',
+  'Соответствующие углы при основании равны.'),
 
- Q('Робот-снеговик','Олимпиадный',25,
-  'Робот-снеговик из <b>трёх шаров</b>. Радиусы — арифметическая прогрессия, сумма площадей больших сечений равна <span class="math">3π·49</span>, радиус самого мелкого на 2 меньше среднего. Найдите радиус самого большого шара.',
-  'Площадь сечения шара радиуса r равна πr².',
-  'Пусть радиусы a−2, a, a+2.',
-  'π((a−2)²+a²+(a+2)²)=3π·49.',
-  'Сократи π и реши уравнение.'),
+ Q('НОД и линейная комбинация','Продвинутый',30,
+  'Докажите: если d = НОД(a, b), то существуют целые x, y такие, что ax + by = d. (Алгоритм Евклида / расширенный.)',
+  'Рассмотрите множество положительных линейных комбинаций.',
+  'Пусть m — наименьшая положительная комбинация.',
+  'Покажите, что m делит a и b.',
+  'Значит m = d.'),
 
- Q('Кабан из блокнота','Олимпиадный',20,
-  'Шесть штрихов по кругу пронумерованы числами 1…6 так, что <b>суммы любых двух соседних различны</b>. Верно ли, что хотя бы одна соседняя пара даёт в сумме <b>простое число больше 7</b>? Обоснуйте.',
-  'Суммы соседей — шесть различных чисел из диапазона от 3 до 11.',
-  'Простые больше 7 в этом диапазоне: 11 (и 13 уже слишком).',
-  'Посчитай, сколько различных «безопасных» сумм есть.',
-  'Сравни с шестью различными суммами — сделай вывод.'),
+ Q('Квадрат суммы','Средний',20,
+  'Докажите тождество (a + b)² = a² + 2ab + b² для любых действительных a, b (раскрытием или геометрически).',
+  'Раскройте (a + b)(a + b).',
+  'Используйте дистрибутивность.',
+  'Соберите подобные слагаемые.',
+  'Либо нарисуйте квадрат со стороной a + b.'),
 
- Q('Танк на полях','Олимпиадный',30,
-  'Сетка <span class="math">4×6</span>. Какое наибольшее число клеток можно закрасить, чтобы в любом квадрате <span class="math">2×2</span> было не более двух закрашенных, а в каждой строке — нечётное число закрашенных?',
-  'Ограничение 2×2 сильно режет плотность.',
-  'Для строки длины 6 нечётное число: 1, 3 или 5.',
-  'Проверь узоры «через одну» и «два+пропуск».',
-  'Оцени сверху и покажи пример.'),
+ Q('Чётность суммы','Базовый',15,
+  'Докажите: сумма двух целых чисел чётна тогда и только тогда, когда оба чётные или оба нечётные.',
+  'Чётное = 2k, нечётное = 2k + 1.',
+  'Разберите четыре случая.',
+  'Сумма двух чётных и двух нечётных чётна.',
+  'Сумма чётного и нечётного нечётна.'),
 
- Q('Выставка эскизов','Олимпиадный',25,
-  '5 различных снеговиков, 4 различных кабана и 3 различных танка. Сколькими способами выложить все 12 в ряд так, чтобы <b>два танка не лежали рядом</b> и <b>первым шёл снеговик</b>?',
-  'Сначала расставь не-танки, потом вставь танки в щели.',
-  'Первое место — один из 5 снеговиков.',
-  'После 9 фигур (снеговики+кабаны) есть щели для танков.',
-  'Танки в разные щели, чтобы не стояли рядом.'),
+ Q('Неравенство треугольника','Продвинутый',30,
+  'Докажите неравенство треугольника для сторон: в любом треугольнике со сторонами a, b, c верно a + b > c (и циклические). Объясните геометрический смысл.',
+  'Кратчайший путь между точками — отрезок.',
+  'Путь A→B→C длиннее прямой A→C.',
+  'Отсюда a + b > c.',
+  'Равенство невозможно для невырожденного треугольника.'),
 
- Q('Акция в «Красное & Белое»','Олимпиадный',20,
-  'Энергетики по 70 ₽, чипсы по 110 ₽. Есть ровно 1000 ₽. Сколькими способами потратить всю сумму без сдачи, купив хотя бы по одному виду, если число энергетиков <b>чётное</b>?',
-  'Уравнение 70x+110y=1000, x,y≥1, x чётно.',
-  'Сократи на 10: 7x+11y=100.',
-  'Перебери y=1…8, проверь делимость и чётность x.',
-  'Посчитай подходящие пары.'),
+ Q('Индукция: 2ⁿ > n','Средний+',25,
+  'Докажите индукцией, что для всех натуральных n ≥ 1 выполняется 2ⁿ > n.',
+  'База n = 1: 2 > 1.',
+  'Предположение: 2ᵏ > k.',
+  '2ᵏ⁺¹ = 2·2ᵏ > 2k.',
+  'При k ≥ 1 верно 2k ≥ k + 1, значит 2ᵏ⁺¹ > k + 1.'),
 
- Q('Доля с карри','Олимпиадный',25,
-  'Чумазая и Олях вместе готовят. Одна Чумазая потратила бы на 2 часа больше, чем вдвоём; один Олях — на 8 часов больше. За сколько часов они справятся <b>вместе</b>?',
-  'Пусть вместе t часов.',
-  'Тогда 1/(t+2)+1/(t+8)=1/t.',
-  'Умножь на t(t+2)(t+8).',
-  'Реши квадратное уравнение, возьми положительный корень.'),
+ Q('Вертикальные углы','Средний',20,
+  'Докажите, что вертикальные углы равны.',
+  'Вертикальные углы — пары противоположных при пересечении прямых.',
+  'Каждый вертикальный угол смежен с одним и тем же углом.',
+  'Смежные дают в сумме 180°.',
+  'Два угла, дополняющие один и тот же, равны.'),
 
- Q('Калибр Грю','Олимпиадный',20,
-  'Дано: <span class="math">a+b=10</span> и <span class="math">a²+b²=58</span>. Найдите <span class="math">a³+b³</span> и <span class="math">a⁴+b⁴</span>, не находя a и b по отдельности.',
-  'Найди ab из (a+b)²=a²+2ab+b².',
-  'a³+b³=(a+b)((a²+b²)−ab).',
-  'a⁴+b⁴=(a²+b²)²−2(ab)².',
-  'Подставь числа.'),
+ Q('Делимость n³ − n','Продвинутый',30,
+  'Докажите, что для любого целого n число n³ − n делится на 6.',
+  'n³ − n = n(n − 1)(n + 1) — три подряд идущих.',
+  'Среди трёх подряд есть кратное 2 и кратное 3.',
+  'Значит произведение делится на 6.',
+  'Проверьте для n = 0, ±1 отдельно при желании.'),
 
- Q('Баланс на вахте','Олимпиадный',20,
-  'Натуральное <span class="math">n</span> при делении на 5 даёт остаток 3, при делении на 7 — остаток 4. Какой остаток даёт <span class="math">n²+2n+5</span> при делении на 35?',
-  'Сначала найди n mod 35.',
-  'n≡4 (mod 7) и n≡3 (mod 5).',
-  'Подставь остаток r в r²+2r+5 и возьми mod 35.',
-  'Ответ — число от 0 до 34.'),
+ Q('Среднее арифметическое','Средний+',25,
+  'Докажите: для положительных a₁…aₙ их среднее арифметическое не меньше геометрического: (a₁+…+aₙ)/n ≥ (a₁…aₙ)^(1/n). Разберите хотя бы n = 2.',
+  'Для n = 2: (√a − √b)² ≥ 0.',
+  'Получите (a + b)/2 ≥ √(ab).',
+  'Равенство при a = b.',
+  'Для большего n можно использовать индукцию или неравенство Коши.'),
 
- Q('Полёт Амиева','Олимпиадный',25,
-  'Дрон летит туда со скоростью <span class="math">v</span> км/ч, обратно — <span class="math">v+4</span> км/ч. В одну сторону 12 км, весь путь 2 ч 30 мин. Найдите <span class="math">v</span>.',
-  '12/v + 12/(v+4) = 2,5.',
-  'Умножь на v(v+4).',
-  'Получи квадратное уравнение.',
-  'Возьми положительный корень.'),
+ Q('Площадь параллелограмма','Средний',20,
+  'Докажите, что диагонали параллелограмма делят его на два равновеликих треугольника.',
+  'Диагональ — общая сторона двух треугольников.',
+  'Высоты к этой диагонали… или стороны параллелограмма равны.',
+  'Треугольники равны по двум сторонам и углу (SAS) либо имеют равные основания и высоту.',
+  'Площади равны.'),
 
- Q('Уравнение на пересдаче','Олимпиадный',20,
-  'Найдите все пары натуральных <span class="math">(x,y)</span> для уравнения <div class="formula-box math">xy + 2x + 3y = 20</div>',
-  'Добавь 6: xy+2x+3y+6=26.',
-  'Тогда (x+3)(y+2)=26.',
-  'Перебери делители 26.',
-  'Отбери натуральные x,y.'),
-
- Q('Разложение от химички','Олимпиадный',30,
-  'Разложите на множители <div class="formula-box math">x⁴ + 4y⁴</div> (целые коэффициенты). Докажите: при любом натуральном <span class="math">x>1</span> число <span class="math">x⁴+4</span> составное.',
-  'Добавь и вычти 4x²y².',
-  '(x²+2y²)² − (2xy)² — разность квадратов.',
-  'Получи два множителя.',
-  'При y=1 и x>1 оба множителя больше 1.'),
-
- Q('Дробный замес','Олимпиадный',20,
-  'При каких целых <span class="math">n</span> дробь <div class="formula-box math"><span class="frac"><span>3n² + 11n + 14</span><span>n + 2</span></span></div> — целое число?',
-  'Раздели многочлен на n+2.',
-  'Выдели целую часть и остаток.',
-  'n+2 должен делить остаток.',
-  'Учти n≠−2 и отрицательные делители.'),
-
- Q('Неравенство от физика','Олимпиадный',25,
-  'Докажите для положительных x,y: <span class="math">x/y + y/x ≥ 2</span>. Выведите для положительных a,b,c: <div class="formula-box math">(a+b+c)(1/a+1/b+1/c) ≥ 9</div> Укажите случай равенства.',
-  'Из (x−y)²≥0 получи x²+y²≥2xy, раздели на xy.',
-  'Раскрой второе произведение.',
-  'Сгруппируй пары a/b+b/a ≥ 2.',
-  'Равенство при x=y и a=b=c.'),
-
- Q('Код от шкафчика','Олимпиадный',15,
-  'Сколько существует <b>трёхзначных</b> чисел из <b>различных простых цифр</b>, сумма цифр которых <b>чётна</b>, а само число <b>делится на 5</b>?',
-  'Простые цифры: 2, 3, 5, 7.',
-  'Делимость на 5 без нуля → последняя цифра 5.',
-  'Первые две — различные из {2,3,7}, сумма всех трёх чётна.',
-  'Перебери допустимые перестановки.')
+ Q('Остаток при делении на 4','Средний+',25,
+  'Докажите: квадрат любого целого числа при делении на 4 даёт остаток 0 или 1 (никогда 2 или 3).',
+  'Любое целое чётно или нечётно.',
+  'Чётное: (2k)² = 4k² ≡ 0 (mod 4).',
+  'Нечётное: (2k+1)² = 4k²+4k+1 ≡ 1 (mod 4).',
+  'Остатки 2 и 3 невозможны.')
 ];
 
 const date = ms => new Date(ms).toLocaleDateString('ru-RU');
@@ -4549,12 +4497,17 @@ async function tryAutoLogin() {
   const s = readSession();
   if (!s) return;
   if (!Object.prototype.hasOwnProperty.call(USER_PASSWORDS, s.login)) { clearSession(); return; }
-  const prev = await restoreTeamMembership(s.login).catch(()=>null);
+  let prev = null;
+  try {
+    prev = await Promise.race([
+      restoreTeamMembership(s.login),
+      new Promise(resolve => setTimeout(() => resolve(null), 2500))
+    ]);
+  } catch(e) { prev = null; }
   if (prev && prev.classGroup && prev.team && prev.displayName) {
     enterApp(prev);
     return;
   }
-  // password known but profile incomplete — prefill login only
   const u = document.getElementById('username');
   if (u) u.value = s.login;
 }
@@ -5332,9 +5285,31 @@ const chapters=[
 chapters.forEach((v,i)=>{let t=topics.find(t=>t.id===v[0]);if(t){t.g7Schedule=START+i*STEP;return;}const id='scheduled7-'+i;t={id,grade:7,title:v[0],date:'Тема '+(i+1)+'/30',g7Schedule:START+i*STEP,description:v[1],theoryHtml:`<div class="item"><h3>Определение и правило</h3><p>${v[1]}</p><h3>Разобранный пример</h3><p>${v[2]}</p><details><summary>Как рассуждать</summary><p>Запиши данные, выбери подходящее правило, выполни действие и проверь результат обратным действием или оценкой.</p></details><div class="interactive-panel"><h3>Проверь себя</h3><p>${v[2]}</p><div class="quiz" data-a="${v[3]}"><input placeholder="Ответ" onkeydown="if(event.key==='Enter')checkAns(this)"><button onclick="checkAns(this)">Проверить</button></div><details><summary>Показать ответ</summary><p>${v[3]}</p></details></div></div>`};topics.push(t);});
 const originalTopics=topicsForCurrentGrade;
 topicsForCurrentGrade=function(){return originalTopics().filter(t=>!t.g7Schedule||Date.now()>=t.g7Schedule);};
-const daily7=[['Двузначные числа','Сколько двузначных чисел имеют сумму цифр 9?',9],['Хвост степени','Последняя цифра 7^100?',1],['Проценты','Число увеличили на 20%, затем уменьшили на 20% и получили 96. Найди исходное число.',100],['Куры и кролики','20 голов и 56 лап. Сколько кроликов?',8],['Гаусс','1+2+…+100',5050],['Остатки','n даёт остаток 5 при делении на 6. Остаток 4n?',2],['Рукопожатия','8 друзей пожали руки друг другу по разу. Сколько рукопожатий?',28],['Носки','Носки трёх цветов. Сколько достать, чтобы точно получить пару?',4],['Улитка','Днём +3 м, ночью −2 м. Столб 10 м. В какой день улитка достигнет вершины?',8],['Прямоугольник','Периметр 30, длина на 3 больше ширины. Найди площадь.',54]];
-const daily8=[['Квадратные уравнения','Больший корень x²−7x+12=0?',4],['Корни','√196?',14],['Комбинаторика','C(8,2)?',28],['Пифагор','Катеты 9 и 12. Гипотенуза?',15],['Виет','Сумма корней x²−11x+24=0?',11],['Остатки','Последняя цифра 3^20?',1],['Прогрессия','Сумма чисел от 1 до 30?',465],['Геометрия','Стороны квадрата 7. Площадь?',49],['Проценты','Число 250 увеличили на 12%. Результат?',280],['Делимость','НОК(12,18)?',36]];
-function daily(g,slot){const bank=g===7?daily7:daily8, v=bank[((slot%bank.length)+bank.length)%bank.length],id=g*100000+slot;let t=tasks.find(t=>t.id===id);if(!t){const topicId='daily-scheduled-'+g+'-'+slot;topics.push({id:topicId,grade:g,daily:true,title:'Задача дня',date:new Date(START+slot*DAY).toLocaleDateString('ru-RU')});t={id,topicId,grade:g,title:v[0],text:v[1],check:v[2],level:'Средний',points:20,theory:'Запиши данные и проверь вычисления.',hints:['Разбей задачу на шаги.','Проверь результат обратным действием.']};tasks.push(t);}return t;}
+const daily7=[
+['Логика: «и/или»','Докажите: если утверждение «A и B» верно, то верно и A, и B. Если «A или B» ложно, то ложны и A, и B. Разберите через таблицу истинности.',null],
+['Сумма нечётных','Докажите, что 1+3+5+…+(2n−1)=n² для любого натурального n (индукция или геометрически).',null],
+['Смежные углы','Докажите, что сумма смежных углов равна 180°.',null],
+['Вертикальные углы','Докажите, что вертикальные углы равны.',null],
+['Делимость на 2 и 3','Докажите: если число делится на 2 и на 3, то оно делится на 6. (Пользуйтесь определением делимости.)',null],
+['Равнобедренный треугольник','Докажите: в равнобедренном треугольнике углы при основании равны.',null],
+['Чётность','Докажите: сумма двух целых чисел чётна ⇔ оба чётные или оба нечётные.',null],
+['Сумма углов треугольника','Докажите, что сумма углов треугольника равна 180° (проведите параллель к стороне через вершину).',null],
+['Неравенство a/b + b/a','Докажите для положительных a,b: a/b + b/a ≥ 2. Когда равенство?',null],
+['Три подряд','Докажите: среди любых трёх подряд идущих целых одно делится на 3.',null]
+];
+const daily8=[
+['Индукция: 2ⁿ > n','Докажите методом математической индукции, что для всех натуральных n ≥ 1 верно 2ⁿ > n.',null],
+['n³ − n делится на 6','Докажите, что для любого целого n число n³ − n делится на 6.',null],
+['Квадраты mod 4','Докажите: квадрат целого при делении на 4 даёт остаток 0 или 1.',null],
+['Неравенство треугольника','Докажите: в любом треугольнике сумма любых двух сторон больше третьей.',null],
+['Параллелограмм','Докажите: диагонали параллелограмма делят его на два равновеликих треугольника.',null],
+['Среднее арифметическое и геометрическое','Докажите для положительных a,b: (a+b)/2 ≥ √(ab). Когда равенство?',null],
+['Расширенный алгоритм Евклида','Докажите: если d = НОД(a,b), то существуют целые x,y с ax+by=d.',null],
+['3ⁿ − 1 чётно','Докажите индукцией, что 3ⁿ − 1 делится на 2 для любого натурального n.',null],
+['Тождество (a+b)²','Докажите алгебраически (и при желании геометрически) тождество (a+b)² = a² + 2ab + b².',null],
+['Углы при пересечении прямых','Докажите равенство вертикальных углов и то, что смежные дают 180°.',null]
+];
+function daily(g,slot){const bank=g===7?daily7:daily8, v=bank[((slot%bank.length)+bank.length)%bank.length],id=g*100000+slot;let t=tasks.find(t=>t.id===id);if(!t){const topicId='daily-scheduled-'+g+'-'+slot;topics.push({id:topicId,grade:g,daily:true,title:'Задача дня · доказательство',date:new Date(START+slot*DAY).toLocaleDateString('ru-RU')});t={id,topicId,grade:g,title:v[0],text:v[1],check:v[2],level:'Средний+',points:25,theory:'Это задача на доказательство. Запиши аккуратное рассуждение: что дано, что требуется, шаги и вывод. Можно сдать текст или фото.',hints:['Сформулируй, что именно нужно доказать.','Выбери метод: индукция, разбор случаев, признак равенства, определение.','Проверь базу/частный случай, затем общий шаг.']};tasks.push(t);}return t;}
 const slot=()=>Math.floor((Date.now()-START)/DAY);
 const prevPage=window.page;
 window.page=async function(name,btn){
