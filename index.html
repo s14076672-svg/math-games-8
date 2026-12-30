@@ -9939,4 +9939,281 @@ function indQuiz(k){
 })();
 </script>
 
+
+<style id="battles-design-v2">
+/* ===== Баттлы: нормальный читаемый аркадный дизайн ===== */
+.battle-hub{
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 4px 40px;
+}
+.battle-hub .battle-hero{
+  background: linear-gradient(135deg, #12122a 0%, #1e1b4b 40%, #4c1d95 75%, #0e7490 100%) !important;
+  border: 1px solid rgba(165,180,252,.35) !important;
+  border-radius: 22px !important;
+  padding: 28px 24px !important;
+  box-shadow: 0 12px 40px rgba(76,29,149,.35), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  text-shadow: none !important;
+}
+.battle-hub .battle-hero h1{
+  color: #f8fafc !important;
+  font-size: clamp(1.6rem, 4vw, 2.1rem) !important;
+  letter-spacing: .5px !important;
+  text-transform: none !important;
+  margin: 8px 0 10px !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.35) !important;
+}
+.battle-hub .battle-hero p{
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+  line-height: 1.55 !important;
+  max-width: 52ch;
+  text-shadow: none !important;
+  font-size: 15px !important;
+}
+.battle-hub .pill-soft{
+  display: inline-block;
+  background: rgba(255,255,255,.12) !important;
+  color: #c7d2fe !important;
+  border: 1px solid rgba(199,210,254,.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.battle-grid{
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+@media(max-width:720px){
+  .battle-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+.battle-card{
+  background: linear-gradient(165deg, #1e1b4b, #0f172a) !important;
+  border: 1px solid rgba(129,140,248,.35) !important;
+  border-radius: 16px !important;
+  padding: 16px 12px !important;
+  box-shadow: 0 6px 18px rgba(15,23,42,.25) !important;
+  transition: transform .2s ease, border-color .2s ease !important;
+}
+.battle-card:hover{
+  transform: translateY(-3px);
+  border-color: rgba(165,180,252,.7) !important;
+}
+.battle-card i{ font-size: 28px !important; margin-bottom: 6px; }
+.battle-card b{ color: #e0e7ff !important; text-shadow: none !important; font-size: 14px !important; }
+.battle-card span{ color: #94a3b8 !important; font-size: 12px !important; }
+
+.battle-create{
+  background: #0f172a !important;
+  border: 1px solid rgba(99,102,241,.35) !important;
+  border-radius: 18px !important;
+  padding: 20px 18px !important;
+  margin-top: 8px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.2);
+}
+.battle-create h3{
+  color: #f1f5f9 !important;
+  margin: 0 0 12px !important;
+  font-size: 1.15rem;
+}
+.battle-create label{
+  color: #cbd5e1 !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+.battle-create select,
+.battle-create input{
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  width: 100%;
+}
+.battle-create .muted,
+#sbHint{
+  color: #94a3b8 !important;
+}
+
+.battle-create .go,
+#sbStart,
+#sbMode1,
+#sbMode3{
+  border: none !important;
+  border-radius: 14px !important;
+  padding: 12px 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: .2px !important;
+  text-transform: none !important;
+  box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 8px 20px rgba(79,70,229,.35) !important;
+  animation: none !important;
+  background-size: auto !important;
+}
+#sbMode1, .battle-create #sbMode1{
+  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+  color: #fff !important;
+}
+#sbMode3, .battle-create #sbMode3{
+  background: linear-gradient(135deg, #db2777, #7c3aed) !important;
+  color: #fff !important;
+}
+#sbStart, .battle-create #sbStart{
+  background: linear-gradient(135deg, #059669, #10b981) !important;
+  color: #fff !important;
+  font-size: 16px !important;
+}
+#sbMode1:hover, #sbMode3:hover, #sbStart:hover{
+  filter: brightness(1.06);
+}
+
+.battle-match{
+  background: linear-gradient(145deg, #1e293b, #0f172a) !important;
+  border: 1px solid rgba(100,116,139,.5) !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  margin: 10px 0 !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18) !important;
+}
+.battle-match .vs{
+  color: #f1f5f9 !important;
+  font-weight: 700;
+  font-size: 15px;
+}
+.battle-match .meta{
+  color: #94a3b8 !important;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.battle-status{
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+.battle-status.active{
+  background: #059669 !important;
+  color: #ecfdf5 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.battle-status.waiting, .battle-status.pending{
+  background: #b45309 !important;
+  color: #fffbeb !important;
+  border: none !important;
+}
+.battle-status.finished{
+  background: #334155 !important;
+  color: #e2e8f0 !important;
+}
+.battle-status.declined{
+  background: #9f1239 !important;
+  color: #fff !important;
+}
+
+/* Комната боя */
+.battle-window{
+  background: radial-gradient(ellipse at top, #1e1b4b 0%, #020617 55%) !important;
+}
+.battle-window-inner.duel-ui,
+.duel-ui{
+  max-width: 720px !important;
+}
+.duel-ui .duel-hero{
+  background: linear-gradient(135deg, #1e1b4b, #312e81 50%, #4c1d95) !important;
+  border: 1px solid rgba(165,180,252,.4) !important;
+  border-radius: 20px !important;
+  padding: 22px 20px !important;
+  box-shadow: 0 10px 32px rgba(0,0,0,.35) !important;
+}
+.duel-ui .duel-hero h1{
+  color: #f8fafc !important;
+  text-shadow: none !important;
+  font-size: 1.5rem !important;
+}
+.duel-ui .duel-tag{
+  display: inline-block;
+  background: rgba(255,255,255,.12);
+  color: #c7d2fe;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.duel-ui .duel-time{
+  color: #67e8f9 !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 12px rgba(34,211,238,.35) !important;
+}
+.duel-ui .duel-score{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.duel-ui .duel-player{
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 12px;
+  color: #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.duel-ui .duel-player strong{
+  color: #a5b4fc;
+  font-size: 1.2rem;
+}
+.duel-ui .duel-question{
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+  border-radius: 16px !important;
+  padding: 18px 16px !important;
+  color: #f8fafc !important;
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+}
+.duel-ui .duel-primary{
+  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 12px 18px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(79,70,229,.4) !important;
+  animation: none !important;
+}
+.duel-ui input[type=number],
+.duel-ui input[type=text]{
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+}
+
+/* Оверлей приглашения */
+#battleInviteOverlay .duel-invite-card{
+  background: linear-gradient(165deg, #1e1b4b, #0f172a) !important;
+  border: 1px solid rgba(165,180,252,.5) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,.5) !important;
+}
+#battleInviteBanner{
+  background: linear-gradient(90deg, #4f46e5, #7c3aed) !important;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.battle-hub h3{
+  color: #c7d2fe !important;
+  font-size: 1.05rem;
+  margin-top: 22px;
+}
+</style>
+
 </body></html>
