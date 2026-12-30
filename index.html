@@ -55,9 +55,17 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-
 
 
 /* Красивая запись дробей и математических формул */
-.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:0.92em;margin:0 2px}
-.frac > span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;line-height:1.15}
-.frac > span:last-child{padding:0 4px;line-height:1.15}\n.frac{white-space:nowrap;max-width:100%}.formula-box .frac{font-size:.96em}.formula-box{overflow-x:auto;overflow-y:hidden}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:0.95em;margin:0 3px;line-height:1.1}
+.frac > span:first-child{border-bottom:1.6px solid currentColor;padding:0 5px 1px;line-height:1.2}
+.frac > span:last-child{padding:1px 5px 0;line-height:1.2}
+.frac .frac{font-size:0.85em}
+.math .frac,.formula-box .frac,p .frac,li .frac{vertical-align:middle}
+.sqrt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 2px}
+.sqrt-sign{font-size:1.15em;line-height:1;padding-right:1px}
+.sqrt-body{border-top:1.5px solid currentColor;padding:0 3px 1px;line-height:1.2}
+.pow{font-size:0.75em;vertical-align:super;line-height:0}
+.sub{font-size:0.75em;vertical-align:sub;line-height:0}
+\n.frac{white-space:nowrap;max-width:100%}.formula-box .frac{font-size:.96em}.formula-box{overflow-x:auto;overflow-y:hidden}
 .math{font-family:'Cambria Math','Times New Roman',serif;font-size:1.08em;line-height:1.7}
 .sqrt{display:inline-flex;align-items:center;vertical-align:middle}
 .sqrt-sign{font-size:1.15em;line-height:1;margin-right:1px}
@@ -8871,6 +8879,269 @@ function indQuiz(k){
   };
 
   console.log('Solo arcade battles: 1v1 + 1v1v1 ready');
+})();
+</script>
+
+
+<script id="master-interactive-and-math">
+(function(){
+  'use strict';
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ var e=$(id); return e ? e.value : ''; }
+  function num(id){ return Number(val(id)); }
+  function set(id, t){ var e=$(id); if(e) e.textContent = t; }
+  function setHTML(id, h){ var e=$(id); if(e) e.innerHTML = h; }
+
+  // ========== FORMULAS: fractions ==========
+  function fracHTML(num, den){
+    return '<span class="frac"><span>'+num+'</span><span>'+den+'</span></span>';
+  }
+  function beautifyFractionsIn(root){
+    if(!root || root.nodeType!==1) return;
+    if(root.closest && root.closest('script,style,textarea,input,select,.frac,.chat-compose')) return;
+    // Walk text nodes carefully
+    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while(walk.nextNode()) nodes.push(walk.currentNode);
+    // Patterns: n/m simple, (expr)/(expr) simple digits/letters
+    var re = /(^|[^\w./])(\d+(?:[.,]\d+)?|[a-zA-Zα-ωА-Яа-яёЁ]+(?:\d+)?)\/(\d+(?:[.,]\d+)?|[a-zA-Zα-ωА-Яа-яёЁ]+(?:\d+)?)(?=$|[^\w./])/g;
+    nodes.forEach(function(tn){
+      var p = tn.parentElement;
+      if(!p) return;
+      if(p.closest('script,style,textarea,input,select,.frac,button,a')) return;
+      // only in math-ish contexts or formula boxes or theory/tasks
+      var inMath = p.closest('.math,.formula-box,.theory-step,.item,h2,h3,p,li,div.duel-question,.task-theory-block');
+      if(!inMath) return;
+      var s = tn.nodeValue;
+      if(!s || s.indexOf('/')<0) return;
+      // skip URLs
+      if(/https?:|\.com|\.ru|localStorage|eq\./i.test(s)) return;
+      var changed = false;
+      var html = s.replace(re, function(m, pre, a, b){
+        // skip dates like 30/12 or long numbers that look like division statements we still want
+        if(/^\d{1,2}$/.test(a) && /^\d{1,2}$/.test(b) && Number(a)>31) return m;
+        changed = true;
+        return pre + fracHTML(a, b);
+      });
+      if(changed){
+        var span = document.createElement('span');
+        span.innerHTML = html;
+        p.replaceChild(span, tn);
+      }
+    });
+  }
+
+  function beautifyAll(){
+    var root = document.getElementById('content') || document.body;
+    beautifyFractionsIn(root);
+    // also superscripts a^2 style in .math
+    root.querySelectorAll('.math, .formula-box').forEach(function(el){
+      if(el.dataset.powDone) return;
+      // only simple text content without nested tags much
+      if(el.querySelector('.frac,sub,sup,.pow')) { el.dataset.powDone='1'; return; }
+    });
+  }
+
+  // ========== ALL INTERACTIVES ==========
+  window.g8ecAngle = function(){
+    var a=num('g8ecA'), b=num('g8ecB');
+    var c=180-a-b;
+    set('g8ecOut', (!isFinite(a)||!isFinite(b))?'Введи числа':(c<=0?'Треугольник не существует':' ∠C = '+c+'°'));
+  };
+  window.g8ecMid = function(){
+    var bc=num('g8ecBC');
+    set('g8ecMidOut', (!isFinite(bc)||bc<=0)?'Введи длину':' DE = '+(bc/2)+' (половина BC)');
+  };
+  window.g8ecQuiz = function(n){
+    if(n===2) setHTML('g8ecQuizOut','<span class="success">Верно.</span> △ABM = △ACM → углы при M по 90°.');
+    else if(n===1) set('g8ecQuizOut','Здесь достаточно равенства треугольников.');
+    else set('g8ecQuizOut','Параллель к BC через A не даёт прямой угол на BC.');
+  };
+
+  window.g8gpAdjCalc = function(){ set('g8gpAdjOut',' Смежный = '+(180-num('g8gpAdj'))+'°'); };
+  window.g8gpThird = function(){
+    var c=180-num('g8gpA')-num('g8gpB');
+    set('g8gpThirdOut', c>0?(' ∠C = '+c+'°'):' не существует');
+  };
+  window.g8gpSign = function(n){
+    if(n===2) setHTML('g8gpSignOut','<span class="success">Верно — SAS</span>');
+    else if(n===1) set('g8gpSignOut','SSS — три стороны');
+    else set('g8gpSignOut','ASA — сторона и два угла');
+  };
+  window.g8gpExt = function(){
+    var v=num('g8gpExtTry');
+    setHTML('g8gpExtOut', v===105?' <span class="success">Верно, 105°</span>':' Внешний = 40+65 = 105');
+  };
+
+  window.geoCourseAdjF = function(){ set('geoCourseAdjOut',' '+(180-num('geoCourseAdj'))+'°'); };
+  window.geoCourseThird = function(){
+    var c=180-num('geoCourseA')-num('geoCourseB');
+    set('geoCourseThirdOut', c>0?(' ∠C = '+c+'°'):' не существует');
+  };
+  window.geoCoursePy = function(){
+    var a=num('geoCoursePa'), b=num('geoCoursePb');
+    set('geoCoursePyOut',' c = '+Math.sqrt(a*a+b*b));
+  };
+  window.geoCourseMid = function(){ set('geoCourseMidOut',' DE = '+(num('geoCourseBC')/2)); };
+  window.geoCourseS = function(){ set('geoCourseSOut',' S = '+(num('geoCourseSa')*num('geoCourseSh')/2)); };
+  window.geoCourseSign = function(k){
+    setHTML('geoCourseSignOut', k==='sas'?'<span class="success">Верно: SAS</span>':'Нужен SAS');
+  };
+
+  window.ntGcdGo = function(){
+    var a=Math.abs(num('ntGcdA')|0), b=Math.abs(num('ntGcdB')|0);
+    function g(x,y){ while(y){ var t=x%y; x=y; y=t;} return x; }
+    set('ntGcdOut',' НОД = '+g(a,b));
+  };
+  window.ntPowGo = function(){
+    var n=num('ntPowN')|0;
+    set('ntPowOut',' последняя цифра '+[3,9,7,1][(Math.max(n,1)-1)%4]);
+  };
+  window.algSqGo = function(){
+    var a=num('algA'), b=num('algB');
+    set('algSqOut',' '+(a*a+2*a*b+b*b)+' (=a²+2ab+b²)');
+  };
+  window.algFracGo = function(){ set('algFracOut',' (x−3)(x+3)/(x−3)=x+3 → при x=5 → 8'); };
+  window.indSumGo = function(){
+    var n=num('indN')|0;
+    set('indSumOut',' S = '+(n*(n+1)/2));
+  };
+  window.indQuiz = function(k){
+    if(k===2) setHTML('indQuizOut','<span class="success">Верно.</span> Сначала база.');
+    else if(k===1) set('indQuizOut','Переход без базы недостаточен.');
+    else set('indQuizOut','Примеры — не доказательство.');
+  };
+
+  window.g7angC = function(){
+    var a=num('g7angA'), b=num('g7angB');
+    set('g7angOut',' ∠C = '+(180-a-b)+'°');
+  };
+  window.g7modCalc = window.g7modCalc || function(){
+    var a=num('g7modA'), m=num('g7modM');
+    if($('g7modOut')) set('g7modOut',' '+(a%m));
+  };
+  window.g7divCheck = window.g7divCheck || function(){
+    var a=num('g7divA'), b=num('g7divB');
+    if($('g7divOut')) set('g7divOut', b&&a%b===0?' делится':' не делится');
+  };
+  window.g7eqSolve = window.g7eqSolve || function(){
+    var a=num('g7eqA'), b=num('g7eqB'), c=num('g7eqC');
+    if($('g7eqOut')) set('g7eqOut', a?(' x = '+((c-b)/a)):'—');
+  };
+  window.g7comboMul = window.g7comboMul || function(){};
+  window.g7comboCK = window.g7comboCK || function(){};
+
+  // Generic quiz used in theory chapters
+  window.norm = window.norm || function(s){
+    return String(s||'').toLowerCase().replace(/\s+/g,'').replace(',','.').replace('°','');
+  };
+  window.checkAns = window.checkAns || function(btn){
+    try{
+      var box = btn.closest('.quiz') || btn.parentElement;
+      if(!box) return;
+      var input = box.querySelector('input');
+      var good = window.norm(input && input.value) === window.norm(box.dataset.a);
+      box.classList.remove('ok','no');
+      box.classList.add(good?'ok':'no');
+      var msg = box.querySelector('.quiz-msg');
+      if(!msg){ msg=document.createElement('span'); msg.className='quiz-msg'; box.appendChild(msg); }
+      msg.textContent = good?' Верно!':' Пока нет';
+      msg.style.color = good?'var(--green)':'var(--red)';
+    }catch(e){ console.warn(e); }
+  };
+
+  // Click delegation — works even if inline handler fails
+  var HANDLERS = {
+    'g8ecAngle': function(){ window.g8ecAngle(); },
+    'g8ecMid': function(){ window.g8ecMid(); },
+    'g8ecQuiz': function(a){ window.g8ecQuiz(Number(a[0])); },
+    'g8gpAdjCalc': function(){ window.g8gpAdjCalc(); },
+    'g8gpThird': function(){ window.g8gpThird(); },
+    'g8gpSign': function(a){ window.g8gpSign(Number(a[0])); },
+    'g8gpExt': function(){ window.g8gpExt(); },
+    'geoCourseAdjF': function(){ window.geoCourseAdjF(); },
+    'geoCourseThird': function(){ window.geoCourseThird(); },
+    'geoCoursePy': function(){ window.geoCoursePy(); },
+    'geoCourseMid': function(){ window.geoCourseMid(); },
+    'geoCourseS': function(){ window.geoCourseS(); },
+    'geoCourseSign': function(a){ window.geoCourseSign(a[0]); },
+    'ntGcdGo': function(){ window.ntGcdGo(); },
+    'ntPowGo': function(){ window.ntPowGo(); },
+    'algSqGo': function(){ window.algSqGo(); },
+    'algFracGo': function(){ window.algFracGo(); },
+    'indSumGo': function(){ window.indSumGo(); },
+    'indQuiz': function(a){ window.indQuiz(Number(a[0])); },
+    'g7angC': function(){ window.g7angC(); },
+    'g7modCalc': function(){ window.g7modCalc(); },
+    'g7divCheck': function(){ window.g7divCheck(); },
+    'g7eqSolve': function(){ window.g7eqSolve(); },
+    'checkAns': function(){ /* handled with btn */ }
+  };
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t) return;
+    // climb to button
+    var btn = t.closest ? t.closest('button,[data-action]') : t;
+    if(!btn) return;
+    var oc = (btn.getAttribute && (btn.getAttribute('onclick')||btn.getAttribute('data-action'))) || '';
+    if(!oc) return;
+    if(/checkAns\s*\(/.test(oc)){
+      e.preventDefault();
+      window.checkAns(btn);
+      return;
+    }
+    for (var name in HANDLERS){
+      var re = new RegExp(name + '\\s*\\(([^)]*)\\)');
+      var m = oc.match(re);
+      if(m){
+        e.preventDefault();
+        e.stopPropagation();
+        var args = m[1].split(',').map(function(x){ return x.trim().replace(/^['\"]|['\"]$/g,''); }).filter(function(x){return x.length;});
+        try { HANDLERS[name](args); } catch(err){ console.warn(name, err); }
+        return;
+      }
+    }
+  }, true);
+
+  // After page content changes — beautify math + ensure interactives
+  function afterRender(){
+    try { beautifyAll(); } catch(e){ console.warn(e); }
+  }
+
+  var _page = window.page;
+  window.page = async function(){
+    var r = typeof _page==='function' ? _page.apply(this, arguments) : null;
+    setTimeout(afterRender, 30);
+    setTimeout(afterRender, 200);
+    setTimeout(afterRender, 600);
+    return r;
+  };
+
+  // openTask path
+  var _ot = window.openTask;
+  if(typeof _ot==='function'){
+    window.openTask = function(){
+      var r = _ot.apply(this, arguments);
+      setTimeout(afterRender, 50);
+      setTimeout(afterRender, 300);
+      return r;
+    };
+  }
+
+  // Mutation observer on content
+  function watch(){
+    var c = document.getElementById('content');
+    if(!c || c._mathWatch) return;
+    c._mathWatch = true;
+    var obs = new MutationObserver(function(){ setTimeout(afterRender, 40); });
+    obs.observe(c, {childList:true, subtree:true});
+  }
+  setInterval(watch, 1000);
+  setTimeout(afterRender, 500);
+
+  console.log('Master interactive + fraction renderer active');
 })();
 </script>
 
