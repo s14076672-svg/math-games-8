@@ -2526,8 +2526,62 @@ async function page(name, btn) {
       </tr>`;
     }).join('');
 
+    // === Рейтинг команд (все параллели / школы) ===
+    const st = getTeamsStore();
+    const teamRows = [];
+    Object.keys(st).forEach(cg => {
+      Object.keys(st[cg] || {}).forEach(teamName => {
+        const t = st[cg][teamName];
+        const members = (t.members || []).filter(m => !m.removed);
+        let points = 0, done = 0, sent = 0;
+        members.forEach(m => {
+          const arr = subs.filter(x => x.user === m.login);
+          sent += arr.length;
+          points += arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
+          // solved tasks by progress + correct subs
+          const ids = new Set();
+          arr.filter(x => x.status === 'correct').forEach(x => ids.add(String(x.taskId)));
+          const prog = getTaskProgress();
+          Object.keys(prog).forEach(k => {
+            if (k.startsWith(m.login + '|') && prog[k].state === 'done') ids.add(k.split('|')[1]);
+          });
+          done += ids.size;
+        });
+        teamRows.push({
+          cg, team: teamName, members: members.length,
+          points, done, sent,
+          memberNames: members.map(m => m.displayName || m.login)
+        });
+      });
+    });
+    teamRows.sort((a,b) => b.points - a.points || b.done - a.done || b.members - a.members);
+    const myTeam = currentProfile && currentProfile.team;
+    const myCg = currentProfile && (currentProfile.teamBucket || currentProfile.classGroup);
+    const teamBody = teamRows.map((r, i) => {
+      const isMine = myTeam === r.team && myCg === r.cg;
+      return `<tr class="${isMine ? 'me-row' : ''}">
+        <td>${i + 1}</td>
+        <td class="name-cell"><b>${esc(r.team)}</b>${isMine ? ' <span class="tag">Твоя</span>' : ''}<br><small class="muted">${esc(r.cg)} · ${r.members} чел.</small></td>
+        <td><b>${r.points}</b></td>
+        <td class="ok">${r.done}</td>
+        <td>${r.sent}</td>
+        <td class="name-cell"><small>${esc(r.memberNames.slice(0, 6).join(', '))}${r.memberNames.length > 6 ? '…' : ''}</small></td>
+      </tr>`;
+    }).join('');
+
     c.innerHTML = `<h2 class="section-title">Рейтинг · ${g === 7 ? '7 класс' : '8 класс'}</h2>
       <p class="muted">Баллы и отметки появляются после проверки. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
+
+      <h3 style="margin-top:18px">Рейтинг команд</h3>
+      <p class="muted">Все созданные команды. Баллы и решённые задачи — сумма по участникам команды. Всего команд: <b>${teamRows.length}</b>.</p>
+      <div class="rating-table"><table>
+        <thead><tr>
+          <th>#</th><th>Команда</th><th>Баллы</th><th>Решено задач</th><th>Отправок</th><th>Участники</th>
+        </tr></thead>
+        <tbody>${teamBody || '<tr><td colspan="6">Команд пока нет — создайте при входе</td></tr>'}</tbody>
+      </table></div>
+
+      <h3 style="margin-top:22px">Рейтинг учеников</h3>
       <div class="rating-table"><table>
         <thead><tr>
           <th>#</th><th>Ученик</th><th>Баллы</th><th>Всего ✓</th><th>Всего ✗</th>${head}
@@ -6505,5 +6559,505 @@ setInterval(()=>{ if(!mode&&current&&sbAccessToken) sync(); },4000);
   };
 })();
 </script>
+
+
+<script>
+/* ===== Командные баттлы: UI как у обычных + уведомления всем участникам ===== */
+(function(){
+  function tbLoad(){ try{ return JSON.parse(localStorage.getItem('math_team_battles_v1')||'[]'); }catch(e){ return []; } }
+  function tbSave(arr){ localStorage.setItem('math_team_battles_v1', JSON.stringify(arr)); }
+  function teamKey(cg, name){ return cg + '|' + name; }
+
+  function allTeamsFlat(){
+    const st = (typeof getTeamsStore==='function') ? getTeamsStore() : {};
+    const out = [];
+    Object.keys(st).forEach(cg => {
+      Object.keys(st[cg]||{}).forEach(name => {
+        const mem = (st[cg][name].members||[]).filter(m => !m.removed);
+        out.push({ cg, name, members: mem, key: teamKey(cg, name) });
+      });
+    });
+    return out.sort((a,b)=>(a.cg+a.name).localeCompare(b.cg+b.name,'ru'));
+  }
+  function myTeamInfo(){
+    if(!currentProfile) return null;
+    const cg = currentProfile.teamBucket || currentProfile.classGroup;
+    const name = currentProfile.team;
+    if(!cg || !name || name === 'Администратор') return null;
+    return { cg, name, key: teamKey(cg, name) };
+  }
+  function teamMembers(cg, name){
+    const st = getTeamsStore();
+    const t = st[cg] && st[cg][name];
+    return t ? (t.members||[]).filter(m => !m.removed) : [];
+  }
+
+  /** Уведомление каждому участнику команды (localStorage + баннер + browser Notification) */
+  function notifyTeamMembers(cg, teamName, payload){
+    const members = teamMembers(cg, teamName);
+    const text = payload.text || 'Командный вызов';
+    members.forEach(m => {
+      if(m.login === current) return; // не себе
+      const key = 'math_battle_notifs_' + m.login;
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem(key)||'[]'); } catch(e) {}
+      arr.unshift({
+        text: text,
+        at: new Date().toISOString(),
+        read: false,
+        type: 'team_battle',
+        battleId: payload.battleId || null,
+        teamKey: teamKey(cg, teamName)
+      });
+      localStorage.setItem(key, JSON.stringify(arr.slice(0, 40)));
+    });
+    // Если сейчас залогинен один из участников — баннер
+    if(current && members.some(m => m.login === current)){
+      if(typeof showBattleBanner === 'function') showBattleBanner(text);
+      else if(typeof toast === 'function') toast(text);
+    }
+    // Системное уведомление, если разрешено
+    try {
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('Math Games · командный баттл', {
+          body: text,
+          tag: 'tb-' + (payload.battleId || Date.now())
+        });
+      }
+    } catch(e) {}
+  }
+
+  function pushSelfNotif(text, battleId){
+    if(!current) return;
+    const key = 'math_battle_notifs_' + current;
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(key)||'[]'); } catch(e) {}
+    arr.unshift({ text, at: new Date().toISOString(), read: false, type: 'team_battle', battleId });
+    localStorage.setItem(key, JSON.stringify(arr.slice(0, 40)));
+    if(typeof showBattleBanner === 'function') showBattleBanner(text);
+  }
+
+  const TB_BANK = [
+    ['Сколько будет 15 + 27?', 42],
+    ['НОД(24, 36)?', 12],
+    ['Сколько диагоналей у выпуклого 6-угольника?', 9],
+    ['2^6?', 64],
+    ['Сумма 1+2+…+10?', 55],
+    ['Остаток 17 при делении на 5?', 2],
+    ['Площадь прямоугольника 7×8?', 56],
+    ['Сколько простых чисел ≤ 10?', 4],
+    ['12% от 50?', 6],
+    ['Корень √81?', 9],
+    ['Сколько рукопожатий между 5 людьми (каждый с каждым один раз)?', 10],
+    ['НОК(6, 8)?', 24],
+    ['3³?', 27],
+    ['Периметр квадрата со стороной 9?', 36],
+    ['Сколько минут в 2,5 часа?', 150]
+  ];
+  function pickOrder(){
+    const idx = TB_BANK.map((_,i)=>i);
+    for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+    return idx.slice(0,10);
+  }
+
+  function statusLabel(st){
+    return ({pending:'Ожидание',active:'Идёт',finished:'Завершён',declined:'Отклонён'})[st]||st;
+  }
+
+  function showTeamInviteOverlay(b){
+    if(document.getElementById('teamInviteOverlay')) return;
+    const d = document.createElement('div');
+    d.id = 'teamInviteOverlay';
+    d.innerHTML = `
+      <div class="duel-invite-card team-invite-card">
+        <div class="duel-invite-badge">⚔ КОМАНДНЫЙ БАТТЛ</div>
+        <h2>Вашу команду вызвали</h2>
+        <p class="duel-invite-user">Команда <b>${esc(b.hostName)}</b> <span class="muted">(${esc(b.hostCg)})</span></p>
+        <p class="muted">вызывает <b>${esc(b.oppName)}</b> на командную дуэль</p>
+        <p class="muted" style="margin-top:8px">10 раундов · любой участник команды может отвечать · 60 с на задачу</p>
+        <div class="duel-invite-actions">
+          <button type="button" class="duel-primary" id="tbAcceptBtn">Принять</button>
+          <button type="button" class="duel-secondary" id="tbDeclineBtn">Отклонить</button>
+        </div>
+      </div>`;
+    document.body.appendChild(d);
+    document.getElementById('tbAcceptBtn').onclick = () => {
+      d.remove();
+      acceptTeamBattle(b.id);
+    };
+    document.getElementById('tbDeclineBtn').onclick = () => {
+      d.remove();
+      declineTeamBattle(b.id);
+    };
+  }
+
+  function acceptTeamBattle(id){
+    const arr = tbLoad();
+    const x = arr.find(z => z.id === id);
+    if(!x || x.status !== 'pending') return;
+    x.status = 'active';
+    x.started = new Date().toISOString();
+    x.updated = x.started;
+    x.round = 1;
+    x.solved = false;
+    tbSave(arr);
+    // уведомить вызывающую команду
+    notifyTeamMembers(x.hostCg, x.hostName, {
+      text: 'Команда «' + x.oppName + '» приняла вызов! Баттл начался.',
+      battleId: x.id
+    });
+    pushSelfNotif('Баттл против «' + x.hostName + '» начался', x.id);
+    openTeamBattle(x.id);
+  }
+  function declineTeamBattle(id){
+    const arr = tbLoad();
+    const x = arr.find(z => z.id === id);
+    if(!x) return;
+    x.status = 'declined';
+    x.updated = new Date().toISOString();
+    tbSave(arr);
+    notifyTeamMembers(x.hostCg, x.hostName, {
+      text: 'Команда «' + x.oppName + '» отклонила вызов.',
+      battleId: x.id
+    });
+    toast('Вызов отклонён');
+    refreshTeamBattlesUI();
+  }
+
+  function createTeamChallenge(oppKey){
+    const me = myTeamInfo();
+    if(!me){ toast('Сначала войди в команду'); return; }
+    const teams = allTeamsFlat();
+    const opp = teams.find(t => t.key === oppKey);
+    if(!opp){ toast('Команда не найдена'); return; }
+    if(opp.key === me.key){ toast('Нельзя вызвать свою команду'); return; }
+    const id = 'tb' + Date.now() + Math.random().toString(36).slice(2,7);
+    const battle = {
+      id, status: 'pending',
+      hostKey: me.key, hostCg: me.cg, hostName: me.name,
+      oppKey: opp.key, oppCg: opp.cg, oppName: opp.name,
+      createdBy: current, created: new Date().toISOString(), updated: new Date().toISOString(),
+      order: pickOrder(), round: 1,
+      scores: { [me.key]: 0, [opp.key]: 0 },
+      started: null, seconds: 60, solved: false, winner: null, winnerName: null
+    };
+    const arr = tbLoad();
+    arr.unshift(battle);
+    tbSave(arr);
+    // Уведомить ВСЕХ участников вызванной команды
+    notifyTeamMembers(opp.cg, opp.name, {
+      text: 'Команда «' + me.name + '» (' + me.cg + ') вызывает вас на командный баттл!',
+      battleId: id
+    });
+    toast('Вызов отправлен. Все участники «' + opp.name + '» получат уведомление.');
+    refreshTeamBattlesUI();
+  }
+
+  function renderTeamBattlesInto(host){
+    if(!host) return;
+    const me = myTeamInfo();
+    const teams = allTeamsFlat();
+    const list = tbLoad().sort((a,b)=>String(b.updated||b.created).localeCompare(String(a.updated||a.created)));
+    const oppOpts = teams.filter(t => !me || t.key !== me.key)
+      .map(t => `<option value="${esc(t.key)}">${esc(t.cg)} · ${esc(t.name)} (${t.members.length} чел.)</option>`).join('');
+
+    host.innerHTML = `
+    <div class="team-battle-hub">
+      <div class="battle-hero team-hero">
+        <span class="pill-soft">Math Games · Team Arena</span>
+        <h1>⚔ Командные баттлы</h1>
+        <p>Вызови другую команду. Любой участник может отвечать за свою команду. Победа — больше верных ответов за 10 раундов.</p>
+      </div>
+      <div class="battle-grid">
+        <div class="battle-card"><i>👥</i><b>Команда vs команда</b><span>все участники в деле</span></div>
+        <div class="battle-card"><i>🎯</i><b>10 раундов</b><span>по одной задаче</span></div>
+        <div class="battle-card"><i>🔔</i><b>Уведомления</b><span>всем в команде</span></div>
+        <div class="battle-card"><i>🏆</i><b>Счёт</b><span>очки за команду</span></div>
+      </div>
+      <div class="battle-create">
+        <h3>Новый командный вызов</h3>
+        ${!me ? '<p class="notice">Сначала войди в команду при регистрации — тогда сможешь вызывать соперников.</p>' : `
+        <div class="fields">
+          <div>
+            <label>Соперник (команда)</label>
+            <select id="tbOpp">${oppOpts || '<option value="">Нет других команд</option>'}</select>
+          </div>
+          <div>
+            <label>Твоя команда</label>
+            <input disabled value="${esc(me.cg)} · ${esc(me.name)}">
+          </div>
+        </div>
+        <button type="button" class="go" id="tbCreate">⚔ Вызвать команду</button>`}
+        <p id="tbErr" class="muted" style="color:var(--red);min-height:0"></p>
+      </div>
+      <h3 style="margin:14px 0 6px">Матчи команд</h3>
+      <div id="tbList"></div>
+    </div>`;
+
+    const listEl = host.querySelector('#tbList');
+    if(!list.length){
+      listEl.innerHTML = '<div class="battle-empty">Пока пусто. Выбери команду-соперника и отправь вызов — всем её участникам придёт уведомление.</div>';
+    } else {
+      listEl.innerHTML = list.map((b,i) => {
+        const st = b.status || 'pending';
+        const canAccept = me && b.oppKey === me.key && st === 'pending';
+        const canPlay = me && st === 'active' && (b.hostKey === me.key || b.oppKey === me.key);
+        const scores = b.scores || {};
+        const anim = `animation-delay:${Math.min(i*40, 320)}ms`;
+        return `<div class="battle-match" style="${anim}">
+          <div class="top">
+            <div class="vs">${esc(b.hostName)} <span style="opacity:.5">⚔</span> ${esc(b.oppName)}</div>
+            <span class="battle-status ${st}">${statusLabel(st)}</span>
+          </div>
+          <div class="meta">${esc(b.hostCg)} vs ${esc(b.oppCg)} · счёт <b>${scores[b.hostKey]||0}</b> : <b>${scores[b.oppKey]||0}</b> · раунд ${b.round||1}/10</div>
+          <div class="battle-actions">
+            ${canAccept?`<button type="button" data-tba="${esc(b.id)}">Принять</button><button type="button" class="secondary" data-tbd="${esc(b.id)}">Отклонить</button>`:''}
+            ${st==='pending' && me && b.hostKey===me.key?'<span class="muted">Ждём ответа соперников…</span>':''}
+            ${canPlay?`<button type="button" data-tbo="${esc(b.id)}">Войти в бой</button>`:''}
+            ${st==='finished'?`<span class="muted">Победитель: <b>${esc(b.winnerName||'—')}</b></span>`:''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const btn = host.querySelector('#tbCreate');
+    if(btn) btn.onclick = () => {
+      const oppKey = (document.getElementById('tbOpp')||{}).value;
+      if(!oppKey){ toast('Выбери команду-соперника'); return; }
+      btn.disabled = true;
+      try { createTeamChallenge(oppKey); }
+      finally { btn.disabled = false; }
+    };
+    host.querySelectorAll('[data-tba]').forEach(el => el.onclick = () => acceptTeamBattle(el.dataset.tba));
+    host.querySelectorAll('[data-tbd]').forEach(el => el.onclick = () => declineTeamBattle(el.dataset.tbd));
+    host.querySelectorAll('[data-tbo]').forEach(el => el.onclick = () => openTeamBattle(el.dataset.tbo));
+  }
+
+  function refreshTeamBattlesUI(){
+    const mount = document.getElementById('teamBattlesMount');
+    if(mount) renderTeamBattlesInto(mount);
+  }
+
+  function openTeamBattle(id){
+    const arr = tbLoad();
+    const b = arr.find(x => x.id === id);
+    if(!b){ toast('Баттл не найден'); return; }
+    let wrap = document.getElementById('teamBattleWindow');
+    if(!wrap){
+      wrap = document.createElement('div');
+      wrap.id = 'teamBattleWindow';
+      wrap.className = 'battle-window';
+      document.body.appendChild(wrap);
+    }
+    wrap.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    paintTeamRoom(wrap, b);
+    startTeamClock(b.id);
+  }
+  function closeTeamBattle(){
+    const wrap = document.getElementById('teamBattleWindow');
+    if(wrap){ wrap.classList.add('hidden'); wrap.innerHTML = ''; }
+    document.body.style.overflow = '';
+    stopTeamClock();
+    refreshTeamBattlesUI();
+  }
+  window.closeTeamBattle = closeTeamBattle;
+
+  let _tbClockTimer = null;
+  function stopTeamClock(){ if(_tbClockTimer){ clearInterval(_tbClockTimer); _tbClockTimer = null; } }
+  function startTeamClock(id){
+    stopTeamClock();
+    _tbClockTimer = setInterval(() => {
+      const arr = tbLoad();
+      const b = arr.find(x => x.id === id);
+      if(!b || b.status !== 'active' || !b.started) return;
+      const el = document.getElementById('tbClock');
+      const bar = document.getElementById('tbProgress');
+      if(!el) return;
+      const left = Math.max(0, Math.ceil((Date.parse(b.started) + b.round * (b.seconds||60) * 1000 - Date.now())/1000));
+      el.textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
+      if(bar) bar.style.width = Math.max(0, Math.min(100, left/(b.seconds||60)*100)) + '%';
+    }, 250);
+  }
+
+  function paintTeamRoom(host, b){
+    const me = myTeamInfo();
+    const myKey = me && me.key;
+    if(b.status === 'finished'){
+      host.innerHTML = `<div class="battle-window-inner duel-ui">
+        <div class="duel-panel duel-result">
+          <div class="trophy">🏆</div>
+          <h1>Командный баттл завершён</h1>
+          <p>Победитель: <b>${esc(b.winnerName||'—')}</b></p>
+          <div class="duel-score">
+            <div class="duel-player"><span>${esc(b.hostName)}</span><strong>${(b.scores&&b.scores[b.hostKey])||0}</strong></div>
+            <span class="duel-versus">VS</span>
+            <div class="duel-player"><span>${esc(b.oppName)}</span><strong>${(b.scores&&b.scores[b.oppKey])||0}</strong></div>
+          </div>
+          <button class="duel-primary" onclick="closeTeamBattle()">К списку баттлов</button>
+        </div>
+      </div>`;
+      stopTeamClock();
+      return;
+    }
+    if(b.status !== 'active'){
+      host.innerHTML = `<div class="battle-window-inner"><p>Статус: ${statusLabel(b.status)}</p><button class="secondary" onclick="closeTeamBattle()">Назад</button></div>`;
+      return;
+    }
+    const qi = (b.order||[])[(b.round||1)-1];
+    const q = TB_BANK[qi] || ['Задача недоступна', 0];
+    const canAnswer = me && (myKey === b.hostKey || myKey === b.oppKey) && !b.solved;
+    host.innerHTML = `
+    <div class="battle-window-inner duel-ui">
+      <header class="duel-hero">
+        <div class="duel-row">
+          <span class="duel-tag">⚔ Командный баттл</span>
+          <span class="duel-tag">Раунд ${b.round||1} / 10</span>
+        </div>
+        <div class="duel-score">
+          <div class="duel-player"><span>${esc(b.hostName)}</span><strong>${(b.scores&&b.scores[b.hostKey])||0}</strong></div>
+          <span class="duel-versus">VS</span>
+          <div class="duel-player"><span>${esc(b.oppName)}</span><strong>${(b.scores&&b.scores[b.oppKey])||0}</strong></div>
+        </div>
+      </header>
+      <div class="duel-timer">
+        <div class="duel-muted">Осталось времени</div>
+        <div class="duel-time" id="tbClock">--:--</div>
+        <div class="duel-track"><i id="tbProgress"></i></div>
+      </div>
+      <div class="duel-question">
+        <div class="duel-muted">ЗАДАЧА ${b.round||1}</div>
+        ${esc(q[0])}
+      </div>
+      ${b.solved
+        ? '<div class="duel-panel">Верно! Следующая задача через мгновение…</div>'
+        : (canAnswer
+          ? '<div class="duel-answer"><input id="tbAnswer" placeholder="Целый числовой ответ" inputmode="numeric" autocomplete="off"><button class="duel-primary" id="tbSend">Ответить за команду</button></div>'
+          : '<p class="muted">Ожидание ответа команды…</p>')}
+      <button class="duel-secondary" onclick="closeTeamBattle()">← Свернуть к списку</button>
+    </div>`;
+    startTeamClock(b.id);
+    const send = document.getElementById('tbSend');
+    const inp = document.getElementById('tbAnswer');
+    if(send && inp){
+      const go = () => {
+        const ans = String(inp.value||'').trim();
+        if(!ans) return;
+        const arr = tbLoad();
+        const cur = arr.find(x => x.id === b.id);
+        if(!cur || cur.solved || cur.status !== 'active') return;
+        if(String(q[1]) !== ans){ toast('Неверно'); return; }
+        cur.solved = true;
+        if(!cur.scores) cur.scores = {};
+        cur.scores[myKey] = (cur.scores[myKey]||0) + 1;
+        cur.lastAnswerBy = current;
+        cur.updated = new Date().toISOString();
+        // уведомить другую команду о ходе
+        const otherCg = myKey === cur.hostKey ? cur.oppCg : cur.hostCg;
+        const otherName = myKey === cur.hostKey ? cur.oppName : cur.hostName;
+        const myName = myKey === cur.hostKey ? cur.hostName : cur.oppName;
+        if((cur.round||1) >= 10){
+          cur.status = 'finished';
+          const hs = cur.scores[cur.hostKey]||0, os = cur.scores[cur.oppKey]||0;
+          if(hs > os){ cur.winner = cur.hostKey; cur.winnerName = cur.hostName; }
+          else if(os > hs){ cur.winner = cur.oppKey; cur.winnerName = cur.oppName; }
+          else { cur.winner = null; cur.winnerName = 'Ничья'; }
+          notifyTeamMembers(otherCg, otherName, {
+            text: 'Баттл окончен. Победитель: ' + (cur.winnerName||'ничья'),
+            battleId: cur.id
+          });
+        } else {
+          notifyTeamMembers(otherCg, otherName, {
+            text: '«' + myName + '» забила очко (раунд ' + cur.round + '). Счёт обновился.',
+            battleId: cur.id
+          });
+        }
+        tbSave(arr);
+        if(cur.status === 'finished'){ paintTeamRoom(host, cur); return; }
+        setTimeout(() => {
+          const arr2 = tbLoad();
+          const c2 = arr2.find(x => x.id === b.id);
+          if(!c2) return;
+          c2.round = (c2.round||1) + 1;
+          c2.solved = false;
+          c2.updated = new Date().toISOString();
+          tbSave(arr2);
+          paintTeamRoom(host, c2);
+        }, 900);
+        paintTeamRoom(host, cur);
+      };
+      send.onclick = go;
+      inp.onkeydown = e => { if(e.key==='Enter') go(); };
+      setTimeout(() => { try { inp.focus(); } catch(e) {} }, 50);
+    }
+  }
+
+  /** Опрос: входящие вызовы моей команды → оверлей + баннер */
+  function pollTeamInvites(){
+    if(!current) return;
+    const me = myTeamInfo();
+    if(!me) return;
+    const seenKey = 'math_tb_seen_' + current;
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem(seenKey)||'{}'); } catch(e) {}
+    const list = tbLoad();
+    list.forEach(b => {
+      if(b.status !== 'pending') return;
+      if(b.oppKey !== me.key) return;
+      if(seen[b.id]) return;
+      seen[b.id] = true;
+      const text = 'Команда «' + b.hostName + '» вызывает «' + b.oppName + '» на баттл!';
+      pushSelfNotif(text, b.id);
+      showTeamInviteOverlay(b);
+      try {
+        if('Notification' in window && Notification.permission === 'granted'){
+          new Notification('Вызов на командный баттл', { body: text, tag: 'tb-inv-'+b.id });
+        }
+      } catch(e) {}
+    });
+    localStorage.setItem(seenKey, JSON.stringify(seen));
+  }
+  setInterval(pollTeamInvites, 2000);
+  setTimeout(pollTeamInvites, 600);
+
+  // Встраиваем в страницу «Баттлы»
+  const prevPage = window.page;
+  window.page = async function(name, btn){
+    const res = await prevPage.apply(this, arguments);
+    if(name === 'battles'){
+      const c = document.getElementById('content');
+      if(!c) return res;
+      let box = document.getElementById('teamBattlesMount');
+      if(!box){
+        box = document.createElement('div');
+        box.id = 'teamBattlesMount';
+        box.style.marginTop = '22px';
+        c.appendChild(box);
+      }
+      renderTeamBattlesInto(box);
+    }
+    return res;
+  };
+})();
+</script>
+<style>
+.team-hero{
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 45%,#7c3aed 100%)!important;
+}
+.team-battle-hub .battle-create .go{
+  background:linear-gradient(135deg,#1d4ed8,#7c3aed);
+}
+#teamInviteOverlay{
+  position:fixed;inset:0;z-index:10050;
+  background:rgba(10,12,24,.88);
+  display:grid;place-items:center;padding:20px;
+  backdrop-filter:blur(6px);
+}
+.team-invite-card{width:min(460px,100%)}
+#teamBattleWindow .duel-hero{
+  background:linear-gradient(130deg,#0f172a,#1e3a8a 55%,#7c3aed)!important;
+}
+</style>
+
 
 </body></html>
