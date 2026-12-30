@@ -2347,8 +2347,16 @@ async function page(name, btn) {
           <button class="secondary" onclick="selectedTopicId='g7-combo-start';page('tasks',document.querySelector('[data-page=tasks]'))">Задачи по комбинаторике</button>
         </div>
         <div class="notice">Материалы для 7 класса упрощены. Сложные олимпиадные темы 8 класса скрыты в меню, пока ты в 7 параллели.</div>
-        <h3>Последние отправки</h3>
-        ${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,8).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}${x.points?(' · '+x.points+' б.'):''}</div>${x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:''}</div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
+        <h3>Мои проверки и отправки</h3>
+        ${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,12).map(x=>{
+          const st = x.status||'pending';
+          const stText = st==='correct'?'Верно ✓':st==='wrong'?'Неверно ✗':st==='partial'?'Частично верно ◐':'На проверке ◷';
+          const num = x.taskId!=null?('№ '+x.taskId+' · '):'';
+          return `<div class="item"><b>${num}${esc(x.taskName||x.title||'Задача')}</b>
+            <div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · <b>${stText}</b>${x.points?(' · '+x.points+' б.'):''}</div>
+            ${st!=='pending'?(x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:`<div class="muted" style="margin-top:6px">Комментарий Mopsik: без комментария</div>`):'<div class="muted" style="margin-top:6px">Ждём проверки Mopsik</div>'}
+          </div>`;
+        }).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
       return;
     }
 
@@ -2358,7 +2366,15 @@ async function page(name, btn) {
       <div class="card stat"><strong>${myCorrect}</strong><small>Решений проверено верно</small></div>
       <div class="card stat"><strong>${myPoints}</strong><small>Набрано баллов</small></div></div>
       <h3>Продолжить подготовку</h3><div class="item"><b>${esc(topic.title)}</b><p class="muted">${esc(topic.description)}</p><button onclick="page('tasks',document.querySelector('[data-page=tasks]'))">Перейти к задачам</button></div>
-      <h3>Последние отправки</h3>${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,8).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}${x.points?(' · '+x.points+' б.'):''}</div>${x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:''}</div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
+      <h3>Мои проверки и отправки</h3>${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,12).map(x=>{
+        const st = x.status||'pending';
+        const stText = st==='correct'?'Верно ✓':st==='wrong'?'Неверно ✗':st==='partial'?'Частично верно ◐':'На проверке ◷';
+        const num = x.taskId!=null?('№ '+x.taskId+' · '):'';
+        return `<div class="item"><b>${num}${esc(x.taskName||x.title||'Задача')}</b>
+          <div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · <b>${stText}</b>${x.points?(' · '+x.points+' б.'):''}</div>
+          ${st!=='pending'?(x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:`<div class="muted" style="margin-top:6px">Комментарий Mopsik: без комментария</div>`):'<div class="muted" style="margin-top:6px">Ждём проверки Mopsik</div>'}
+        </div>`;
+      }).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
     return;
   }
 
@@ -12346,6 +12362,187 @@ button.secondary{
   });
 
   console.log('Submit/review notifications v2: Mopsik gets full packet, student gets grade + comment');
+})();
+</script>
+
+<style id="mg-home-profile-feed">
+.mg-home-feed{margin:16px 0 8px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:0 8px 24px #24345b0a;animation:pageIn .35s both}
+.mg-home-feed h3{margin:0 0 10px;font-size:18px}
+.mg-home-feed .feed-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fafbff}
+[data-theme="dark"] .mg-home-feed .feed-item{background:#1a2333}
+.mg-home-feed .feed-item .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.mg-home-feed .pill-st{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px}
+.mg-home-feed .pill-st.wait{background:#e8edff;color:#3654c9}
+.mg-home-feed .pill-st.ok{background:#e6f6ef;color:#117a54}
+.mg-home-feed .pill-st.bad{background:#feeceb;color:#c02828}
+.mg-home-feed .pill-st.part{background:#fff3e0;color:#b45309}
+.mg-home-feed .cond,.mg-home-feed .sol{margin-top:8px;font-size:13px;line-height:1.45;color:var(--ink)}
+.mg-home-feed .cond b,.mg-home-feed .sol b{color:#304fc5}
+[data-theme="dark"] .mg-home-feed .cond b,[data-theme="dark"] .mg-home-feed .sol b{color:#93b4ff}
+.mg-home-feed img.sol-photo{display:block;max-width:100%;max-height:280px;border-radius:12px;margin-top:8px;object-fit:contain;border:1px solid var(--line)}
+.mg-home-feed .empty{color:var(--muted);font-size:14px;padding:8px 0}
+</style>
+<script id="mg-home-profile-feed-v1">
+(function(){
+  'use strict';
+  if (window.__mgHomeProfileFeedV1) return;
+  window.__mgHomeProfileFeedV1 = true;
+
+  function plain(html){
+    try {
+      const d = document.createElement('div');
+      d.innerHTML = html || '';
+      return (d.textContent || '').replace(/\s+/g,' ').trim();
+    } catch(e) {
+      return String(html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+    }
+  }
+  function stPill(st){
+    if (st==='correct') return '<span class="pill-st ok">Верно</span>';
+    if (st==='wrong') return '<span class="pill-st bad">Неверно</span>';
+    if (st==='partial') return '<span class="pill-st part">Частично верно</span>';
+    return '<span class="pill-st wait">На проверке</span>';
+  }
+  function taskCondition(taskId){
+    try {
+      const t = tasks.find(x => Number(x.id) === Number(taskId));
+      if (!t) return '';
+      return plain(t.text).slice(0, 400);
+    } catch(e) { return ''; }
+  }
+
+  function buildMopsikFeed(){
+    const all = Object.entries((typeof getSubs==='function'?getSubs():{})||{})
+      .filter(([,v]) => v && (!v.status || v.status==='pending'))
+      .sort((a,b)=> new Date(b[1].submittedAt||0) - new Date(a[1].submittedAt||0));
+
+    let html = '<div class="mg-home-feed" id="mgHomeFeed">';
+    html += '<h3>Вам сдали задачи · ' + all.length + '</h3>';
+    if (!all.length) {
+      html += '<div class="empty">Пока нет новых решений. Когда ученик сдаст задачу, она появится здесь: номер, условие и решение (текст/фото).</div></div>';
+      return html;
+    }
+    html += all.slice(0, 20).map(([id, v]) => {
+      const who = esc(v.user || 'ученик');
+      const num = v.taskId != null ? ('№ ' + esc(String(v.taskId))) : '№ —';
+      const title = esc(v.taskName || v.title || 'Задача');
+      const when = v.submittedAt ? new Date(v.submittedAt).toLocaleString('ru-RU') : '';
+      const cond = esc((taskCondition(v.taskId) || '').slice(0, 320));
+      const solText = esc(String(v.text || '').trim().slice(0, 500));
+      const photo = v.photoUrl || v.photoData || '';
+      return '<div class="feed-item">'
+        + '<div class="head"><div><b>Вам сдали задачу ' + num + '</b><div class="muted" style="margin-top:4px">' + who + ' · ' + title + '</div><div class="muted">' + esc(when) + '</div></div>'
+        + stPill('pending') + '</div>'
+        + (cond ? '<div class="cond"><b>Условие:</b> ' + cond + (cond.length>=320?'…':'') + '</div>' : '')
+        + '<div class="sol"><b>Решение ученика:</b> ' + (solText || (photo ? 'см. фото ниже' : '—')) + '</div>'
+        + (photo ? '<a href="'+photo+'" target="_blank" rel="noopener"><img class="sol-photo" src="'+photo+'" alt="Фото решения"></a>' : '')
+        + '<div style="margin-top:10px"><button type="button" onclick="page(\'admin\',document.querySelector(\'[data-page=admin]\'))">Проверить</button></div>'
+        + '</div>';
+    }).join('');
+    html += '<p class="muted" style="margin:10px 0 0;font-size:13px">После проверки задача пропадает отсюда и уходит ученику с результатом и комментарием.</p></div>';
+    return html;
+  }
+
+  function buildStudentFeed(){
+    const mine = Object.values((typeof getSubs==='function'?getSubs():{})||{})
+      .filter(v => v && v.user === current)
+      .sort((a,b)=> new Date(b.reviewedAt||b.submittedAt||0) - new Date(a.reviewedAt||a.submittedAt||0));
+
+    const graded = mine.filter(v => v.status && v.status !== 'pending');
+    const pending = mine.filter(v => !v.status || v.status === 'pending');
+
+    let html = '<div class="mg-home-feed" id="mgHomeFeed">';
+    html += '<h3>Результаты проверки</h3>';
+
+    if (graded.length) {
+      html += graded.slice(0, 15).map(v => {
+        const num = v.taskId != null ? ('№ ' + esc(String(v.taskId))) : '';
+        const title = esc(v.taskName || v.title || 'Задача');
+        const when = (v.reviewedAt || v.submittedAt) ? new Date(v.reviewedAt || v.submittedAt).toLocaleString('ru-RU') : '';
+        const comment = String(v.comment || '').trim();
+        const resultLine = v.status==='correct' ? 'Ваша задача решена верно'
+          : v.status==='partial' ? 'Ваша задача решена частично верно'
+          : 'Ваша задача решена неверно';
+        return '<div class="feed-item">'
+          + '<div class="head"><div><b>' + resultLine + (num?(' · '+num):'') + '</b>'
+          + '<div class="muted" style="margin-top:4px">' + title + (v.points!=null && v.points!=='' ? (' · ' + v.points + ' б.') : '') + '</div>'
+          + '<div class="muted">' + esc(when) + '</div></div>'
+          + stPill(v.status) + '</div>'
+          + '<div class="sol" style="margin-top:10px"><b>Комментарий Mopsik:</b> '
+          + (comment ? esc(comment) : 'без комментария')
+          + '</div></div>';
+      }).join('');
+    } else {
+      html += '<div class="empty">Пока нет проверенных задач. Когда Mopsik проверит решение, здесь появится: верно / неверно / частично и комментарий.</div>';
+    }
+
+    if (pending.length) {
+      html += '<h3 style="margin-top:18px">Ждут проверки</h3>';
+      html += pending.slice(0, 8).map(v => {
+        const num = v.taskId != null ? ('№ ' + esc(String(v.taskId))) : '';
+        return '<div class="feed-item"><div class="head"><div><b>Сдано ' + num + '</b><div class="muted">' + esc(v.taskName||v.title||'Задача') + '</div></div>'
+          + stPill('pending') + '</div></div>';
+      }).join('');
+    }
+
+    html += '</div>';
+    return html;
+  }
+
+  function injectHomeProfileFeed(){
+    const c = document.getElementById('content');
+    if (!c || !current) return;
+    // replace previous feed if any
+    const old = document.getElementById('mgHomeFeed');
+    if (old) old.remove();
+    // also remove older simplified inboxes to avoid duplicates
+    c.querySelectorAll('.mg-inbox, .mg-grade-card').forEach(el => el.remove());
+
+    const html = (current === 'Mopsik') ? buildMopsikFeed() : buildStudentFeed();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    const node = wrap.firstElementChild;
+    if (!node) return;
+
+    // Put near top of home, after title/stats if possible
+    const title = c.querySelector('.section-title, h2');
+    if (title) {
+      let insertAfter = title;
+      // skip one muted line / stats block
+      let n = title.nextElementSibling;
+      let hops = 0;
+      while (n && hops < 3) {
+        if (n.classList && (n.classList.contains('stats') || n.classList.contains('muted') || n.tagName==='P')) {
+          insertAfter = n; n = n.nextElementSibling; hops++; continue;
+        }
+        break;
+      }
+      insertAfter.insertAdjacentElement('afterend', node);
+    } else {
+      c.insertBefore(node, c.firstChild);
+    }
+  }
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'home') injectHomeProfileFeed();
+    } catch(e) { console.warn('home feed', e); }
+    return res;
+  };
+
+  // After review — refresh home if Mopsik stays on admin; when going home, feed rebuilds from pending only
+  const _rev = window.reviewSubmission;
+  if (typeof _rev === 'function') {
+    window.reviewSubmission = async function(id){
+      const r = await _rev.apply(this, arguments);
+      // graded items no longer pending → disappear from Mopsik home automatically
+      return r;
+    };
+  }
+
+  console.log('Home profile feed: Mopsik pending queue + student grade results');
 })();
 </script>
 </body></html>
