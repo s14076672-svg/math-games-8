@@ -2666,9 +2666,26 @@ async function page(name, btn) {
           });
           done += ids.size;
         });
+        // School label: Omaviat for regular logins; specified school for other-school teams
+        let schoolLabel = 'Omaviat';
+        if (String(cg).startsWith('ext-')) {
+          schoolLabel = 'Школа ' + String(cg).slice(4);
+        } else {
+          // if any member is other-school / has schoolNumber in profile
+          for (const m of members) {
+            const p = (typeof loadProfile === 'function') ? loadProfile(m.login) : null;
+            const other = (typeof isOtherSchoolLogin === 'function' && isOtherSchoolLogin(m.login)) || (p && p.otherSchool);
+            if (other) {
+              const sn = (p && p.schoolNumber) || (String(cg).startsWith('ext-') ? String(cg).slice(4) : '');
+              schoolLabel = sn ? ('Школа ' + sn) : 'Другая школа';
+              break;
+            }
+          }
+        }
         teamRows.push({
           cg, team: teamName, members: members.length,
           points, done, sent,
+          schoolLabel,
           memberNames: members.map(m => m.displayName || m.login)
         });
       });
@@ -2680,7 +2697,7 @@ async function page(name, btn) {
       const isMine = myTeam === r.team && myCg === r.cg;
       return `<tr class="${isMine ? 'me-row' : ''}">
         <td>${i + 1}</td>
-        <td class="name-cell"><b>${esc(r.team)}</b>${isMine ? ' <span class="tag">Твоя</span>' : ''}<br><small class="muted">${esc(r.cg)} · ${r.members} чел.</small><br><small class="muted">${esc((r.memberNames||[]).join(', ') || 'нет участников')}</small></td>
+        <td class="name-cell"><b>${esc(r.team)}</b>${isMine ? ' <span class="tag">Твоя</span>' : ''}<br><small class="muted">${esc(r.schoolLabel || 'Omaviat')} · ${r.members} чел.</small><br><small class="muted">${esc((r.memberNames||[]).join(', ') || 'нет участников')}</small></td>
         <td><b>${r.points}</b></td>
         <td class="ok">${r.done}</td>
         <td>${r.sent}</td>
