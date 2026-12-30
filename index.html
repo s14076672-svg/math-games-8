@@ -9145,4 +9145,195 @@ function indQuiz(k){
 })();
 </script>
 
+
+<script id="nt-materials-and-fix-interactives">
+(function(){
+  var NT_HTML = "\n<div class=\"item\">\n  <h3>\ud83d\udcda \u0422\u0435\u043e\u0440\u0438\u044f \u0447\u0438\u0441\u0435\u043b \u2014 \u043f\u043e\u043b\u043d\u044b\u0439 \u0440\u0430\u0431\u043e\u0447\u0438\u0439 \u043a\u0443\u0440\u0441</h3>\n  <p>\u041d\u0438\u0436\u0435 \u2014 \u043c\u0430\u0442\u0435\u0440\u0438\u0430\u043b\u044b 7\u20138 \u043a\u043b\u0430\u0441\u0441\u0430: \u0434\u0435\u043b\u0438\u043c\u043e\u0441\u0442\u044c, \u041d\u041e\u0414/\u041d\u041e\u041a, \u043f\u0440\u043e\u0441\u0442\u044b\u0435, \u043e\u0441\u0442\u0430\u0442\u043a\u0438, \u043f\u0440\u0438\u0437\u043d\u0430\u043a\u0438, \u0441\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u044f. <b>\u0412\u0441\u0435 \u043a\u043d\u043e\u043f\u043a\u0438 \u0438\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432\u0430 \u0440\u0430\u0431\u043e\u0447\u0438\u0435</b> \u2014 \u0432\u0432\u043e\u0434\u0438 \u0447\u0438\u0441\u043b\u0430 \u0438 \u043d\u0430\u0436\u0438\u043c\u0430\u0439 \u00ab\u041f\u043e\u0441\u0447\u0438\u0442\u0430\u0442\u044c\u00bb.</p>\n</div>\n\n<div class=\"item\">\n  <h3>1. \u0414\u0435\u043b\u0438\u043c\u043e\u0441\u0442\u044c</h3>\n  <p>\u0413\u043e\u0432\u043e\u0440\u044f\u0442, \u0447\u0442\u043e <span class=\"math\">a</span> <b>\u0434\u0435\u043b\u0438\u0442</b> <span class=\"math\">b</span> (\u043f\u0438\u0448\u0443\u0442 <span class=\"math\">a | b</span>), \u0435\u0441\u043b\u0438 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442 \u0446\u0435\u043b\u043e\u0435 <span class=\"math\">k</span>, \u0442\u0430\u043a\u043e\u0435 \u0447\u0442\u043e <span class=\"math\">b = a\u00b7k</span>.</p>\n  <div class=\"theory-step\">\u0415\u0441\u043b\u0438 <span class=\"math\">a|b</span> \u0438 <span class=\"math\">a|c</span>, \u0442\u043e <span class=\"math\">a|(b+c)</span>, <span class=\"math\">a|(b\u2212c)</span> \u0438 <span class=\"math\">a|(b\u00b7m)</span>.</div>\n  <div class=\"theory-step\">\u0415\u0441\u043b\u0438 <span class=\"math\">a|b</span> \u0438 <span class=\"math\">b|c</span>, \u0442\u043e <span class=\"math\">a|c</span> (\u0442\u0440\u0430\u043d\u0437\u0438\u0442\u0438\u0432\u043d\u043e\u0441\u0442\u044c).</div>\n  <div class=\"formula-box math\">\u041e\u0441\u0442\u0430\u0442\u043e\u043a: a = b\u00b7q + r, \u0433\u0434\u0435 0 \u2264 r &lt; |b|</div>\n</div>\n\n<div class=\"interactive-panel\" data-nt=\"1\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u0414\u0435\u043b\u0438\u0442\u0441\u044f \u043b\u0438?</h3>\n  <p>\u0427\u0438\u0441\u043b\u043e <input id=\"ntDivA\" type=\"number\" value=\"84\" style=\"max-width:80px\"> \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 <input id=\"ntDivB\" type=\"number\" value=\"12\" style=\"max-width:80px\">?</p>\n  <button type=\"button\" class=\"secondary\" data-action=\"ntDivCheck\">\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c</button>\n  <b id=\"ntDivOut\"></b>\n</div>\n\n<div class=\"item\">\n  <h3>2. \u041f\u0440\u0438\u0437\u043d\u0430\u043a\u0438 \u0434\u0435\u043b\u0438\u043c\u043e\u0441\u0442\u0438</h3>\n  <div class=\"formula-box\">\n    <b>\u043d\u0430 2:</b> \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u044f\u044f \u0446\u0438\u0444\u0440\u0430 \u0447\u0451\u0442\u043d\u0430\u044f<br>\n    <b>\u043d\u0430 5:</b> \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u044f\u044f \u0446\u0438\u0444\u0440\u0430 0 \u0438\u043b\u0438 5<br>\n    <b>\u043d\u0430 10:</b> \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u044f\u044f \u0446\u0438\u0444\u0440\u0430 0<br>\n    <b>\u043d\u0430 4:</b> \u0447\u0438\u0441\u043b\u043e \u0438\u0437 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0445 \u0434\u0432\u0443\u0445 \u0446\u0438\u0444\u0440 \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 4<br>\n    <b>\u043d\u0430 8:</b> \u0447\u0438\u0441\u043b\u043e \u0438\u0437 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0445 \u0442\u0440\u0451\u0445 \u0446\u0438\u0444\u0440 \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 8<br>\n    <b>\u043d\u0430 3:</b> \u0441\u0443\u043c\u043c\u0430 \u0446\u0438\u0444\u0440 \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 3<br>\n    <b>\u043d\u0430 9:</b> \u0441\u0443\u043c\u043c\u0430 \u0446\u0438\u0444\u0440 \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 9<br>\n    <b>\u043d\u0430 11:</b> \u0440\u0430\u0437\u043d\u043e\u0441\u0442\u044c \u00ab\u0441\u0443\u043c\u043c\u044b \u0446\u0438\u0444\u0440 \u043d\u0430 \u043d\u0435\u0447\u0451\u0442\u043d\u044b\u0445 \u043c\u0435\u0441\u0442\u0430\u0445\u00bb \u0438 \u00ab\u043d\u0430 \u0447\u0451\u0442\u043d\u044b\u0445\u00bb \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 11\n  </div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u0421\u0443\u043c\u043c\u0430 \u0446\u0438\u0444\u0440 (\u043f\u0440\u0438\u0437\u043d\u0430\u043a 3 \u0438 9)</h3>\n  <input id=\"ntSumDigits\" type=\"number\" value=\"258\" style=\"max-width:120px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntSumDig\">\u0421\u0443\u043c\u043c\u0430 \u0446\u0438\u0444\u0440</button>\n  <b id=\"ntSumDigOut\"></b>\n</div>\n\n<div class=\"item\">\n  <h3>3. \u041d\u041e\u0414 \u0438 \u0430\u043b\u0433\u043e\u0440\u0438\u0442\u043c \u0415\u0432\u043a\u043b\u0438\u0434\u0430</h3>\n  <p><b>\u041d\u041e\u0414(a,b)</b> \u2014 \u043d\u0430\u0438\u0431\u043e\u043b\u044c\u0448\u0435\u0435 \u043d\u0430\u0442\u0443\u0440\u0430\u043b\u044c\u043d\u043e\u0435 \u0447\u0438\u0441\u043b\u043e, \u0434\u0435\u043b\u044f\u0449\u0435\u0435 \u0438 a, \u0438 b.</p>\n  <div class=\"formula-box math\">\u041d\u041e\u0414(a, b) = \u041d\u041e\u0414(b, a mod b)</div>\n  <p>\u041f\u043e\u043a\u0430 \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u043d\u0435 \u0441\u0442\u0430\u043d\u0435\u0442 0, \u043e\u0442\u0432\u0435\u0442 \u2014 \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 \u043d\u0435\u043d\u0443\u043b\u0435\u0432\u043e\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a.</p>\n  <div class=\"formula-box math\">\u041d\u041e\u0414(a,b) \u00b7 \u041d\u041e\u041a(a,b) = a \u00b7 b</div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u041d\u041e\u0414 \u0438 \u041d\u041e\u041a</h3>\n  a = <input id=\"ntGcdA\" type=\"number\" value=\"48\" style=\"max-width:70px\">\n  b = <input id=\"ntGcdB\" type=\"number\" value=\"18\" style=\"max-width:70px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntGcdGo\">\u041d\u041e\u0414</button>\n  <button type=\"button\" class=\"secondary\" data-action=\"ntLcmGo\">\u041d\u041e\u041a</button>\n  <b id=\"ntGcdOut\"></b>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u0428\u0430\u0433\u0438 \u0415\u0432\u043a\u043b\u0438\u0434\u0430</h3>\n  <p>\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0448\u0430\u0433\u0438 \u0434\u043b\u044f \u0442\u0435\u0445 \u0436\u0435 a, b (\u043f\u043e\u043b\u044f \u0432\u044b\u0448\u0435).</p>\n  <button type=\"button\" class=\"secondary\" data-action=\"ntEuclidSteps\">\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c \u0448\u0430\u0433\u0438</button>\n  <pre id=\"ntEuclidOut\" style=\"white-space:pre-wrap;margin-top:8px;color:inherit\"></pre>\n</div>\n\n<div class=\"item\">\n  <h3>4. \u041f\u0440\u043e\u0441\u0442\u044b\u0435 \u0447\u0438\u0441\u043b\u0430 \u0438 \u0440\u0430\u0437\u043b\u043e\u0436\u0435\u043d\u0438\u0435</h3>\n  <p>\u041f\u0440\u043e\u0441\u0442\u043e\u0435 \u0447\u0438\u0441\u043b\u043e \u0438\u043c\u0435\u0435\u0442 \u0440\u043e\u0432\u043d\u043e \u0434\u0432\u0430 \u0440\u0430\u0437\u043b\u0438\u0447\u043d\u044b\u0445 \u043d\u0430\u0442\u0443\u0440\u0430\u043b\u044c\u043d\u044b\u0445 \u0434\u0435\u043b\u0438\u0442\u0435\u043b\u044f: 1 \u0438 \u0441\u0435\u0431\u044f. <b>1 \u043d\u0435 \u043f\u0440\u043e\u0441\u0442\u043e\u0435.</b></p>\n  <div class=\"theory-step\">\u041e\u0441\u043d\u043e\u0432\u043d\u0430\u044f \u0442\u0435\u043e\u0440\u0435\u043c\u0430 \u0430\u0440\u0438\u0444\u043c\u0435\u0442\u0438\u043a\u0438: n &gt; 1 \u043e\u0434\u043d\u043e\u0437\u043d\u0430\u0447\u043d\u043e \u0440\u0430\u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0435\u0442\u0441\u044f \u0432 \u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u043f\u0440\u043e\u0441\u0442\u044b\u0445.</div>\n  <div class=\"formula-box math\">\u0415\u0441\u043b\u0438 n = p\u2081<sup>\u03b1\u2081</sup>\u2026p\u2096<sup>\u03b1\u2096</sup>, \u0442\u043e \u0447\u0438\u0441\u043b\u043e \u0434\u0435\u043b\u0438\u0442\u0435\u043b\u0435\u0439 \u03c4(n) = (\u03b1\u2081+1)\u2026(\u03b1\u2096+1)</div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u041f\u0440\u043e\u0441\u0442\u043e\u0435?</h3>\n  <input id=\"ntPrimeN\" type=\"number\" value=\"17\" style=\"max-width:80px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntIsPrime\">\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c</button>\n  <b id=\"ntPrimeOut\"></b>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u0427\u0438\u0441\u043b\u043e \u0434\u0435\u043b\u0438\u0442\u0435\u043b\u0435\u0439</h3>\n  <input id=\"ntTauN\" type=\"number\" value=\"12\" style=\"max-width:80px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntTau\">\u0421\u043a\u043e\u043b\u044c\u043a\u043e \u0434\u0435\u043b\u0438\u0442\u0435\u043b\u0435\u0439?</button>\n  <b id=\"ntTauOut\"></b>\n</div>\n\n<div class=\"item\">\n  <h3>5. \u041e\u0441\u0442\u0430\u0442\u043a\u0438 \u0438 \u0441\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u044f</h3>\n  <p><span class=\"math\">a \u2261 b (mod m)</span> \u0437\u043d\u0430\u0447\u0438\u0442 <span class=\"math\">m | (a\u2212b)</span>: \u043f\u0440\u0438 \u0434\u0435\u043b\u0435\u043d\u0438\u0438 \u043d\u0430 m \u043e\u0434\u0438\u043d\u0430\u043a\u043e\u0432\u044b\u0439 \u043e\u0441\u0442\u0430\u0442\u043e\u043a.</p>\n  <div class=\"theory-step\">\u0421\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u044f \u043c\u043e\u0436\u043d\u043e \u0441\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0442\u044c \u0438 \u0443\u043c\u043d\u043e\u0436\u0430\u0442\u044c \u043f\u043e\u0447\u043b\u0435\u043d\u043d\u043e.</div>\n  <div class=\"theory-step\">\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u044f\u044f \u0446\u0438\u0444\u0440\u0430 \u0447\u0438\u0441\u043b\u0430 \u2014 \u044d\u0442\u043e \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u043f\u043e \u043c\u043e\u0434\u0443\u043b\u044e 10.</div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u041e\u0441\u0442\u0430\u0442\u043e\u043a</h3>\n  <input id=\"ntModA\" type=\"number\" value=\"100\" style=\"max-width:80px\"> mod\n  <input id=\"ntModM\" type=\"number\" value=\"7\" style=\"max-width:60px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntMod\">\u041e\u0441\u0442\u0430\u0442\u043e\u043a</button>\n  <b id=\"ntModOut\"></b>\n</div>\n\n<div class=\"item\">\n  <h3>6. \u0426\u0438\u043a\u043b\u044b \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0445 \u0446\u0438\u0444\u0440 \u0441\u0442\u0435\u043f\u0435\u043d\u0435\u0439</h3>\n  <div class=\"formula-box\">\n    2\u207f \u2192 2, 4, 8, 6<br>\n    3\u207f \u2192 3, 9, 7, 1<br>\n    4\u207f \u2192 4, 6<br>\n    5\u207f \u2192 5<br>\n    7\u207f \u2192 7, 9, 3, 1<br>\n    9\u207f \u2192 9, 1\n  </div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u041f\u043e\u0441\u043b\u0435\u0434\u043d\u044f\u044f \u0446\u0438\u0444\u0440\u0430 a\u207f</h3>\n  a = <input id=\"ntPowA\" type=\"number\" value=\"3\" style=\"max-width:60px\">\n  n = <input id=\"ntPowN\" type=\"number\" value=\"15\" style=\"max-width:60px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntPowGo\">\u0426\u0438\u0444\u0440\u0430</button>\n  <b id=\"ntPowOut\"></b>\n</div>\n\n<div class=\"item\">\n  <h3>7. \u0427\u0451\u0442\u043d\u043e\u0441\u0442\u044c</h3>\n  <p>\u0421\u0443\u043c\u043c\u0430 \u0434\u0432\u0443\u0445 \u0447\u0451\u0442\u043d\u044b\u0445 \u2014 \u0447\u0451\u0442\u043d\u0430\u044f; \u0434\u0432\u0443\u0445 \u043d\u0435\u0447\u0451\u0442\u043d\u044b\u0445 \u2014 \u0447\u0451\u0442\u043d\u0430\u044f; \u0447\u0451\u0442\u043d\u043e\u0433\u043e \u0438 \u043d\u0435\u0447\u0451\u0442\u043d\u043e\u0433\u043e \u2014 \u043d\u0435\u0447\u0451\u0442\u043d\u0430\u044f. \u041f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u0441 \u0447\u0451\u0442\u043d\u044b\u043c \u2014 \u0447\u0451\u0442\u043d\u043e.</p>\n  <div class=\"theory-step\">\u0421\u0440\u0435\u0434\u0438 n \u0438 n+1 \u0440\u043e\u0432\u043d\u043e \u043e\u0434\u043d\u043e \u0447\u0451\u0442\u043d\u043e \u2192 n(n+1) \u0432\u0441\u0435\u0433\u0434\u0430 \u0447\u0451\u0442\u043d\u043e.</div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u0427\u0451\u0442\u043d\u043e\u0441\u0442\u044c \u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u044f n(n+1)</h3>\n  n = <input id=\"ntEvenN\" type=\"number\" value=\"15\" style=\"max-width:70px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntEven\">\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c</button>\n  <b id=\"ntEvenOut\"></b>\n</div>\n\n<div class=\"item\">\n  <h3>8. \u041f\u043e\u043b\u0435\u0437\u043d\u044b\u0435 \u0444\u0430\u043a\u0442\u044b \u0434\u043b\u044f \u0437\u0430\u0434\u0430\u0447</h3>\n  <div class=\"theory-step\">n\u00b3 \u2212 n = n(n\u22121)(n+1) \u2014 \u0442\u0440\u0438 \u043f\u043e\u0434\u0440\u044f\u0434, \u0434\u0435\u043b\u0438\u0442\u0441\u044f \u043d\u0430 2 \u0438 \u043d\u0430 3, \u0437\u043d\u0430\u0447\u0438\u0442 \u043d\u0430 6.</div>\n  <div class=\"theory-step\">\u041a\u0432\u0430\u0434\u0440\u0430\u0442 \u0446\u0435\u043b\u043e\u0433\u043e \u043f\u043e mod 4 \u0434\u0430\u0451\u0442 \u0442\u043e\u043b\u044c\u043a\u043e 0 \u0438\u043b\u0438 1.</div>\n  <div class=\"theory-step\">\u0415\u0441\u043b\u0438 p \u043f\u0440\u043e\u0441\u0442\u043e\u0435 \u0438 p|ab, \u0442\u043e p|a \u0438\u043b\u0438 p|b.</div>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 (n\u00b3\u2212n)/6</h3>\n  n = <input id=\"ntCubeN\" type=\"number\" value=\"5\" style=\"max-width:70px\">\n  <button type=\"button\" class=\"secondary\" data-action=\"ntCube\">\u0412\u044b\u0447\u0438\u0441\u043b\u0438\u0442\u044c</button>\n  <b id=\"ntCubeOut\"></b>\n</div>\n\n<div class=\"interactive-panel\" style=\"padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0\">\n  <h3>\u0418\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432 \u00b7 \u041a\u0432\u0438\u0437: 1 \u043d\u0435 \u043f\u0440\u043e\u0441\u0442\u043e\u0435?</h3>\n  <button type=\"button\" class=\"secondary\" data-action=\"ntQuiz\" data-arg=\"1\">1 \u2014 \u043f\u0440\u043e\u0441\u0442\u043e\u0435</button>\n  <button type=\"button\" class=\"secondary\" data-action=\"ntQuiz\" data-arg=\"2\">1 \u2014 \u043d\u0435 \u043f\u0440\u043e\u0441\u0442\u043e\u0435</button>\n  <p id=\"ntQuizOut\" class=\"muted\"></p>\n</div>\n";
+  var NT_TASKS = [{"id": 86001, "topicId": "g8-theory-numbers", "grade": 8, "title": "Делимость 144:12", "level": "Базовый", "points": 8, "text": "Делится ли 144 на 12? Ответ 1 (да) или 0 (нет).", "theory": "144/12=12.", "hints": ["1"], "check": "1"}, {"id": 87001, "topicId": "g7-theory-numbers", "grade": 7, "title": "Делимость 144:12", "level": "Базовый", "points": 8, "text": "Делится ли 144 на 12? Ответ 1 (да) или 0 (нет).", "theory": "144/12=12.", "hints": ["1"], "check": "1"}, {"id": 86002, "topicId": "g8-theory-numbers", "grade": 8, "title": "НОД 54 и 24", "level": "Базовый", "points": 10, "text": "НОД(54,24)=?", "theory": "Евклид: 54=2·24+6, 24=4·6.", "hints": ["6"], "check": "6"}, {"id": 87002, "topicId": "g7-theory-numbers", "grade": 7, "title": "НОД 54 и 24", "level": "Базовый", "points": 10, "text": "НОД(54,24)=?", "theory": "Евклид: 54=2·24+6, 24=4·6.", "hints": ["6"], "check": "6"}, {"id": 86003, "topicId": "g8-theory-numbers", "grade": 8, "title": "НОК 8 и 12", "level": "Базовый", "points": 10, "text": "НОК(8,12)=?", "theory": "НОД=4, НОК=24.", "hints": ["24"], "check": "24"}, {"id": 87003, "topicId": "g7-theory-numbers", "grade": 7, "title": "НОК 8 и 12", "level": "Базовый", "points": 10, "text": "НОК(8,12)=?", "theory": "НОД=4, НОК=24.", "hints": ["24"], "check": "24"}, {"id": 86004, "topicId": "g8-theory-numbers", "grade": 8, "title": "Остаток 100:9", "level": "Базовый", "points": 8, "text": "100 mod 9 =?", "theory": "1+0+0=1.", "hints": ["1"], "check": "1"}, {"id": 87004, "topicId": "g7-theory-numbers", "grade": 7, "title": "Остаток 100:9", "level": "Базовый", "points": 8, "text": "100 mod 9 =?", "theory": "1+0+0=1.", "hints": ["1"], "check": "1"}, {"id": 86005, "topicId": "g8-theory-numbers", "grade": 8, "title": "Простое 19", "level": "Базовый", "points": 8, "text": "19 простое? 1 да, 0 нет.", "theory": "Делители 1 и 19.", "hints": ["1"], "check": "1"}, {"id": 87005, "topicId": "g7-theory-numbers", "grade": 7, "title": "Простое 19", "level": "Базовый", "points": 8, "text": "19 простое? 1 да, 0 нет.", "theory": "Делители 1 и 19.", "hints": ["1"], "check": "1"}, {"id": 86006, "topicId": "g8-theory-numbers", "grade": 8, "title": "Делители 18", "level": "Средний", "points": 12, "text": "Число делителей 18?", "theory": "18=2·3² → 2·3=6.", "hints": ["6"], "check": "6"}, {"id": 87006, "topicId": "g7-theory-numbers", "grade": 7, "title": "Делители 18", "level": "Средний", "points": 12, "text": "Число делителей 18?", "theory": "18=2·3² → 2·3=6.", "hints": ["6"], "check": "6"}, {"id": 86007, "topicId": "g8-theory-numbers", "grade": 8, "title": "Последняя цифра 7^5", "level": "Средний", "points": 12, "text": "Последняя цифра 7^5?", "theory": "Цикл 7,9,3,1.", "hints": ["7"], "check": "7"}, {"id": 87007, "topicId": "g7-theory-numbers", "grade": 7, "title": "Последняя цифра 7^5", "level": "Средний", "points": 12, "text": "Последняя цифра 7^5?", "theory": "Цикл 7,9,3,1.", "hints": ["7"], "check": "7"}, {"id": 86008, "topicId": "g8-theory-numbers", "grade": 8, "title": "(n³-n)/6 при n=6", "level": "Средний", "points": 12, "text": "(n³−n)/6 при n=6.", "theory": "6·5·7/6=35.", "hints": ["35"], "check": "35"}, {"id": 87008, "topicId": "g7-theory-numbers", "grade": 7, "title": "(n³-n)/6 при n=6", "level": "Средний", "points": 12, "text": "(n³−n)/6 при n=6.", "theory": "6·5·7/6=35.", "hints": ["35"], "check": "35"}, {"id": 86009, "topicId": "g8-theory-numbers", "grade": 8, "title": "Признак 3", "level": "Средний", "points": 10, "text": "Сумма цифр 267. Делится на 3? 1/0", "theory": "2+6+7=15.", "hints": ["1"], "check": "1"}, {"id": 87009, "topicId": "g7-theory-numbers", "grade": 7, "title": "Признак 3", "level": "Средний", "points": 10, "text": "Сумма цифр 267. Делится на 3? 1/0", "theory": "2+6+7=15.", "hints": ["1"], "check": "1"}, {"id": 86010, "topicId": "g8-theory-numbers", "grade": 8, "title": "НОД 105 70", "level": "Средний", "points": 12, "text": "НОД(105,70).", "theory": "35.", "hints": ["35"], "check": "35"}, {"id": 87010, "topicId": "g7-theory-numbers", "grade": 7, "title": "НОД 105 70", "level": "Средний", "points": 12, "text": "НОД(105,70).", "theory": "35.", "hints": ["35"], "check": "35"}];
+
+  function $(id){ return document.getElementById(id); }
+  function num(id){ var e=$(id); return e ? Number(e.value) : NaN; }
+  function set(id,t){ var e=$(id); if(e) e.textContent=t; }
+  function setH(id,h){ var e=$(id); if(e) e.innerHTML=h; }
+
+  function gcd(a,b){ a=Math.abs(a|0); b=Math.abs(b|0); while(b){ var t=a%b; a=b; b=t; } return a; }
+
+  var ACTIONS = {
+    ntDivCheck: function(){
+      var a=num('ntDivA'), b=num('ntDivB');
+      if(!b){ set('ntDivOut',' делитель ≠ 0'); return; }
+      set('ntDivOut', a%b===0 ? ' да, делится' : ' нет, остаток '+ (a%b));
+    },
+    ntSumDig: function(){
+      var n=String(Math.abs(num('ntSumDigits')|0));
+      var s=0; for(var i=0;i<n.length;i++) s+=Number(n[i]);
+      var d3=s%3===0, d9=s%9===0;
+      set('ntSumDigOut',' сумма = '+s+(d9?' → делится на 9 и на 3':(d3?' → на 3, не на 9':' → не на 3')));
+    },
+    ntGcdGo: function(){
+      var a=num('ntGcdA'), b=num('ntGcdB');
+      set('ntGcdOut',' НОД = '+gcd(a,b));
+    },
+    ntLcmGo: function(){
+      var a=Math.abs(num('ntGcdA')|0), b=Math.abs(num('ntGcdB')|0);
+      var g=gcd(a,b); set('ntGcdOut',' НОК = '+(g?(a/g)*b:0));
+    },
+    ntEuclidSteps: function(){
+      var a=Math.abs(num('ntGcdA')|0), b=Math.abs(num('ntGcdB')|0);
+      var lines=[], x=a, y=b;
+      if(y>x){ var tmp=x; x=y; y=tmp; }
+      while(y){ lines.push(x+' = '+Math.floor(x/y)+'·'+y+' + '+(x%y)); var t=x%y; x=y; y=t; }
+      lines.push('НОД = '+x);
+      var out=$('ntEuclidOut'); if(out) out.textContent=lines.join('\n');
+    },
+    ntIsPrime: function(){
+      var n=num('ntPrimeN')|0;
+      if(n<=1){ set('ntPrimeOut',' не простое'); return; }
+      var ok=true;
+      for(var i=2;i*i<=n;i++) if(n%i===0){ ok=false; break; }
+      set('ntPrimeOut', ok?' простое':' составное');
+    },
+    ntTau: function(){
+      var n=Math.abs(num('ntTauN')|0), c=0;
+      for(var i=1;i<=n;i++) if(n%i===0) c++;
+      set('ntTauOut',' делителей: '+c);
+    },
+    ntMod: function(){
+      var a=num('ntModA')|0, m=num('ntModM')|0;
+      if(!m){ set('ntModOut',' m≠0'); return; }
+      var r=((a%m)+m)%m;
+      set('ntModOut',' остаток '+r);
+    },
+    ntPowGo: function(){
+      var a=Math.abs(num('ntPowA')|0)%10, n=Math.max(1, num('ntPowN')|0);
+      var cycles={0:[0],1:[1],2:[2,4,8,6],3:[3,9,7,1],4:[4,6],5:[5],6:[6],7:[7,9,3,1],8:[8,4,2,6],9:[9,1]};
+      var c=cycles[a]||[a];
+      set('ntPowOut',' последняя цифра '+c[(n-1)%c.length]);
+    },
+    ntEven: function(){
+      var n=num('ntEvenN')|0, p=n*(n+1);
+      set('ntEvenOut',' n(n+1)='+p+(p%2===0?' — чётно':' — нечётно'));
+    },
+    ntCube: function(){
+      var n=num('ntCubeN')|0;
+      set('ntCubeOut',' '+(n*(n*n-1)/6));
+    },
+    ntQuiz: function(arg){
+      if(String(arg)==='2') setH('ntQuizOut','<span class="success">Верно.</span> У 1 только один натуральный делитель.');
+      else set('ntQuizOut','Неверно: 1 не считают простым.');
+    },
+    // legacy + geometry still
+    ntGcdGo: null
+  };
+  // fix duplicate key - already set ntGcdGo above
+
+  // Rebuild ACTIONS properly without duplicate
+  ACTIONS = {
+    ntDivCheck: ACTIONS.ntDivCheck,
+    ntSumDig: ACTIONS.ntSumDig,
+    ntGcdGo: function(){ set('ntGcdOut',' НОД = '+gcd(num('ntGcdA'),num('ntGcdB'))); },
+    ntLcmGo: function(){ var a=Math.abs(num('ntGcdA')|0),b=Math.abs(num('ntGcdB')|0),g=gcd(a,b); set('ntGcdOut',' НОК = '+(g?(a/g)*b:0)); },
+    ntEuclidSteps: ACTIONS.ntEuclidSteps,
+    ntIsPrime: ACTIONS.ntIsPrime,
+    ntTau: ACTIONS.ntTau,
+    ntMod: ACTIONS.ntMod,
+    ntPowGo: ACTIONS.ntPowGo,
+    ntEven: ACTIONS.ntEven,
+    ntCube: ACTIONS.ntCube,
+    ntQuiz: ACTIONS.ntQuiz,
+    g8ecAngle: function(){ var a=num('g8ecA'),b=num('g8ecB'),c=180-a-b; set('g8ecOut',c<=0?'не существует':' ∠C = '+c+'°'); },
+    g8ecMid: function(){ set('g8ecMidOut',' DE = '+(num('g8ecBC')/2)); },
+    g8ecQuiz: function(arg){ var n=Number(arg); if(n===2) setH('g8ecQuizOut','<span class="success">Верно</span>'); else set('g8ecQuizOut','Не тот ответ'); },
+    g8gpAdjCalc: function(){ set('g8gpAdjOut',' '+(180-num('g8gpAdj'))+'°'); },
+    g8gpThird: function(){ set('g8gpThirdOut',' ∠C = '+(180-num('g8gpA')-num('g8gpB'))+'°'); },
+    g8gpSign: function(arg){ setH('g8gpSignOut', Number(arg)===2?'<span class="success">SAS</span>':'Нет'); },
+    g8gpExt: function(){ setH('g8gpExtOut', num('g8gpExtTry')===105?'<span class="success">Верно</span>':'105'); },
+    geoCourseAdjF: function(){ set('geoCourseAdjOut',' '+(180-num('geoCourseAdj'))+'°'); },
+    geoCourseThird: function(){ set('geoCourseThirdOut',' '+(180-num('geoCourseA')-num('geoCourseB'))+'°'); },
+    geoCoursePy: function(){ var a=num('geoCoursePa'),b=num('geoCoursePb'); set('geoCoursePyOut',' '+Math.sqrt(a*a+b*b)); },
+    geoCourseMid: function(){ set('geoCourseMidOut',' '+(num('geoCourseBC')/2)); },
+    geoCourseS: function(){ set('geoCourseSOut',' '+(num('geoCourseSa')*num('geoCourseSh')/2)); },
+    geoCourseSign: function(arg){ setH('geoCourseSignOut', arg==='sas'?'<span class="success">SAS</span>':'Нужен SAS'); },
+    algSqGo: function(){ var a=num('algA'),b=num('algB'); set('algSqOut',' '+(a*a+2*a*b+b*b)); },
+    algFracGo: function(){ set('algFracOut',' x+3 → 8 при x=5'); },
+    indSumGo: function(){ var n=num('indN')|0; set('indSumOut',' '+(n*(n+1)/2)); },
+    indQuiz: function(arg){ setH('indQuizOut', Number(arg)===2?'<span class="success">База</span>':'Сначала база'); },
+    g7angC: function(){ set('g7angOut',' '+(180-num('g7angA')-num('g7angB'))+'°'); },
+    checkAns: function(btn){
+      var box=btn.closest('.quiz')||btn.parentElement;
+      if(!box) return;
+      var input=box.querySelector('input');
+      var ok=String((input&&input.value)||'').toLowerCase().replace(/\s/g,'')===String(box.dataset.a||'').toLowerCase().replace(/\s/g,'');
+      setH = setH; // noop
+      var msg=box.querySelector('.quiz-msg');
+      if(!msg){ msg=document.createElement('b'); msg.className='quiz-msg'; box.appendChild(msg); }
+      msg.textContent=ok?' Верно!':' Нет';
+      msg.style.color=ok?'green':'red';
+    }
+  };
+
+  function runAction(name, arg, btn){
+    if(!ACTIONS[name]){ console.warn('no action', name); return; }
+    try{
+      if(name==='checkAns') ACTIONS[name](btn);
+      else ACTIONS[name](arg);
+    }catch(err){ console.error(name, err); alert('Ошибка интерактива: '+err.message); }
+  }
+
+  // Universal listener — data-action OR onclick text
+  function onPointer(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var btn=t.closest('button, [data-action]');
+    if(!btn) return;
+    var act=btn.getAttribute('data-action');
+    var arg=btn.getAttribute('data-arg');
+    if(!act){
+      var oc=btn.getAttribute('onclick')||'';
+      var m=oc.match(/([a-zA-Z_][a-zA-Z0-9_]*)\s*\(\s*([^)]*)\)/);
+      if(m){ act=m[1]; arg=m[2].replace(/['\"]/g,'').trim(); }
+    }
+    if(!act) return;
+    // map legacy names
+    if(act==='ntGcdGo'||act==='ntPowGo'||act==='ntDivCheck'||ACTIONS[act]){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      runAction(act, arg, btn);
+    }
+  }
+  document.addEventListener('click', onPointer, true);
+  document.addEventListener('pointerup', onPointer, true);
+
+  function installTopics(){
+    if(typeof topics==='undefined') return false;
+    function upsert(id, grade, title){
+      var t=topics.find(function(x){return x.id===id;});
+      if(!t){ t={id:id, grade:grade, title:title, date:'30.12.2026', description:'Теория чисел с рабочим интерактивом'}; topics.push(t); }
+      t.theoryHtml=NT_HTML;
+      t.title=title;
+      t.description='Делимость, Евклид, простые, остатки, признаки — много материалов, рабочий интерактив.';
+    }
+    upsert('g8-theory-numbers', 8, 'Теория чисел: полный курс');
+    upsert('g7-theory-numbers', 7, 'Теория чисел: полный курс');
+    if(typeof tasks!=='undefined'){
+      NT_TASKS.forEach(function(tk){
+        if(!tasks.find(function(x){return x.id===tk.id;})) tasks.push(tk);
+      });
+    }
+    return true;
+  }
+  if(!installTopics()){
+    var n=0, iv=setInterval(function(){ if(installTopics()||++n>100) clearInterval(iv); }, 50);
+  }
+
+  // Export globals for inline onclick compatibility
+  Object.keys(ACTIONS).forEach(function(k){
+    if(k==='checkAns') window.checkAns=function(btn){ ACTIONS.checkAns(btn||window.event&&window.event.target); };
+    else window[k]=function(a){ ACTIONS[k](a); };
+  });
+
+  console.log('NT materials + fixed interactives loaded');
+})();
+</script>
+
 </body></html>
