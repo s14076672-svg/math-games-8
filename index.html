@@ -12365,29 +12365,43 @@ button.secondary{
 })();
 </script>
 
-<style id="mg-home-profile-feed">
-.mg-home-feed{margin:16px 0 8px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:0 8px 24px #24345b0a;animation:pageIn .35s both}
-.mg-home-feed h3{margin:0 0 10px;font-size:18px}
-.mg-home-feed .feed-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fafbff}
-[data-theme="dark"] .mg-home-feed .feed-item{background:#1a2333}
-.mg-home-feed .feed-item .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
-.mg-home-feed .pill-st{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px}
-.mg-home-feed .pill-st.wait{background:#e8edff;color:#3654c9}
-.mg-home-feed .pill-st.ok{background:#e6f6ef;color:#117a54}
-.mg-home-feed .pill-st.bad{background:#feeceb;color:#c02828}
-.mg-home-feed .pill-st.part{background:#fff3e0;color:#b45309}
-.mg-home-feed .cond,.mg-home-feed .sol{margin-top:8px;font-size:13px;line-height:1.45;color:var(--ink)}
-.mg-home-feed .cond b,.mg-home-feed .sol b{color:#304fc5}
-[data-theme="dark"] .mg-home-feed .cond b,[data-theme="dark"] .mg-home-feed .sol b{color:#93b4ff}
-.mg-home-feed img.sol-photo{display:block;max-width:100%;max-height:280px;border-radius:12px;margin-top:8px;object-fit:contain;border:1px solid var(--line)}
-.mg-home-feed .empty{color:var(--muted);font-size:14px;padding:8px 0}
+
+
+<style id="mg-home-new-checks">
+.mg-new-checks{margin:14px 0 18px;padding:16px 18px;border-radius:18px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#f8faff);animation:pageIn .35s both}
+[data-theme="dark"] .mg-new-checks{background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#334155}
+.mg-new-checks h3{margin:0 0 10px;font-size:18px}
+.mg-new-checks .nc-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.mg-new-checks .nc-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.mg-new-checks .nc-pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px}
+.mg-new-checks .nc-pill.wait{background:#e8edff;color:#3654c9}
+.mg-new-checks .nc-pill.ok{background:#e6f6ef;color:#117a54}
+.mg-new-checks .nc-pill.bad{background:#feeceb;color:#c02828}
+.mg-new-checks .nc-pill.part{background:#fff3e0;color:#b45309}
+.mg-new-checks .nc-body{margin-top:8px;font-size:13px;line-height:1.45}
+.mg-new-checks .nc-body b{color:#304fc5}
+[data-theme="dark"] .mg-new-checks .nc-body b{color:#93b4ff}
+.mg-new-checks img.nc-photo{display:block;max-width:100%;max-height:260px;margin-top:8px;border-radius:12px;object-fit:contain;border:1px solid var(--line)}
+.mg-new-checks .nc-empty{color:var(--muted);font-size:14px}
 </style>
-<script id="mg-home-profile-feed-v1">
+<script id="mg-home-new-checks-v1">
 (function(){
   'use strict';
-  if (window.__mgHomeProfileFeedV1) return;
-  window.__mgHomeProfileFeedV1 = true;
+  if (window.__mgHomeNewChecksV1) return;
+  window.__mgHomeNewChecksV1 = true;
 
+  function seenKey(){
+    return 'math_home_seen_grades_v1_' + (current || '');
+  }
+  function loadSeen(){
+    try { return JSON.parse(localStorage.getItem(seenKey()) || '{}'); } catch(e){ return {}; }
+  }
+  function saveSeen(map){
+    localStorage.setItem(seenKey(), JSON.stringify(map || {}));
+  }
+  function subKey(v, id){
+    return String(id || '') + '|' + String(v.taskId || '') + '|' + String(v.reviewedAt || v.status || '') + '|' + String(v.points || 0);
+  }
   function plain(html){
     try {
       const d = document.createElement('div');
@@ -12397,152 +12411,154 @@ button.secondary{
       return String(html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
     }
   }
-  function stPill(st){
-    if (st==='correct') return '<span class="pill-st ok">Верно</span>';
-    if (st==='wrong') return '<span class="pill-st bad">Неверно</span>';
-    if (st==='partial') return '<span class="pill-st part">Частично верно</span>';
-    return '<span class="pill-st wait">На проверке</span>';
-  }
-  function taskCondition(taskId){
+  function taskCond(taskId){
     try {
-      const t = tasks.find(x => Number(x.id) === Number(taskId));
-      if (!t) return '';
-      return plain(t.text).slice(0, 400);
-    } catch(e) { return ''; }
+      const t = (tasks||[]).find(x => Number(x.id) === Number(taskId));
+      return t ? plain(t.text).slice(0, 360) : '';
+    } catch(e){ return ''; }
+  }
+  function pill(st){
+    if (st==='correct') return '<span class="nc-pill ok">Верно</span>';
+    if (st==='wrong') return '<span class="nc-pill bad">Неверно</span>';
+    if (st==='partial') return '<span class="nc-pill part">Частично верно</span>';
+    return '<span class="nc-pill wait">Сдано · на проверке</span>';
   }
 
-  function buildMopsikFeed(){
-    const all = Object.entries((typeof getSubs==='function'?getSubs():{})||{})
+  // Mopsik: only pending submissions on home top
+  function mopsikNewHtml(){
+    const entries = Object.entries((typeof getSubs==='function'?getSubs():{})||{})
       .filter(([,v]) => v && (!v.status || v.status==='pending'))
-      .sort((a,b)=> new Date(b[1].submittedAt||0) - new Date(a[1].submittedAt||0));
-
-    let html = '<div class="mg-home-feed" id="mgHomeFeed">';
-    html += '<h3>Вам сдали задачи · ' + all.length + '</h3>';
-    if (!all.length) {
-      html += '<div class="empty">Пока нет новых решений. Когда ученик сдаст задачу, она появится здесь: номер, условие и решение (текст/фото).</div></div>';
-      return html;
+      .sort((a,b)=> new Date(b[1].submittedAt||0)-new Date(a[1].submittedAt||0));
+    let h = '<div class="mg-new-checks" id="mgNewChecks">';
+    h += '<h3>Новые сдачи · ' + entries.length + '</h3>';
+    if (!entries.length) {
+      h += '<div class="nc-empty">Новых непроверенных задач нет.</div></div>';
+      return h;
     }
-    html += all.slice(0, 20).map(([id, v]) => {
-      const who = esc(v.user || 'ученик');
-      const num = v.taskId != null ? ('№ ' + esc(String(v.taskId))) : '№ —';
-      const title = esc(v.taskName || v.title || 'Задача');
+    h += entries.slice(0, 25).map(([id,v]) => {
+      const num = v.taskId!=null ? ('№ '+esc(String(v.taskId))) : '№ —';
+      const who = esc(v.user||'ученик');
+      const title = esc(v.taskName||v.title||'Задача');
       const when = v.submittedAt ? new Date(v.submittedAt).toLocaleString('ru-RU') : '';
-      const cond = esc((taskCondition(v.taskId) || '').slice(0, 320));
-      const solText = esc(String(v.text || '').trim().slice(0, 500));
+      const cond = esc(taskCond(v.taskId));
+      const sol = esc(String(v.text||'').trim().slice(0,480));
       const photo = v.photoUrl || v.photoData || '';
-      return '<div class="feed-item">'
-        + '<div class="head"><div><b>Вам сдали задачу ' + num + '</b><div class="muted" style="margin-top:4px">' + who + ' · ' + title + '</div><div class="muted">' + esc(when) + '</div></div>'
-        + stPill('pending') + '</div>'
-        + (cond ? '<div class="cond"><b>Условие:</b> ' + cond + (cond.length>=320?'…':'') + '</div>' : '')
-        + '<div class="sol"><b>Решение ученика:</b> ' + (solText || (photo ? 'см. фото ниже' : '—')) + '</div>'
-        + (photo ? '<a href="'+photo+'" target="_blank" rel="noopener"><img class="sol-photo" src="'+photo+'" alt="Фото решения"></a>' : '')
+      return '<div class="nc-item"><div class="nc-head"><div><b>Вам сдали задачу '+num+'</b>'
+        + '<div class="muted" style="margin-top:4px">'+who+' · '+title+'</div>'
+        + '<div class="muted">'+esc(when)+'</div></div>'+pill('pending')+'</div>'
+        + (cond?'<div class="nc-body"><b>Условие:</b> '+cond+(taskCond(v.taskId).length>360?'…':'')+'</div>':'')
+        + '<div class="nc-body"><b>Решение:</b> '+(sol || (photo?'см. фото':'—'))+'</div>'
+        + (photo?'<a href="'+photo+'" target="_blank" rel="noopener"><img class="nc-photo" src="'+photo+'" alt="Фото"></a>':'')
         + '<div style="margin-top:10px"><button type="button" onclick="page(\'admin\',document.querySelector(\'[data-page=admin]\'))">Проверить</button></div>'
         + '</div>';
     }).join('');
-    html += '<p class="muted" style="margin:10px 0 0;font-size:13px">После проверки задача пропадает отсюда и уходит ученику с результатом и комментарием.</p></div>';
-    return html;
+    h += '<p class="muted" style="margin:8px 0 0;font-size:13px">После проверки задача исчезает отсюда.</p></div>';
+    return h;
   }
 
-  function buildStudentFeed(){
-    const mine = Object.values((typeof getSubs==='function'?getSubs():{})||{})
-      .filter(v => v && v.user === current)
-      .sort((a,b)=> new Date(b.reviewedAt||b.submittedAt||0) - new Date(a.reviewedAt||a.submittedAt||0));
+  // Student: only NEW grade results not yet seen on home
+  function studentNewHtml(){
+    const seen = loadSeen();
+    const entries = Object.entries((typeof getSubs==='function'?getSubs():{})||{})
+      .filter(([,v]) => v && v.user === current && v.status && v.status !== 'pending')
+      .sort((a,b)=> new Date(b[1].reviewedAt||b[1].submittedAt||0)-new Date(a[1].reviewedAt||a[1].submittedAt||0));
 
-    const graded = mine.filter(v => v.status && v.status !== 'pending');
-    const pending = mine.filter(v => !v.status || v.status === 'pending');
+    const unseen = entries.filter(([id,v]) => !seen[subKey(v, id)]);
 
-    let html = '<div class="mg-home-feed" id="mgHomeFeed">';
-    html += '<h3>Результаты проверки</h3>';
-
-    if (graded.length) {
-      html += graded.slice(0, 15).map(v => {
-        const num = v.taskId != null ? ('№ ' + esc(String(v.taskId))) : '';
-        const title = esc(v.taskName || v.title || 'Задача');
-        const when = (v.reviewedAt || v.submittedAt) ? new Date(v.reviewedAt || v.submittedAt).toLocaleString('ru-RU') : '';
-        const comment = String(v.comment || '').trim();
-        const resultLine = v.status==='correct' ? 'Ваша задача решена верно'
-          : v.status==='partial' ? 'Ваша задача решена частично верно'
-          : 'Ваша задача решена неверно';
-        return '<div class="feed-item">'
-          + '<div class="head"><div><b>' + resultLine + (num?(' · '+num):'') + '</b>'
-          + '<div class="muted" style="margin-top:4px">' + title + (v.points!=null && v.points!=='' ? (' · ' + v.points + ' б.') : '') + '</div>'
-          + '<div class="muted">' + esc(when) + '</div></div>'
-          + stPill(v.status) + '</div>'
-          + '<div class="sol" style="margin-top:10px"><b>Комментарий Mopsik:</b> '
-          + (comment ? esc(comment) : 'без комментария')
-          + '</div></div>';
-      }).join('');
-    } else {
-      html += '<div class="empty">Пока нет проверенных задач. Когда Mopsik проверит решение, здесь появится: верно / неверно / частично и комментарий.</div>';
+    let h = '<div class="mg-new-checks" id="mgNewChecks">';
+    h += '<h3>Новые проверки</h3>';
+    if (!unseen.length) {
+      // no banner if nothing new
+      return '';
     }
-
-    if (pending.length) {
-      html += '<h3 style="margin-top:18px">Ждут проверки</h3>';
-      html += pending.slice(0, 8).map(v => {
-        const num = v.taskId != null ? ('№ ' + esc(String(v.taskId))) : '';
-        return '<div class="feed-item"><div class="head"><div><b>Сдано ' + num + '</b><div class="muted">' + esc(v.taskName||v.title||'Задача') + '</div></div>'
-          + stPill('pending') + '</div></div>';
-      }).join('');
-    }
-
-    html += '</div>';
-    return html;
+    h += unseen.slice(0, 20).map(([id,v]) => {
+      const num = v.taskId!=null ? ('№ '+esc(String(v.taskId))) : '';
+      const title = esc(v.taskName||v.title||'Задача');
+      const when = (v.reviewedAt||v.submittedAt) ? new Date(v.reviewedAt||v.submittedAt).toLocaleString('ru-RU') : '';
+      const comment = String(v.comment||'').trim();
+      const line = v.status==='correct' ? 'Ваша задача решена верно'
+        : v.status==='partial' ? 'Ваша задача решена частично верно'
+        : 'Ваша задача решена неверно';
+      return '<div class="nc-item"><div class="nc-head"><div><b>'+line+(num?(' · '+num):'')+'</b>'
+        + '<div class="muted" style="margin-top:4px">'+title+(v.points!=null && Number(v.points)?(' · '+v.points+' б.'):'')+'</div>'
+        + '<div class="muted">'+esc(when)+'</div></div>'+pill(v.status)+'</div>'
+        + '<div class="nc-body"><b>Комментарий Mopsik:</b> '+(comment?esc(comment):'без комментария')+'</div>'
+        + '</div>';
+    }).join('');
+    h += '<p class="muted" style="margin:8px 0 0;font-size:13px">Эти карточки пропадут после того, как вы зайдёте на главную и увидите результат.</p></div>';
+    return { html: h, unseenKeys: unseen.map(([id,v]) => subKey(v, id)) };
   }
 
-  function injectHomeProfileFeed(){
+  function placeAtTop(node){
     const c = document.getElementById('content');
-    if (!c || !current) return;
-    // replace previous feed if any
-    const old = document.getElementById('mgHomeFeed');
-    if (old) old.remove();
-    // also remove older simplified inboxes to avoid duplicates
-    c.querySelectorAll('.mg-inbox, .mg-grade-card').forEach(el => el.remove());
-
-    const html = (current === 'Mopsik') ? buildMopsikFeed() : buildStudentFeed();
-    const wrap = document.createElement('div');
-    wrap.innerHTML = html;
-    const node = wrap.firstElementChild;
-    if (!node) return;
-
-    // Put near top of home, after title/stats if possible
+    if (!c || !node) return;
+    const prev = document.getElementById('mgNewChecks');
+    if (prev) prev.remove();
     const title = c.querySelector('.section-title, h2');
     if (title) {
-      let insertAfter = title;
-      // skip one muted line / stats block
+      let after = title;
       let n = title.nextElementSibling;
       let hops = 0;
-      while (n && hops < 3) {
-        if (n.classList && (n.classList.contains('stats') || n.classList.contains('muted') || n.tagName==='P')) {
-          insertAfter = n; n = n.nextElementSibling; hops++; continue;
-        }
+      while (n && hops < 2) {
+        // keep greeting line right under title, insert after muted/stats intro? 
+        // User asked: new checks first/prominent — put right after title
         break;
       }
-      insertAfter.insertAdjacentElement('afterend', node);
+      title.insertAdjacentElement('afterend', node);
     } else {
       c.insertBefore(node, c.firstChild);
     }
   }
 
+  function injectNewChecks(){
+    const c = document.getElementById('content');
+    if (!c || !current) return;
+
+    if (current === 'Mopsik') {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = mopsikNewHtml();
+      const node = wrap.firstElementChild;
+      if (node) placeAtTop(node);
+      return;
+    }
+
+    // student
+    const pack = studentNewHtml();
+    if (!pack || !pack.html) {
+      const prev = document.getElementById('mgNewChecks');
+      if (prev) prev.remove();
+      return;
+    }
+    const wrap = document.createElement('div');
+    wrap.innerHTML = pack.html;
+    const node = wrap.firstElementChild;
+    if (node) placeAtTop(node);
+
+    // Mark as seen AFTER display on this home visit (so they disappear next time)
+    const seen = loadSeen();
+    (pack.unseenKeys || []).forEach(k => { seen[k] = 1; });
+    saveSeen(seen);
+  }
+
+  // Neutralize older home injectors that removed the rest of the page
+  window.injectHomeExtras = function(){ /* superseded */ };
+  window.injectHomeProfileFeed = function(){ /* superseded */ };
+  window.injectStudentReviews = function(){ /* keep lower history from core home HTML */ };
+
   const _page = window.page;
   window.page = async function(name, btn){
     const res = await _page.apply(this, arguments);
     try {
-      if (name === 'home') injectHomeProfileFeed();
-    } catch(e) { console.warn('home feed', e); }
+      if (name === 'home') {
+        // Let other banners (Fermat path etc.) render first, then put new checks on top
+        setTimeout(injectNewChecks, 0);
+        setTimeout(injectNewChecks, 50);
+      }
+    } catch(e) { console.warn(e); }
     return res;
   };
 
-  // After review — refresh home if Mopsik stays on admin; when going home, feed rebuilds from pending only
-  const _rev = window.reviewSubmission;
-  if (typeof _rev === 'function') {
-    window.reviewSubmission = async function(id){
-      const r = await _rev.apply(this, arguments);
-      // graded items no longer pending → disappear from Mopsik home automatically
-      return r;
-    };
-  }
-
-  console.log('Home profile feed: Mopsik pending queue + student grade results');
+  console.log('Home new-checks: ephemeral grade cards for students; pending queue for Mopsik; rest of home kept');
 })();
 </script>
 </body></html>
