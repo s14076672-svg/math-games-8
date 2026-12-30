@@ -9336,4 +9336,607 @@ function indQuiz(k){
 })();
 </script>
 
+
+<script id="solo-battles-final">
+(function(){
+  // ФИНАЛЬНЫЙ экран одиночных баттлов — перехватывает «Баттлы» всегда
+  var K1 = 'math_solo_1v1_v2';
+  var K3 = 'math_solo_ffa3_v2';
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function load(k){ try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};} }
+  function save(k,o){ localStorage.setItem(k, JSON.stringify(o)); }
+  function usersList(){
+    var u = (typeof users!=='undefined' && users.length) ? users.slice() : Object.keys(typeof USER_PASSWORDS!=='undefined'?USER_PASSWORDS:{});
+    if(!u.length) u=['Guest1','Guest2','Yuriy','Mopsik'];
+    return u;
+  }
+  function bank(g){
+    try{
+      if(typeof TB_BANK!=='undefined'&&TB_BANK.length) return TB_BANK;
+      if(typeof banks!=='undefined'&&banks[String(g)]) return banks[String(g)];
+    }catch(e){}
+    return [['2+2=?',4],['7+5=?',12],['9−3=?',6],['4·6=?',24],['15/3=?',5],['3²=?',9],['20−8=?',12],['5·5=?',25],['100/4=?',25],['11+9=?',20]];
+  }
+  function pickQ(g,n){
+    var b=bank(g), idx=b.map(function(_,i){return i;}), out=[];
+    for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+    for(var k=0;k<n;k++){var q=b[idx[k%idx.length]]; out.push({text:String(q[0]), answer:Number(q[1])});}
+    return out;
+  }
+
+  function createBattle(mode, opps, grade){
+    if(!current){ toast('Сначала войди'); return null; }
+    opps=(opps||[]).filter(function(x){return x&&x!==current;});
+    opps=opps.filter(function(x,i,a){return a.indexOf(x)===i;});
+    var need = mode==='1v1' ? 1 : 2;
+    if(opps.length<need){ toast(mode==='1v1'?'Выбери соперника':'Выбери двух разных соперников'); return null; }
+    opps=opps.slice(0,need);
+    var players=[current].concat(opps);
+    var scores={}, times={};
+    players.forEach(function(p){ scores[p]=0; times[p]=0; });
+    var id='s'+Date.now()+Math.random().toString(36).slice(2,6);
+    var st={
+      id:id, mode:mode, host:current, players:players,
+      grade:Number(grade)||8, status:'active', round:1, maxRounds:10,
+      scores:scores, times:times, questions:pickQ(grade,10),
+      seconds: Number(grade)===7 ? 45 : 120,
+      roundStarted: Date.now(), answered:{}, // round -> {login: {ok, ms}}
+      winner:null, created:Date.now()
+    };
+    var key = mode==='1v1'?K1:K3;
+    var all=load(key); all[id]=st; save(key,all);
+    return st;
+  }
+
+  function get(id){ return load(K1)[id]||load(K3)[id]||null; }
+  function put(st){
+    var key = st.mode==='1v1'?K1:K3;
+    var all=load(key); all[st.id]=st; save(key,all);
+    return st;
+  }
+  function left(st){
+    if(!st||st.status!=='active') return 0;
+    return Math.max(0, Math.floor((st.seconds||60)-(Date.now()-(st.roundStarted||Date.now()))/1000));
+  }
+  function advance(st){
+    if(!st||st.status!=='active') return st;
+    var r=st.round||1;
+    var ans=st.answered[r]||{};
+    var allDone=st.players.every(function(p){return ans[p];});
+    if(!allDone && left(st)>0) return st;
+    if(r>=st.maxRounds){
+      st.status='finished';
+      // winner: max score, then min total time among top
+      var best=-1, cand=[];
+      st.players.forEach(function(p){
+        var s=st.scores[p]||0;
+        if(s>best){best=s;cand=[p];}
+        else if(s===best) cand.push(p);
+      });
+      if(cand.length>1){
+        cand.sort(function(a,b){return (st.times[a]||0)-(st.times[b]||0);});
+      }
+      st.winner=cand[0];
+      st.podium=cand;
+    } else {
+      st.round=r+1;
+      st.roundStarted=Date.now();
+    }
+    return put(st);
+  }
+
+  window.soloBattleSubmit = function(id, raw){
+    var st=get(id);
+    if(!st||st.status!=='active') return toast('Баттл не активен');
+    if(st.players.indexOf(current)<0) return toast('Ты не участник');
+    st=advance(st);
+    if(st.status!=='active'){ renderRoom(st.id); return; }
+    var r=st.round;
+    st.answered[r]=st.answered[r]||{};
+    if(st.answered[r][current]) return toast('Уже ответил в этом раунде');
+    var ms=Date.now()-(st.roundStarted||Date.now());
+    var q=st.questions[r-1];
+    var ok=Number(raw)===Number(q.answer);
+    st.answered[r][current]={ok:ok, ms:ms};
+    if(ok){
+      st.scores[current]=(st.scores[current]||0)+1;
+      // бонус за скорость: если первый верный в раунде — +0 не нужен, просто время копим
+      st.times[current]=(st.times[current]||0)+ms;
+      toast('Верно! +1 · '+(ms/1000).toFixed(1)+' с');
+    } else {
+      st.times[current]=(st.times[current]||0)+ms;
+      toast('Неверно. Ответ: '+q.answer);
+    }
+    put(st);
+    advance(st);
+    renderRoom(id);
+  };
+
+  function renderRoom(id){
+    window._soloBattleId=id;
+    var st=get(id);
+    if(!st) return toast('Не найден');
+    st=advance(st);
+    var wrap=document.getElementById('battleWindow');
+    if(!wrap){
+      wrap=document.createElement('div');
+      wrap.id='battleWindow';
+      wrap.className='battle-window';
+      document.body.appendChild(wrap);
+    }
+    wrap.classList.remove('hidden');
+    document.body.style.overflow='hidden';
+
+    var scoreHtml=st.players.map(function(p){
+      return '<div class="duel-player"><span>'+esc(p)+(p===current?' (ты)':'')+'</span><strong>'+(st.scores[p]||0)+'</strong></div>';
+    }).join('');
+
+    if(st.status==='finished'){
+      var rows=st.players.slice().sort(function(a,b){
+        var ds=(st.scores[b]||0)-(st.scores[a]||0);
+        if(ds) return ds;
+        return (st.times[a]||0)-(st.times[b]||0);
+      }).map(function(p,i){
+        return '<div class="battle-match" style="animation:none"><b>'+(i+1)+'.</b> '+esc(p)+' — <b>'+(st.scores[p]||0)+'</b> очков · '+(Math.round((st.times[p]||0)/100)/10)+' с</div>';
+      }).join('');
+      wrap.innerHTML='<div class="battle-window-inner duel-ui">'+
+        '<div class="duel-hero"><h1>🏁 Итоги</h1><p>Победитель: <b>'+esc(st.winner)+'</b></p></div>'+
+        '<div class="duel-score">'+scoreHtml+'</div>'+
+        '<h3 style="color:#7ef9ff">Таблица</h3>'+rows+
+        '<button type="button" class="secondary" style="margin-top:12px" onclick="window.closeSoloBattle()">На главную баттлов</button></div>';
+      return;
+    }
+
+    var q=st.questions[st.round-1]||{text:'—'};
+    var ans=st.answered[st.round]||{};
+    var me=ans[current];
+    var who=st.players.filter(function(p){return ans[p];}).map(function(p){
+      return esc(p)+(ans[p].ok?' ✓':' ✗')+' '+(Math.round(ans[p].ms/100)/10)+'с';
+    }).join(' · ')||'ещё никто';
+    var title=st.mode==='1v1'?'⚔ 1 на 1':'👥 1 × 1 × 1 · каждый сам за себя';
+
+    wrap.innerHTML='<div class="battle-window-inner duel-ui">'+
+      '<div class="duel-hero">'+
+        '<span class="duel-tag">'+title+' · '+st.grade+' класс</span>'+
+        '<h1>Раунд '+st.round+' из '+st.maxRounds+'</h1>'+
+        '<p class="duel-time" id="soloBtTimer">⏱ '+left(st)+' с</p>'+
+        '<p style="color:#fff;opacity:.9">Одна задача на всех. Кто быстрее и вернее — в итоге выше.</p>'+
+      '</div>'+
+      '<div class="duel-score">'+scoreHtml+'</div>'+
+      '<div class="duel-question"><p style="font-size:18px;line-height:1.5;color:#fff">'+q.text+'</p></div>'+
+      '<p class="muted" style="color:#a8c4e8">Сдали: '+who+'</p>'+
+      (me
+        ? '<p class="success">Ты сдал ответ ('+(me.ok?'верно':'неверно')+', '+(Math.round(me.ms/100)/10)+' с). Ждём остальных или таймер…</p>'
+        : '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">'+
+            '<input id="soloBtAns" type="number" placeholder="Ответ" style="max-width:180px;padding:12px;border-radius:12px;background:#1a1530;color:#fff;border:1px solid #00f0ff88">'+
+            '<button type="button" class="duel-primary" id="soloBtSend">Ответить</button></div>')+
+      '<div class="row" style="margin-top:16px;gap:8px">'+
+        '<button type="button" class="secondary" onclick="window.closeSoloBattle()">Свернуть</button>'+
+        '<button type="button" class="ghost" onclick="window.openSoloBattle(\''+id+'\')">Обновить</button></div></div>';
+
+    var send=$('soloBtSend'), inp=$('soloBtAns');
+    function $(id){return document.getElementById(id);}
+    if(send) send.onclick=function(){ window.soloBattleSubmit(id, (inp&&inp.value)||''); };
+    if(inp) inp.onkeydown=function(e){ if(e.key==='Enter') window.soloBattleSubmit(id, inp.value); };
+  }
+  window.openSoloBattle=renderRoom;
+  window.closeSoloBattle=function(){
+    var w=document.getElementById('battleWindow');
+    if(w) w.classList.add('hidden');
+    document.body.style.overflow='';
+    window._soloBattleId=null;
+    showHub();
+  };
+
+  setInterval(function(){
+    if(!window._soloBattleId) return;
+    var st=get(window._soloBattleId);
+    if(!st) return;
+    var prev=st.round+':'+st.status;
+    st=advance(st);
+    var t=document.getElementById('soloBtTimer');
+    if(t) t.textContent='⏱ '+left(st)+' с';
+    if(st.round+':'+st.status!==prev) renderRoom(st.id);
+  }, 400);
+
+  function mine(){
+    var a=Object.values(load(K1)).concat(Object.values(load(K3)));
+    return a.filter(function(s){return (s.players||[]).indexOf(current)>=0;})
+      .sort(function(x,y){return (y.created||0)-(x.created||0);});
+  }
+
+  function showHub(){
+    var c=document.getElementById('content');
+    if(!c) return;
+    if(!current){ c.innerHTML='<p>Сначала войди в аккаунт.</p>'; return; }
+    var opts=usersList().filter(function(u){return u!==current;})
+      .map(function(u){return '<option value="'+esc(u)+'">'+esc(u)+'</option>';}).join('');
+    var list=mine();
+    var cards=list.length?list.map(function(s){
+      var pl=(s.players||[]).map(esc).join(' ⚔ ');
+      var sc=(s.players||[]).map(function(p){return esc(p)+':'+(s.scores[p]||0);}).join(' · ');
+      var lab=s.mode==='1v1'?'1 на 1':'1×1×1';
+      return '<div class="battle-match"><div class="top"><div class="vs">'+pl+'</div>'+
+        '<span class="battle-status '+(s.status||'')+'">'+lab+' · '+(s.status||'')+'</span></div>'+
+        '<div class="meta">'+sc+' · раунд '+(s.round||1)+'/10</div>'+
+        '<button type="button" class="go" style="margin-top:8px" data-open="'+s.id+'">Открыть</button></div>';
+    }).join(''):'<p class="muted">Пока нет боёв — создай 1 на 1 или тройной.</p>';
+
+    c.innerHTML=
+      '<div class="battle-hub">'+
+        '<div class="battle-hero">'+
+          '<span class="pill-soft">Solo Arena</span>'+
+          '<h1>⚡ Одиночные сражения</h1>'+
+          '<p style="color:#fff!important">Одна задача на экране — все решают её. Кто верно и быстрее, тот выше в итоге. Команда не нужна.</p>'+
+        '</div>'+
+        '<div class="battle-grid">'+
+          '<div class="battle-card"><i>⚔</i><b>1 на 1</b><span>двое игроков</span></div>'+
+          '<div class="battle-card"><i>👥</i><b>1 × 1 × 1</b><span>трое, каждый сам</span></div>'+
+          '<div class="battle-card"><i>🎯</i><b>1 задача</b><span>на всех сразу</span></div>'+
+          '<div class="battle-card"><i>🏁</i><b>Итоги</b><span>очки и время</span></div>'+
+        '</div>'+
+        '<div class="battle-create">'+
+          '<h3>Новый бой</h3>'+
+          '<div class="fields"><div><label>Сложность</label>'+
+            '<select id="sbGrade"><option value="7">7 класс</option><option value="8" selected>8 класс</option></select></div></div>'+
+          '<div class="row" style="flex-wrap:wrap;gap:10px;margin:12px 0">'+
+            '<button type="button" class="go" id="sbMode1" style="flex:1;min-width:130px">⚔ Один на один</button>'+
+            '<button type="button" class="go" id="sbMode3" style="flex:1;min-width:160px;background:linear-gradient(90deg,#ff2d95,#7c3aed)">👥 Один на один на один</button>'+
+          '</div>'+
+          '<div id="sbOpps" class="fields"></div>'+
+          '<button type="button" class="go" id="sbStart" style="width:100%;margin-top:12px">🚀 Начать сражение</button>'+
+          '<p class="muted" id="sbHint" style="margin-top:8px">Выбери режим и соперников из списка.</p>'+
+        '</div>'+
+        '<h3 style="margin-top:18px">Мои сражения</h3>'+
+        '<div id="sbList">'+cards+'</div>'+
+      '</div>';
+
+    window._sbMode='1v1';
+    function paint(){
+      var box=document.getElementById('sbOpps');
+      var hint=document.getElementById('sbHint');
+      if(window._sbMode==='1v1'){
+        box.innerHTML='<div><label>Соперник</label><select id="sbO1">'+opts+'</select></div>';
+        hint.textContent='Режим 1 на 1: одна задача, оба решают, в итоге больше верных (при равенстве — кто быстрее).';
+        document.getElementById('sbMode1').style.outline='2px solid #00f0ff';
+        document.getElementById('sbMode3').style.outline='';
+      } else {
+        box.innerHTML='<div><label>Игрок 2</label><select id="sbO1">'+opts+'</select></div>'+
+          '<div><label>Игрок 3</label><select id="sbO2">'+opts+'</select></div>';
+        hint.textContent='Трое игроков: одна задача на экране, каждый сам за себя. Итоги — очки и время.';
+        document.getElementById('sbMode3').style.outline='2px solid #ff2d95';
+        document.getElementById('sbMode1').style.outline='';
+      }
+    }
+    document.getElementById('sbMode1').onclick=function(){ window._sbMode='1v1'; paint(); };
+    document.getElementById('sbMode3').onclick=function(){ window._sbMode='ffa3'; paint(); };
+    document.getElementById('sbStart').onclick=function(){
+      var g=Number(document.getElementById('sbGrade').value)||8;
+      if(window._sbMode==='1v1'){
+        var st=createBattle('1v1',[document.getElementById('sbO1').value],g);
+        if(st){ toast('Бой 1 на 1 начат'); renderRoom(st.id); }
+      } else {
+        var a=document.getElementById('sbO1').value, b=document.getElementById('sbO2').value;
+        if(a===b){ toast('Нужны два разных соперника'); return; }
+        var st=createBattle('ffa3',[a,b],g);
+        if(st){ toast('Бой 1×1×1 начат'); renderRoom(st.id); }
+      }
+    };
+    c.querySelectorAll('[data-open]').forEach(function(btn){
+      btn.onclick=function(){ renderRoom(btn.getAttribute('data-open')); };
+    });
+    paint();
+  }
+
+  // Жёстко перехватываем Баттлы
+  var prev = window.page;
+  window.page = async function(name, btn){
+    if(name==='battles' || name==='battle_room'){
+      document.querySelectorAll('.nav button').forEach(function(x){
+        x.classList.toggle('active', x.dataset.page==='battles');
+      });
+      showHub();
+      return;
+    }
+    if(typeof prev==='function') return prev.apply(this, arguments);
+  };
+
+  // На всякий случай: клик по пункту меню
+  document.addEventListener('click', function(e){
+    var b=e.target && e.target.closest && e.target.closest('[data-page="battles"]');
+    if(b){ setTimeout(showHub, 0); }
+  }, true);
+
+  console.log('FINAL solo battles 1v1 + 1v1v1 ready');
+})();
+</script>
+
+
+<script id="battle-invite-notify">
+(function(){
+  var INV_KEY = 'math_battle_invites_v1';
+  var K1 = 'math_solo_1v1_v2';
+  var K3 = 'math_solo_ffa3_v2';
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function load(k){ try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};} }
+  function save(k,o){ localStorage.setItem(k, JSON.stringify(o)); }
+  function invLoad(){ try{return JSON.parse(localStorage.getItem(INV_KEY)||'[]');}catch(e){return[];} }
+  function invSave(a){ localStorage.setItem(INV_KEY, JSON.stringify(a.slice(-80))); }
+
+  function pushInvite(inv){
+    var arr=invLoad();
+    // no duplicate pending same battle+user
+    if(arr.some(function(x){ return x.id===inv.id && x.to===inv.to && x.status==='pending'; })) return;
+    arr.push(inv);
+    invSave(arr);
+    try{
+      if(typeof Notification!=='undefined' && Notification.permission==='granted'){
+        new Notification('Вас пригласили в баттл', { body: (inv.from||'')+' вызывает вас ('+(inv.mode==='1v1'?'1 на 1':'1×1×1')+')' });
+      }
+    }catch(e){}
+  }
+
+  function myPending(){
+    if(!current) return [];
+    return invLoad().filter(function(x){ return x.to===current && x.status==='pending'; });
+  }
+
+  // Hook createBattle if exists — monkey-patch after load
+  function wrapCreate(){
+    // Intercept start buttons by overriding global used in final pack
+    // We patch show flow: when battle created with status active immediately,
+    // change to: create invite pending for opponents, host waits.
+  }
+
+  // Overlay UI
+  function ensureOverlay(){
+    var d=document.getElementById('battleInviteOverlay');
+    if(d) return d;
+    d=document.createElement('div');
+    d.id='battleInviteOverlay';
+    d.style.cssText='display:none;position:fixed;inset:0;z-index:10060;background:rgba(8,10,24,.9);place-items:center;padding:20px;backdrop-filter:blur(6px)';
+    d.innerHTML='<div class="duel-invite-card" style="max-width:420px;width:100%;margin:auto;padding:22px;border-radius:18px;background:linear-gradient(160deg,#1a1030,#0d1b2a);border:2px solid #00f0ff;box-shadow:0 0 40px #00f0ff55;color:#fff;text-align:center">'+
+      '<div class="duel-invite-badge" style="display:inline-block;padding:4px 12px;border-radius:999px;background:#ff2d95;font-weight:700;margin-bottom:10px">⚡ БАТТЛ</div>'+
+      '<h2 style="margin:8px 0;color:#fff" id="biTitle">Вас пригласили в баттл</h2>'+
+      '<p id="biText" style="color:#cde"></p>'+
+      '<div class="row" style="justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap">'+
+        '<button type="button" class="go" id="biAccept">Принять</button>'+
+        '<button type="button" class="secondary" id="biDecline">Отклонить</button>'+
+      '</div></div>';
+    document.body.appendChild(d);
+    return d;
+  }
+
+  var _showing = null;
+
+  function showInvite(inv){
+    if(!inv || _showing===inv.id) return;
+    _showing=inv.id;
+    var d=ensureOverlay();
+    d.style.display='grid';
+    var mode = inv.mode==='1v1'?'1 на 1':'1 × 1 × 1 (каждый сам за себя)';
+    document.getElementById('biTitle').textContent='Вас пригласили в баттл';
+    document.getElementById('biText').innerHTML='Игрок <b>'+esc(inv.from)+'</b> вызывает вас на <b>'+esc(mode)+'</b>.'+
+      (inv.players&&inv.players.length?('<br><span style="opacity:.85">Участники: '+inv.players.map(esc).join(', ')+'</span>'):'')+
+      '<br><span style="opacity:.75">'+esc(String(inv.grade||8))+' класс · 10 раундов</span>';
+    document.getElementById('biAccept').onclick=function(){ acceptInvite(inv.id); };
+    document.getElementById('biDecline').onclick=function(){ declineInvite(inv.id); };
+  }
+
+  function hideOverlay(){
+    var d=document.getElementById('battleInviteOverlay');
+    if(d) d.style.display='none';
+    _showing=null;
+  }
+
+  function acceptInvite(id){
+    var arr=invLoad();
+    var inv=arr.find(function(x){return x.id===id;});
+    if(!inv){ hideOverlay(); return; }
+    inv.status='accepted';
+    invSave(arr);
+    // mark player accepted on battle
+    var st=load(K1)[inv.battleId]||load(K3)[inv.battleId];
+    if(st){
+      st.accepted=st.accepted||{};
+      st.accepted[current]=true;
+      // if all non-host accepted (or all players accepted), set active
+      var need=(st.players||[]).filter(function(p){return p!==st.host;});
+      var ok=need.every(function(p){return st.accepted[p];});
+      if(ok){
+        st.status='active';
+        st.roundStarted=Date.now();
+      } else {
+        st.status='waiting';
+      }
+      var key=st.mode==='1v1'?K1:K3;
+      var all=load(key); all[st.id]=st; save(key,all);
+      hideOverlay();
+      toast('Вы приняли баттл');
+      if(typeof window.openSoloBattle==='function') window.openSoloBattle(st.id);
+      else if(typeof window.renderRoom==='function') window.renderRoom(st.id);
+    } else {
+      hideOverlay();
+      toast('Баттл не найден (возможно устарел)');
+    }
+  }
+
+  function declineInvite(id){
+    var arr=invLoad();
+    var inv=arr.find(function(x){return x.id===id;});
+    if(inv){
+      inv.status='declined';
+      invSave(arr);
+      var st=load(K1)[inv.battleId]||load(K3)[inv.battleId];
+      if(st){
+        st.status='declined';
+        var key=st.mode==='1v1'?K1:K3;
+        var all=load(key); all[st.id]=st; save(key,all);
+      }
+    }
+    hideOverlay();
+    toast('Вызов отклонён');
+  }
+
+  // Banner inside app for pending invites
+  function paintBanner(){
+    if(!current) return;
+    var pend=myPending();
+    var bar=document.getElementById('battleInviteBanner');
+    if(!pend.length){
+      if(bar) bar.remove();
+      return;
+    }
+    // show first
+    var inv=pend[0];
+    if(!bar){
+      bar=document.createElement('div');
+      bar.id='battleInviteBanner';
+      bar.style.cssText='position:sticky;top:0;z-index:50;padding:10px 14px;background:linear-gradient(90deg,#7c3aed,#ff2d95);color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600';
+      var app=document.getElementById('app')||document.body;
+      app.insertBefore(bar, app.firstChild);
+    }
+    bar.innerHTML='⚡ Вас пригласили в баттл: <b>'+esc(inv.from)+'</b> · '+(inv.mode==='1v1'?'1 на 1':'1×1×1')+
+      ' <button type="button" class="secondary" id="bibOpen" style="margin-left:auto">Открыть</button>';
+    var b=document.getElementById('bibOpen');
+    if(b) b.onclick=function(){ showInvite(inv); };
+    // also popup if not showing
+    if(!_showing) showInvite(inv);
+  }
+
+  // Override create in solo-battles-final by intercepting storage writes... 
+  // Better: wrap sbStart after hub renders + provide global create with invites
+
+  window.createBattleWithInvites = function(mode, opps, grade){
+    if(!current){ toast('Сначала войди'); return null; }
+    opps=(opps||[]).filter(function(x){return x&&x!==current;});
+    opps=opps.filter(function(x,i,a){return a.indexOf(x)===i;});
+    var need=mode==='1v1'?1:2;
+    if(opps.length<need){ toast(mode==='1v1'?'Выбери соперника':'Выбери двух соперников'); return null; }
+    opps=opps.slice(0,need);
+    var players=[current].concat(opps);
+    var scores={}, times={}, accepted={};
+    accepted[current]=true;
+    players.forEach(function(p){ scores[p]=0; times[p]=0; });
+    var id='s'+Date.now()+Math.random().toString(36).slice(2,6);
+    function bank(g){
+      try{
+        if(typeof TB_BANK!=='undefined'&&TB_BANK.length) return TB_BANK;
+        if(typeof banks!=='undefined'&&banks[String(g)]) return banks[String(g)];
+      }catch(e){}
+      return [['2+2=?',4],['7+5=?',12],['9-3=?',6],['4*6=?',24],['15/3=?',5]];
+    }
+    function pickQ(g,n){
+      var b=bank(g), idx=b.map(function(_,i){return i;}), out=[];
+      for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+      for(var k=0;k<n;k++){var q=b[idx[k%idx.length]]; out.push({text:String(q[0]),answer:Number(q[1])});}
+      return out;
+    }
+    var st={
+      id:id, mode:mode, host:current, players:players, grade:Number(grade)||8,
+      status:'waiting', round:1, maxRounds:10, scores:scores, times:times,
+      questions:pickQ(grade,10), seconds:Number(grade)===7?45:120,
+      roundStarted:Date.now(), answered:{}, accepted:accepted, winner:null, created:Date.now()
+    };
+    var key=mode==='1v1'?K1:K3;
+    var all=load(key); all[id]=st; save(key,all);
+    opps.forEach(function(to){
+      pushInvite({
+        id:'inv-'+id+'-'+to,
+        battleId:id,
+        from:current,
+        to:to,
+        mode:mode,
+        grade:st.grade,
+        players:players,
+        status:'pending',
+        at:Date.now()
+      });
+    });
+    toast('Приглашения отправлены. Ожидаем принятия…');
+    return st;
+  };
+
+  // Patch hub start button when it appears
+  function hookHub(){
+    var btn=document.getElementById('sbStart');
+    if(!btn || btn._invHook) return;
+    btn._invHook=true;
+    btn.onclick=function(){
+      var g=Number((document.getElementById('sbGrade')||{}).value)||8;
+      var mode=window._sbMode||'1v1';
+      if(mode==='1v1'){
+        var o=(document.getElementById('sbO1')||{}).value;
+        var st=window.createBattleWithInvites('1v1',[o],g);
+        if(st && typeof window.openSoloBattle==='function'){
+          // host can open waiting room
+          window.openSoloBattle(st.id);
+        }
+      } else {
+        var a=(document.getElementById('sbO1')||{}).value;
+        var b=(document.getElementById('sbO2')||{}).value;
+        if(a===b){ toast('Нужны два разных соперника'); return; }
+        var st=window.createBattleWithInvites('ffa3',[a,b],g);
+        if(st && typeof window.openSoloBattle==='function') window.openSoloBattle(st.id);
+      }
+    };
+  }
+
+  // Request notification permission once
+  try{
+    if(typeof Notification!=='undefined' && Notification.permission==='default'){
+      setTimeout(function(){ try{ Notification.requestPermission(); }catch(e){} }, 3000);
+    }
+  }catch(e){}
+
+  setInterval(function(){ hookHub(); paintBanner(); }, 1000);
+
+  // Also poll when user is the invitee on any page
+  setInterval(function(){
+    if(!current) return;
+    var pend=myPending();
+    if(pend.length && !_showing) showInvite(pend[0]);
+  }, 2000);
+
+  console.log('Battle invite accept/decline ready');
+})();
+</script>
+
+
+<script id="battle-waiting-room-fix">
+(function(){
+  var K1='math_solo_1v1_v2', K3='math_solo_ffa3_v2';
+  function load(k){ try{return JSON.parse(localStorage.getItem(k)||'{}');}catch(e){return{};} }
+  var _open = window.openSoloBattle;
+  window.openSoloBattle = function(id){
+    var st=load(K1)[id]||load(K3)[id];
+    if(st && st.status==='waiting'){
+      var wrap=document.getElementById('battleWindow');
+      if(!wrap){
+        wrap=document.createElement('div');
+        wrap.id='battleWindow';
+        wrap.className='battle-window';
+        document.body.appendChild(wrap);
+      }
+      wrap.classList.remove('hidden');
+      document.body.style.overflow='hidden';
+      var acc=st.accepted||{};
+      var lines=(st.players||[]).map(function(p){
+        var ok=acc[p] || p===st.host;
+        return '<div>'+(ok?'✅':'⏳')+' '+p+(p===st.host?' (хост)':'')+'</div>';
+      }).join('');
+      wrap.innerHTML='<div class="battle-window-inner duel-ui"><div class="duel-hero"><h1>⏳ Ожидание</h1>'+
+        '<p style="color:#fff">Ждём, пока все примут приглашение</p></div>'+lines+
+        '<p class="muted" style="margin-top:12px;color:#a8c4e8">Соперникам показано: «Вас пригласили в баттл» → Принять / Отклонить</p>'+
+        '<button type="button" class="secondary" style="margin-top:14px" onclick="window.closeSoloBattle&&window.closeSoloBattle()">Свернуть</button>'+
+        '<button type="button" class="ghost" onclick="window.openSoloBattle(\''+id+'\')">Обновить</button></div>';
+      return;
+    }
+    if(typeof _open==='function') return _open(id);
+  };
+})();
+</script>
+
 </body></html>
