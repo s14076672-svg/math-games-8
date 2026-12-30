@@ -1038,6 +1038,13 @@ function enterApp(profile) {
   document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + (profile.otherSchool ? ('шк. '+profile.schoolNumber+' · ') : '') + profile.classGroup + ' · ' + profile.team;
   document.getElementById('rolepill').textContent = profile.grade === 7 ? '7 класс' : '8 класс';
   document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
+  // Баттлы доступны всем, включая Мопсика
+  const battlenav = document.querySelector('[data-page=battles]');
+  if (battlenav) battlenav.classList.remove('hidden');
+  if (profile.login === 'Mopsik') {
+    try { window._mopsikBattleAccess = true; } catch(e) {}
+  }
+
   const ten=document.getElementById('toureditnav'); if(ten) ten.classList.toggle('hidden', profile.login !== 'Mopsik');
   const nn=document.getElementById('notifnav'); if(nn) nn.classList.toggle('hidden', profile.login !== 'Mopsik');
   applyTheme();
@@ -7862,6 +7869,217 @@ function indQuiz(k){
   if (!install()) {
     var n=0, iv=setInterval(function(){ if(install()||++n>80) clearInterval(iv); }, 100);
   }
+})();
+</script>
+
+
+<script id="mopsik-battle-access">
+(function(){
+  // Локальные 1v1 дуэли (без Supabase) — для Мопсика и всех в РФ
+  var LOCAL_DUEL_KEY = 'math_local_duels_v1';
+  function ldLoad(){ try { return JSON.parse(localStorage.getItem(LOCAL_DUEL_KEY)||'{}'); } catch(e){ return {}; } }
+  function ldSave(m){ localStorage.setItem(LOCAL_DUEL_KEY, JSON.stringify(m)); }
+
+  function localCreateDuel(host, opponent, grade){
+    var id = 'ld' + Date.now() + Math.random().toString(36).slice(2,7);
+    var bank = [];
+    try {
+      if (typeof TB_BANK !== 'undefined' && TB_BANK.length) bank = TB_BANK;
+      else if (typeof banks !== 'undefined' && banks[String(grade)]) bank = banks[String(grade)];
+    } catch(e){}
+    if (!bank.length) bank = [['2+2=?',4],['5+3=?',8],['9-4=?',5]];
+    var qs = [];
+    var idx = bank.map(function(_,i){return i;});
+    for (var i=idx.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+    for (var k=0;k<10;k++){ var q=bank[idx[k%idx.length]]; qs.push({text:q[0], answer:Number(q[1])}); }
+    var scores = {}; scores[host]=0; scores[opponent]=0;
+    var state = {
+      id: id, host: host, opponent: opponent, grade: Number(grade)||8,
+      status: 'active', round: 1, maxRounds: 10, scores: scores,
+      questions: qs, seconds: Number(grade)===7 ? 30 : 360,
+      roundStarted: Date.now(), answered: {}, mode: 'local1v1', winner: null
+    };
+    var all = ldLoad(); all[id]=state; ldSave(all);
+    // also into duel cache if exists
+    try { if (typeof cache === 'object') cache[id]=state; } catch(e){}
+    return state;
+  }
+
+  function localGet(id){ return ldLoad()[id] || null; }
+  function localPut(s){ var all=ldLoad(); all[s.id]=s; ldSave(all); try{ if(typeof cache==='object') cache[s.id]=s; }catch(e){} return s; }
+
+  function localTimeLeft(s){
+    if (!s || s.status!=='active') return 0;
+    return Math.max(0, Math.floor((s.seconds||60) - (Date.now()-(s.roundStarted||Date.now()))/1000));
+  }
+
+  function localAdvance(s){
+    if (!s || s.status!=='active') return s;
+    var r = s.round||1;
+    var ans = (s.answered && s.answered[r]) || {};
+    var both = ans[s.host] && ans[s.opponent];
+    var timed = localTimeLeft(s)<=0;
+    if (!both && !timed) return s;
+    if (r >= (s.maxRounds||10)) {
+      s.status = 'finished';
+      var a = s.scores[s.host]||0, b = s.scores[s.opponent]||0;
+      s.winner = a===b ? (s.host+', '+s.opponent) : (a>b ? s.host : s.opponent);
+    } else {
+      s.round = r+1; s.roundStarted = Date.now();
+    }
+    return localPut(s);
+  }
+
+  window.localDuelSubmit = function(id, answer){
+    var s = localGet(id);
+    if (!s || s.status!=='active') return toast('Дуэль не активна');
+    if ([s.host,s.opponent].indexOf(current)<0) return toast('Ты не участник');
+    s = localAdvance(s);
+    if (s.status!=='active') { openLocalDuelRoom(id); return; }
+    var r = s.round;
+    s.answered = s.answered||{}; s.answered[r]=s.answered[r]||{};
+    if (s.answered[r][current]) return toast('Уже ответил в этом раунде');
+    var q = s.questions[r-1];
+    var ok = Number(answer)===Number(q.answer);
+    s.answered[r][current]=true;
+    if (ok) s.scores[current]=(s.scores[current]||0)+1;
+    localPut(s);
+    localAdvance(s);
+    toast(ok ? 'Верно! +1' : ('Неверно. Ответ: '+q.answer));
+    openLocalDuelRoom(id);
+  };
+
+  function openLocalDuelRoom(id){
+    window._localDuelId = id;
+    var s = localGet(id);
+    if (!s) return toast('Не найдено');
+    s = localAdvance(s);
+    var wrap = document.getElementById('battleWindow');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'battleWindow';
+      wrap.className = 'battle-window';
+      document.body.appendChild(wrap);
+    }
+    wrap.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    var scores = Object.keys(s.scores||{}).map(function(p){
+      return '<div class="duel-player"><span>'+esc(p)+(p===current?' (ты)':'')+'</span><strong>'+(s.scores[p]||0)+'</strong></div>';
+    }).join('');
+    if (s.status==='finished') {
+      wrap.innerHTML = '<div class="battle-window-inner duel-ui"><div class="duel-hero"><h1>🏁 Финиш</h1><p>Победитель: <b>'+esc(s.winner||'—')+'</b></p></div><div class="duel-score">'+scores+'</div><button class="secondary" onclick="window.closeLocalDuel()">Закрыть</button></div>';
+      return;
+    }
+    var q = s.questions[s.round-1]||{text:'—'};
+    var ans = (s.answered&&s.answered[s.round])||{};
+    var meDone = !!ans[current];
+    wrap.innerHTML = '<div class="battle-window-inner duel-ui">' +
+      '<div class="duel-hero"><span class="duel-tag">⚔ 1 на 1 · локально · '+s.grade+' кл.</span>' +
+      '<h1>Раунд '+s.round+'/10</h1><p class="duel-time" id="ldTimer">⏱ '+localTimeLeft(s)+' с</p></div>' +
+      '<div class="duel-score">'+scores+'</div>' +
+      '<div class="duel-question"><p style="font-size:16px">'+q.text+'</p></div>' +
+      (meDone ? '<p class="success">Ты ответил. Ждём соперника или таймер…</p>' :
+        '<div class="row" style="gap:8px;margin-top:10px"><input id="ldAnswer" type="number" placeholder="Ответ" style="max-width:160px">' +
+        '<button class="duel-primary" onclick="window.localDuelSubmit(window._localDuelId, document.getElementById(\'ldAnswer\').value)">Ответить</button></div>') +
+      '<button class="secondary" style="margin-top:12px" onclick="window.closeLocalDuel()">Свернуть</button></div>';
+  }
+  window.openLocalDuelRoom = openLocalDuelRoom;
+  window.closeLocalDuel = function(){
+    var w=document.getElementById('battleWindow');
+    if(w) w.classList.add('hidden');
+    document.body.style.overflow='';
+  };
+
+  setInterval(function(){
+    if (!window._localDuelId) return;
+    var s = localGet(window._localDuelId);
+    if (!s) return;
+    var prev = s.round+':'+s.status;
+    s = localAdvance(s);
+    var t = document.getElementById('ldTimer');
+    if (t) t.textContent = '⏱ '+localTimeLeft(s)+' с';
+    if (s.round+':'+s.status !== prev) openLocalDuelRoom(s.id);
+  }, 500);
+
+  // Hook create button: local path always works (esp. Mopsik)
+  function hookCreate(){
+    var btn = document.getElementById('duelCreate');
+    if (!btn || btn._localHooked) return;
+    btn._localHooked = true;
+    var prev = btn.onclick;
+    btn.onclick = async function(ev){
+      var opponent = (document.getElementById('duelOpp')||{}).value;
+      var g = Number((document.getElementById('duelGrade')||{}).value||8);
+      if (!opponent) { toast('Выбери соперника'); return; }
+      if (!current) { toast('Сначала войди'); return; }
+      // Mopsik and offline: always local
+      var useLocal = true;
+      if (useLocal) {
+        btn.disabled = true;
+        try {
+          var state = localCreateDuel(current, opponent, g);
+          toast('Локальный баттл создан (доступно Мопсику и всем без VPN)');
+          // list refresh
+          try { if (typeof updateBattlesListOnly==='function') updateBattlesListOnly(); } catch(e){}
+          injectLocalList();
+          openLocalDuelRoom(state.id);
+        } finally { btn.disabled = false; }
+        return;
+      }
+      if (typeof prev === 'function') return prev.call(this, ev);
+    };
+  }
+
+  function injectLocalList(){
+    var host = document.getElementById('duelMyList');
+    if (!host) return;
+    var all = ldLoad();
+    var mine = Object.values(all).filter(function(s){ return s.host===current || s.opponent===current; })
+      .sort(function(a,b){ return (b.roundStarted||0)-(a.roundStarted||0); });
+    var ffa = document.getElementById('ffaMyList');
+    var box = document.getElementById('localDuelList');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'localDuelList';
+      var h = document.createElement('h3');
+      h.id = 'localDuelHead';
+      h.style.margin = '12px 0 4px';
+      h.textContent = 'Локальные дуэли 1 на 1';
+      if (host.parentNode) {
+        host.parentNode.insertBefore(h, host.nextSibling);
+        host.parentNode.insertBefore(box, h.nextSibling);
+      }
+    }
+    box.innerHTML = mine.length ? mine.map(function(s){
+      var st = s.status||'';
+      return '<div class="battle-match"><div class="top"><div class="vs">'+esc(s.host)+' ⚔ '+esc(s.opponent)+'</div>' +
+        '<span class="battle-status '+st+'">'+st+'</span></div>' +
+        '<div class="meta">'+(s.scores[s.host]||0)+' : '+(s.scores[s.opponent]||0)+' · '+s.grade+' кл.</div>' +
+        '<button type="button" style="margin-top:8px" onclick="window.openLocalDuelRoom(\''+s.id+'\')">Открыть</button></div>';
+    }).join('') : '<p class="muted">Пока нет локальных дуэлей. Создай вызов выше — работает без облака (и у Мопсика).</p>';
+  }
+
+  setInterval(function(){
+    hookCreate();
+    if (document.getElementById('duelMyList') || document.querySelector('.battle-hub')) injectLocalList();
+    // always show battles button for Mopsik
+    if (current === 'Mopsik') {
+      var b = document.querySelector('[data-page=battles]');
+      if (b) { b.classList.remove('hidden'); b.disabled = false; }
+    }
+  }, 1000);
+
+  // Ensure page('battles') works for Mopsik even if cloud fails
+  var _p = window.page;
+  window.page = async function(name, btn){
+    var r = _p && _p.apply(this, arguments);
+    if (name === 'battles') {
+      setTimeout(function(){ hookCreate(); injectLocalList(); }, 200);
+    }
+    return r;
+  };
+
+  console.log('Mopsik + local battle access enabled');
 })();
 </script>
 
