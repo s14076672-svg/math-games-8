@@ -9940,283 +9940,6 @@ function indQuiz(k){
 </script>
 
 
-<style id="battles-design-v2">
-/* ===== Баттлы: нормальный читаемый аркадный дизайн ===== */
-.battle-hub{
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 8px 4px 40px;
-}
-.battle-hub .battle-hero{
-  background: linear-gradient(135deg, #12122a 0%, #1e1b4b 40%, #4c1d95 75%, #0e7490 100%) !important;
-  border: 1px solid rgba(165,180,252,.35) !important;
-  border-radius: 22px !important;
-  padding: 28px 24px !important;
-  box-shadow: 0 12px 40px rgba(76,29,149,.35), inset 0 1px 0 rgba(255,255,255,.08) !important;
-  text-shadow: none !important;
-}
-.battle-hub .battle-hero h1{
-  color: #f8fafc !important;
-  font-size: clamp(1.6rem, 4vw, 2.1rem) !important;
-  letter-spacing: .5px !important;
-  text-transform: none !important;
-  margin: 8px 0 10px !important;
-  text-shadow: 0 2px 12px rgba(0,0,0,.35) !important;
-}
-.battle-hub .battle-hero p{
-  color: #e2e8f0 !important;
-  opacity: 1 !important;
-  line-height: 1.55 !important;
-  max-width: 52ch;
-  text-shadow: none !important;
-  font-size: 15px !important;
-}
-.battle-hub .pill-soft{
-  display: inline-block;
-  background: rgba(255,255,255,.12) !important;
-  color: #c7d2fe !important;
-  border: 1px solid rgba(199,210,254,.35);
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.battle-grid{
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 18px 0;
-}
-@media(max-width:720px){
-  .battle-grid{ grid-template-columns: repeat(2, 1fr); }
-}
-.battle-card{
-  background: linear-gradient(165deg, #1e1b4b, #0f172a) !important;
-  border: 1px solid rgba(129,140,248,.35) !important;
-  border-radius: 16px !important;
-  padding: 16px 12px !important;
-  box-shadow: 0 6px 18px rgba(15,23,42,.25) !important;
-  transition: transform .2s ease, border-color .2s ease !important;
-}
-.battle-card:hover{
-  transform: translateY(-3px);
-  border-color: rgba(165,180,252,.7) !important;
-}
-.battle-card i{ font-size: 28px !important; margin-bottom: 6px; }
-.battle-card b{ color: #e0e7ff !important; text-shadow: none !important; font-size: 14px !important; }
-.battle-card span{ color: #94a3b8 !important; font-size: 12px !important; }
-
-.battle-create{
-  background: #0f172a !important;
-  border: 1px solid rgba(99,102,241,.35) !important;
-  border-radius: 18px !important;
-  padding: 20px 18px !important;
-  margin-top: 8px;
-  box-shadow: 0 8px 28px rgba(0,0,0,.2);
-}
-.battle-create h3{
-  color: #f1f5f9 !important;
-  margin: 0 0 12px !important;
-  font-size: 1.15rem;
-}
-.battle-create label{
-  color: #cbd5e1 !important;
-  font-size: 13px;
-  font-weight: 600;
-}
-.battle-create select,
-.battle-create input{
-  background: #1e293b !important;
-  color: #f8fafc !important;
-  border: 1px solid #475569 !important;
-  border-radius: 12px !important;
-  padding: 10px 12px !important;
-  width: 100%;
-}
-.battle-create .muted,
-#sbHint{
-  color: #94a3b8 !important;
-}
-
-.battle-create .go,
-#sbStart,
-#sbMode1,
-#sbMode3{
-  border: none !important;
-  border-radius: 14px !important;
-  padding: 12px 16px !important;
-  font-weight: 700 !important;
-  letter-spacing: .2px !important;
-  text-transform: none !important;
-  box-shadow: 0 4px 0 rgba(0,0,0,.25), 0 8px 20px rgba(79,70,229,.35) !important;
-  animation: none !important;
-  background-size: auto !important;
-}
-#sbMode1, .battle-create #sbMode1{
-  background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
-  color: #fff !important;
-}
-#sbMode3, .battle-create #sbMode3{
-  background: linear-gradient(135deg, #db2777, #7c3aed) !important;
-  color: #fff !important;
-}
-#sbStart, .battle-create #sbStart{
-  background: linear-gradient(135deg, #059669, #10b981) !important;
-  color: #fff !important;
-  font-size: 16px !important;
-}
-#sbMode1:hover, #sbMode3:hover, #sbStart:hover{
-  filter: brightness(1.06);
-}
-
-.battle-match{
-  background: linear-gradient(145deg, #1e293b, #0f172a) !important;
-  border: 1px solid rgba(100,116,139,.5) !important;
-  border-radius: 16px !important;
-  padding: 14px 16px !important;
-  margin: 10px 0 !important;
-  box-shadow: 0 4px 14px rgba(0,0,0,.18) !important;
-}
-.battle-match .vs{
-  color: #f1f5f9 !important;
-  font-weight: 700;
-  font-size: 15px;
-}
-.battle-match .meta{
-  color: #94a3b8 !important;
-  font-size: 13px;
-  margin-top: 4px;
-}
-.battle-status{
-  border-radius: 999px !important;
-  padding: 3px 10px !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-}
-.battle-status.active{
-  background: #059669 !important;
-  color: #ecfdf5 !important;
-  box-shadow: none !important;
-  animation: none !important;
-}
-.battle-status.waiting, .battle-status.pending{
-  background: #b45309 !important;
-  color: #fffbeb !important;
-  border: none !important;
-}
-.battle-status.finished{
-  background: #334155 !important;
-  color: #e2e8f0 !important;
-}
-.battle-status.declined{
-  background: #9f1239 !important;
-  color: #fff !important;
-}
-
-/* Комната боя */
-.battle-window{
-  background: radial-gradient(ellipse at top, #1e1b4b 0%, #020617 55%) !important;
-}
-.battle-window-inner.duel-ui,
-.duel-ui{
-  max-width: 720px !important;
-}
-.duel-ui .duel-hero{
-  background: linear-gradient(135deg, #1e1b4b, #312e81 50%, #4c1d95) !important;
-  border: 1px solid rgba(165,180,252,.4) !important;
-  border-radius: 20px !important;
-  padding: 22px 20px !important;
-  box-shadow: 0 10px 32px rgba(0,0,0,.35) !important;
-}
-.duel-ui .duel-hero h1{
-  color: #f8fafc !important;
-  text-shadow: none !important;
-  font-size: 1.5rem !important;
-}
-.duel-ui .duel-tag{
-  display: inline-block;
-  background: rgba(255,255,255,.12);
-  color: #c7d2fe;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 650;
-}
-.duel-ui .duel-time{
-  color: #67e8f9 !important;
-  font-size: 1.25rem !important;
-  font-weight: 700 !important;
-  text-shadow: 0 0 12px rgba(34,211,238,.35) !important;
-}
-.duel-ui .duel-score{
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  margin: 16px 0;
-}
-.duel-ui .duel-player{
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: 12px;
-  color: #e2e8f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.duel-ui .duel-player strong{
-  color: #a5b4fc;
-  font-size: 1.2rem;
-}
-.duel-ui .duel-question{
-  background: #0f172a !important;
-  border: 1px solid #334155 !important;
-  border-radius: 16px !important;
-  padding: 18px 16px !important;
-  color: #f8fafc !important;
-  font-size: 17px !important;
-  line-height: 1.5 !important;
-}
-.duel-ui .duel-primary{
-  background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 12px !important;
-  padding: 12px 18px !important;
-  font-weight: 700 !important;
-  box-shadow: 0 4px 14px rgba(79,70,229,.4) !important;
-  animation: none !important;
-}
-.duel-ui input[type=number],
-.duel-ui input[type=text]{
-  background: #1e293b !important;
-  color: #f8fafc !important;
-  border: 1px solid #475569 !important;
-  border-radius: 12px !important;
-  padding: 12px !important;
-}
-
-/* Оверлей приглашения */
-#battleInviteOverlay .duel-invite-card{
-  background: linear-gradient(165deg, #1e1b4b, #0f172a) !important;
-  border: 1px solid rgba(165,180,252,.5) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 20px 50px rgba(0,0,0,.5) !important;
-}
-#battleInviteBanner{
-  background: linear-gradient(90deg, #4f46e5, #7c3aed) !important;
-  border-bottom: 1px solid rgba(255,255,255,.15);
-}
-
-.battle-hub h3{
-  color: #c7d2fe !important;
-  font-size: 1.05rem;
-  margin-top: 22px;
-}
-</style>
-
-
 <script id="battle-hard-bank-and-wait">
 (function(){
   var BANK7 = [["Сумма 1+2+…+5 равна?", 15], ["Сумма 1+2+…+6 равна?", 21], ["Сумма 1+2+…+7 равна?", 28], ["Сумма 1+2+…+8 равна?", 36], ["Сумма 1+2+…+9 равна?", 45], ["Сумма 1+2+…+10 равна?", 55], ["Сумма 1+2+…+11 равна?", 66], ["Сумма 1+2+…+12 равна?", 78], ["Сумма 1+2+…+13 равна?", 91], ["Сумма 1+2+…+14 равна?", 105], ["Сумма 1+2+…+15 равна?", 120], ["Сумма 1+2+…+16 равна?", 136], ["Сумма 1+2+…+17 равна?", 153], ["Сумма 1+2+…+18 равна?", 171], ["Сумма 1+2+…+19 равна?", 190], ["Сумма 1+2+…+20 равна?", 210], ["Сумма 1+2+…+21 равна?", 231], ["Сумма 1+2+…+22 равна?", 253], ["Сумма 1+2+…+23 равна?", 276], ["Сумма 1+2+…+24 равна?", 300], ["Сумма 1+2+…+25 равна?", 325], ["Сумма 1+2+…+26 равна?", 351], ["Сумма 1+2+…+27 равна?", 378], ["Сумма 1+2+…+28 равна?", 406], ["Сумма 1+2+…+29 равна?", 435], ["Сумма 1+2+…+30 равна?", 465], ["Сумма 1+2+…+31 равна?", 496], ["Сумма 1+2+…+32 равна?", 528], ["Сумма 1+2+…+33 равна?", 561], ["Сумма 1+2+…+34 равна?", 595], ["Сумма 1+2+…+35 равна?", 630], ["Сумма 1+2+…+36 равна?", 666], ["Сумма 1+2+…+37 равна?", 703], ["Сумма 1+2+…+38 равна?", 741], ["Сумма 1+2+…+39 равна?", 780], ["Сумма 1+2+…+40 равна?", 820], ["Сумма 1+2+…+41 равна?", 861], ["Сумма 1+2+…+42 равна?", 903], ["Сумма 1+2+…+43 равна?", 946], ["Сумма 1+2+…+44 равна?", 990], ["Сумма первых 3 нечётных чисел?", 9], ["Сумма первых 4 нечётных чисел?", 16], ["Сумма первых 5 нечётных чисел?", 25], ["Сумма первых 6 нечётных чисел?", 36], ["Сумма первых 7 нечётных чисел?", 49], ["Сумма первых 8 нечётных чисел?", 64], ["Сумма первых 9 нечётных чисел?", 81], ["Сумма первых 10 нечётных чисел?", 100], ["Сумма первых 11 нечётных чисел?", 121], ["Сумма первых 12 нечётных чисел?", 144], ["Сумма первых 13 нечётных чисел?", 169], ["Сумма первых 14 нечётных чисел?", 196], ["Сумма первых 15 нечётных чисел?", 225], ["Сумма первых 16 нечётных чисел?", 256], ["Сумма первых 17 нечётных чисел?", 289], ["Сумма первых 18 нечётных чисел?", 324], ["Сумма первых 19 нечётных чисел?", 361], ["Сумма первых 20 нечётных чисел?", 400], ["Сумма первых 21 нечётных чисел?", 441], ["Сумма первых 22 нечётных чисел?", 484], ["Сумма первых 23 нечётных чисел?", 529], ["Сумма первых 24 нечётных чисел?", 576], ["Сумма первых 25 нечётных чисел?", 625], ["Сумма первых 26 нечётных чисел?", 676], ["Сумма первых 27 нечётных чисел?", 729], ["Сумма первых 28 нечётных чисел?", 784], ["Сумма первых 29 нечётных чисел?", 841], ["НОД(12,18) = ?", 6], ["НОК(12,18) = ?", 36], ["НОД(15,25) = ?", 5], ["НОК(15,25) = ?", 75], ["НОД(24,36) = ?", 12], ["НОК(24,36) = ?", 72], ["НОД(20,30) = ?", 10], ["НОК(20,30) = ?", 60], ["НОД(14,21) = ?", 7], ["НОК(14,21) = ?", 42], ["НОД(16,24) = ?", 8], ["НОК(16,24) = ?", 48], ["НОД(9,12) = ?", 3], ["НОК(9,12) = ?", 36], ["НОД(8,12) = ?", 4], ["НОК(8,12) = ?", 24], ["НОД(10,15) = ?", 5], ["НОК(10,15) = ?", 30], ["НОД(18,27) = ?", 9], ["НОК(18,27) = ?", 54], ["НОД(21,28) = ?", 7], ["НОК(21,28) = ?", 84], ["НОД(33,22) = ?", 11], ["НОК(33,22) = ?", 66], ["Остаток от деления 31 на 3?", 1], ["Остаток от деления 34 на 3?", 1], ["Остаток от деления 37 на 3?", 1], ["Остаток от деления 40 на 3?", 1], ["Остаток от деления 43 на 3?", 1], ["Остаток от деления 46 на 3?", 1], ["Остаток от деления 49 на 3?", 1], ["Остаток от деления 52 на 3?", 1], ["Остаток от деления 55 на 3?", 1], ["Остаток от деления 58 на 3?", 1], ["Остаток от деления 61 на 3?", 1], ["Остаток от деления 64 на 3?", 1], ["Остаток от деления 67 на 3?", 1], ["Остаток от деления 70 на 3?", 1], ["Остаток от деления 73 на 3?", 1], ["Остаток от деления 76 на 3?", 1], ["Остаток от деления 79 на 3?", 1], ["Остаток от деления 82 на 3?", 1], ["Остаток от деления 85 на 3?", 1], ["Остаток от деления 88 на 3?", 1], ["Остаток от деления 91 на 3?", 1], ["Остаток от деления 94 на 3?", 1], ["Остаток от деления 97 на 3?", 1], ["Остаток от деления 100 на 3?", 1], ["Остаток от деления 103 на 3?", 1], ["Остаток от деления 106 на 3?", 1], ["Остаток от деления 109 на 3?", 1], ["Остаток от деления 112 на 3?", 1], ["Остаток от деления 115 на 3?", 1], ["Остаток от деления 118 на 3?", 1], ["Остаток от деления 121 на 3?", 1], ["Остаток от деления 124 на 3?", 1], ["Остаток от деления 127 на 3?", 1], ["Остаток от деления 130 на 3?", 1], ["Остаток от деления 133 на 3?", 1], ["Остаток от деления 136 на 3?", 1], ["Остаток от деления 139 на 3?", 1], ["Остаток от деления 142 на 3?", 1], ["Остаток от деления 145 на 3?", 1], ["Остаток от деления 148 на 3?", 1], ["Остаток от деления 151 на 3?", 1], ["Остаток от деления 154 на 3?", 1], ["Остаток от деления 157 на 3?", 1], ["Остаток от деления 160 на 3?", 1], ["Остаток от деления 163 на 3?", 1], ["Остаток от деления 166 на 3?", 1], ["Остаток от деления 169 на 3?", 1], ["Остаток от деления 172 на 3?", 1], ["Остаток от деления 175 на 3?", 1], ["Остаток от деления 178 на 3?", 1], ["Катеты 3 и 4. Гипотенуза?", 5], ["Катеты 5 и 12. Гипотенуза?", 13], ["Катеты 6 и 8. Гипотенуза?", 10], ["Катеты 7 и 24. Гипотенуза?", 25], ["Катеты 8 и 15. Гипотенуза?", 17], ["Катеты 9 и 12. Гипотенуза?", 15], ["Катеты 20 и 21. Гипотенуза?", 29], ["Сколько диагоналей у выпуклого 4-угольника?", 2], ["Сколько диагоналей у выпуклого 5-угольника?", 5], ["Сколько диагоналей у выпуклого 6-угольника?", 9], ["Сколько диагоналей у выпуклого 7-угольника?", 14], ["Сколько диагоналей у выпуклого 8-угольника?", 20], ["Сколько диагоналей у выпуклого 9-угольника?", 27], ["Сколько диагоналей у выпуклого 10-угольника?", 35], ["Сколько диагоналей у выпуклого 11-угольника?", 44], ["Сколько диагоналей у выпуклого 12-угольника?", 54], ["Сколько диагоналей у выпуклого 13-угольника?", 65], ["Сколько диагоналей у выпуклого 14-угольника?", 77], ["Сколько диагоналей у выпуклого 15-угольника?", 90], ["Сколько диагоналей у выпуклого 16-угольника?", 104], ["Сколько диагоналей у выпуклого 17-угольника?", 119], ["Сколько диагоналей у выпуклого 18-угольника?", 135], ["Сколько диагоналей у выпуклого 19-угольника?", 152], ["Сколько диагоналей у выпуклого 20-угольника?", 170], ["Сколько диагоналей у выпуклого 21-угольника?", 189], ["Сколько рукопожатий между 4 людьми?", 6], ["Сколько рукопожатий между 5 людьми?", 10], ["Сколько рукопожатий между 6 людьми?", 15], ["Сколько рукопожатий между 7 людьми?", 21], ["Сколько рукопожатий между 8 людьми?", 28], ["Сколько рукопожатий между 9 людьми?", 36], ["Сколько рукопожатий между 10 людьми?", 45], ["Сколько рукопожатий между 11 людьми?", 55], ["Сколько рукопожатий между 12 людьми?", 66], ["Сколько рукопожатий между 13 людьми?", 78], ["Сколько рукопожатий между 14 людьми?", 91], ["Сколько рукопожатий между 15 людьми?", 105], ["10% от 80 = ?", 8], ["25% от 60 = ?", 15], ["20% от 150 = ?", 30], ["15% от 200 = ?", 30], ["5% от 240 = ?", 12], ["12% от 250 = ?", 30], ["20 голов, 56 ног (куры и кролики). Кроликов?", 8], ["30 голов, 80 ног (куры и кролики). Кроликов?", 10], ["25 голов, 70 ног (куры и кролики). Кроликов?", 10], ["40 голов, 110 ног (куры и кролики). Кроликов?", 15], ["15 голов, 40 ног (куры и кролики). Кроликов?", 5], ["Последняя цифра 2^5?", 2], ["Последняя цифра 3^5?", 3], ["Последняя цифра 2^6?", 4], ["Последняя цифра 3^6?", 9], ["Последняя цифра 2^7?", 8], ["Последняя цифра 3^7?", 7], ["Последняя цифра 2^8?", 6], ["Последняя цифра 3^8?", 1], ["Последняя цифра 2^9?", 2], ["Последняя цифра 3^9?", 3], ["Последняя цифра 2^10?", 4], ["Последняя цифра 3^10?", 9], ["Последняя цифра 2^11?", 8], ["Последняя цифра 3^11?", 7], ["Последняя цифра 2^12?", 6], ["Последняя цифра 3^12?", 1], ["Последняя цифра 2^13?", 2], ["Последняя цифра 3^13?", 3], ["Последняя цифра 2^14?", 4], ["Последняя цифра 3^14?", 9], ["Последняя цифра 2^15?", 8], ["Последняя цифра 3^15?", 7], ["Углы треугольника 50° и 60°. Третий (градусы)?", 70], ["Углы треугольника 40° и 70°. Третий (градусы)?", 70], ["Углы треугольника 30° и 80°. Третий (градусы)?", 70], ["Углы треугольника 20° и 90°. Третий (градусы)?", 70], ["Углы треугольника 55° и 55°. Третий (градусы)?", 70], ["Углы треугольника 45° и 45°. Третий (градусы)?", 90], ["Площадь треугольника: основание 10, высота 6?", 30], ["Площадь треугольника: основание 12, высота 5?", 30], ["Площадь треугольника: основание 8, высота 9?", 36], ["Площадь треугольника: основание 14, высота 4?", 28], ["Площадь треугольника: основание 16, высота 7?", 56], ["Площадь квадрата со стороной 5?", 25], ["Площадь квадрата со стороной 6?", 36], ["Площадь квадрата со стороной 7?", 49], ["Площадь квадрата со стороной 8?", 64], ["Площадь квадрата со стороной 9?", 81], ["Площадь квадрата со стороной 10?", 100], ["Площадь квадрата со стороной 11?", 121], ["Площадь квадрата со стороной 12?", 144], ["Площадь квадрата со стороной 13?", 169], ["Площадь квадрата со стороной 14?", 196], ["Площадь квадрата со стороной 15?", 225], ["Способов выбрать 2 из 8?", 28], ["Способов выбрать 2 из 9?", 36], ["Способов выбрать 2 из 10?", 45], ["Способов выбрать 3 из 7?", 35], ["Способов выбрать 3 из 8?", 56], ["Способов выбрать 3 из 6?", 20], ["Способов выбрать 3 из 10?", 120], ["Меньшая цифра 1, разность 1, перестановка +9. Число?", 12], ["Меньшая цифра 1, разность 2, перестановка +18. Число?", 13], ["Меньшая цифра 1, разность 3, перестановка +27. Число?", 14], ["Меньшая цифра 1, разность 4, перестановка +36. Число?", 15], ["Меньшая цифра 1, разность 5, перестановка +45. Число?", 16], ["Меньшая цифра 1, разность 6, перестановка +54. Число?", 17], ["Меньшая цифра 1, разность 7, перестановка +63. Число?", 18], ["Меньшая цифра 1, разность 8, перестановка +72. Число?", 19], ["Меньшая цифра 2, разность 1, перестановка +9. Число?", 23], ["Меньшая цифра 2, разность 2, перестановка +18. Число?", 24]];
@@ -10390,5 +10113,363 @@ function indQuiz(k){
   console.log('Wait-all + invites OK');
 })();
 </script>
+
+
+<style id="battles-light-design">
+/* ===== Баттлы: светлый бело-синий дизайн как у сайта ===== */
+.battle-hub{
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 4px 36px;
+  color: #1e3a5f !important;
+  background: transparent !important;
+}
+.battle-hub .battle-hero,
+.team-battle-hub .battle-hero,
+.team-hero{
+  background: linear-gradient(135deg, #eef4ff 0%, #e0eaff 45%, #d6e4ff 100%) !important;
+  border: 1px solid #c5d4f5 !important;
+  border-radius: 20px !important;
+  padding: 26px 22px !important;
+  box-shadow: 0 8px 24px rgba(48,79,197,.08) !important;
+  color: #1a2b4a !important;
+  text-shadow: none !important;
+}
+.battle-hub .battle-hero h1,
+.team-battle-hub .battle-hero h1,
+.team-hero h1{
+  color: #243b6b !important;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-size: clamp(1.5rem, 3.5vw, 2rem) !important;
+  margin: 8px 0 10px !important;
+}
+.battle-hub .battle-hero p,
+.team-battle-hub .battle-hero p,
+.battle-hub .battle-hero .muted,
+.team-hero p,
+.team-hero .muted{
+  color: #3d5a80 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  line-height: 1.55 !important;
+  font-size: 15px !important;
+}
+.battle-hub .pill-soft,
+.team-battle-hub .pill-soft{
+  background: #fff !important;
+  color: #304fc5 !important;
+  border: 1px solid #c5d4f5 !important;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.battle-grid{
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+@media(max-width:720px){
+  .battle-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+.battle-card{
+  background: #ffffff !important;
+  border: 1px solid #d7e0f5 !important;
+  border-radius: 16px !important;
+  padding: 16px 12px !important;
+  box-shadow: 0 4px 14px rgba(48,79,197,.06) !important;
+  color: #1e3a5f !important;
+  text-align: center;
+}
+.battle-card:hover{
+  transform: translateY(-2px);
+  border-color: #a8baf0 !important;
+  box-shadow: 0 8px 20px rgba(48,79,197,.1) !important;
+}
+.battle-card i{ font-size: 28px !important; }
+.battle-card b{
+  color: #243b6b !important;
+  text-shadow: none !important;
+  font-size: 14px !important;
+  display: block;
+}
+.battle-card span{
+  color: #5a6f96 !important;
+  font-size: 12px !important;
+}
+
+.battle-create,
+.arcade-create{
+  background: #ffffff !important;
+  border: 1px solid #d7e0f5 !important;
+  border-radius: 18px !important;
+  padding: 20px 18px !important;
+  box-shadow: 0 6px 18px rgba(48,79,197,.06) !important;
+  color: #1e3a5f !important;
+}
+.battle-create h3{
+  color: #243b6b !important;
+  margin: 0 0 12px !important;
+}
+.battle-create label{
+  color: #3d5a80 !important;
+  font-size: 13px;
+  font-weight: 650;
+}
+.battle-create select,
+.battle-create input,
+.battle-hub select,
+.battle-hub input,
+.team-battle-hub select,
+.team-battle-hub input{
+  background: #f7f9fc !important;
+  color: #1a2b4a !important;
+  border: 1px solid #cfd9ee !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+}
+.battle-create .muted,
+#sbHint,
+.battle-hub .muted,
+.team-battle-hub .muted{
+  color: #5a6f96 !important;
+}
+
+.battle-create .go,
+#sbStart, #sbMode1, #sbMode3,
+.battle-hub .go,
+.duel-ui .duel-primary{
+  background: linear-gradient(135deg, #3b5bdb, #4c6ef5) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(59,91,219,.25) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  animation: none !important;
+  background-size: auto !important;
+}
+#sbMode3{
+  background: linear-gradient(135deg, #364fc7, #5c7cfa) !important;
+}
+#sbStart{
+  background: linear-gradient(135deg, #2f9e44, #40c057) !important;
+  box-shadow: 0 4px 12px rgba(47,158,68,.25) !important;
+}
+.battle-create .secondary,
+.duel-ui .secondary{
+  background: #eef3ff !important;
+  color: #304fc5 !important;
+  border: 1px solid #c5d4f5 !important;
+}
+
+.battle-match{
+  background: #ffffff !important;
+  border: 1px solid #d7e0f5 !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  margin: 10px 0 !important;
+  box-shadow: 0 3px 12px rgba(48,79,197,.05) !important;
+  color: #1e3a5f !important;
+}
+.battle-match .vs{
+  color: #243b6b !important;
+  font-weight: 700;
+}
+.battle-match .meta{
+  color: #5a6f96 !important;
+  font-size: 13px;
+}
+.battle-status{
+  border-radius: 999px !important;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+}
+.battle-status.active{
+  background: #d3f9d8 !important;
+  color: #2b8a3e !important;
+}
+.battle-status.waiting,
+.battle-status.pending{
+  background: #fff3bf !important;
+  color: #e67700 !important;
+}
+.battle-status.finished{
+  background: #e9ecef !important;
+  color: #495057 !important;
+}
+.battle-status.declined{
+  background: #ffe3e3 !important;
+  color: #c92a2a !important;
+}
+
+/* Комната боя — светлая */
+.battle-window{
+  background: #f4f6fb !important;
+}
+.battle-window-inner,
+.battle-window-inner.duel-ui,
+.duel-ui{
+  color: #1e3a5f !important;
+}
+.duel-ui .duel-hero,
+#teamBattleWindow .duel-hero{
+  background: linear-gradient(135deg, #eef4ff, #e0eaff) !important;
+  border: 1px solid #c5d4f5 !important;
+  border-radius: 18px !important;
+  padding: 20px !important;
+  box-shadow: 0 6px 18px rgba(48,79,197,.08) !important;
+  color: #1a2b4a !important;
+}
+.duel-ui .duel-hero h1,
+.duel-ui .duel-hero h2,
+.duel-ui .duel-hero p,
+.duel-ui .duel-hero span{
+  color: #243b6b !important;
+  text-shadow: none !important;
+}
+.duel-ui .duel-tag{
+  background: #fff !important;
+  color: #304fc5 !important;
+  border: 1px solid #c5d4f5;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.duel-ui .duel-time{
+  color: #1c7ed6 !important;
+  text-shadow: none !important;
+  font-weight: 800 !important;
+  font-size: 1.25rem !important;
+}
+.duel-ui .duel-score{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.duel-ui .duel-player{
+  background: #ffffff !important;
+  border: 1px solid #d7e0f5 !important;
+  border-radius: 14px;
+  padding: 12px;
+  color: #1e3a5f !important;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.duel-ui .duel-player strong{
+  color: #304fc5 !important;
+  font-size: 1.15rem;
+}
+.duel-ui .duel-question{
+  background: #ffffff !important;
+  border: 1px solid #d7e0f5 !important;
+  border-radius: 16px !important;
+  padding: 18px 16px !important;
+  color: #1a2b4a !important;
+  font-size: 17px !important;
+  line-height: 1.5 !important;
+}
+.duel-ui .duel-question p,
+.duel-ui .duel-question b,
+.duel-ui .duel-question span{
+  color: #1a2b4a !important;
+}
+.duel-ui .muted{
+  color: #5a6f96 !important;
+}
+.duel-ui input[type=number],
+.duel-ui input[type=text],
+.duel-ui textarea{
+  background: #ffffff !important;
+  color: #1a2b4a !important;
+  border: 1px solid #cfd9ee !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+}
+.duel-ui .success{ color: #2b8a3e !important; }
+
+/* Оверлей приглашения — светлый */
+#battleInviteOverlay,
+#battleInviteOverlay2{
+  background: rgba(244,246,251,.92) !important;
+}
+#battleInviteOverlay .duel-invite-card,
+#battleInviteOverlay2 > div{
+  background: #ffffff !important;
+  border: 1px solid #c5d4f5 !important;
+  color: #1e3a5f !important;
+  box-shadow: 0 16px 40px rgba(48,79,197,.12) !important;
+}
+#battleInviteOverlay h2,
+#biTitle, #biTitle2, #biT{
+  color: #243b6b !important;
+}
+#biText, #biText2, #biP{
+  color: #3d5a80 !important;
+}
+#battleInviteBanner{
+  background: linear-gradient(90deg, #3b5bdb, #4c6ef5) !important;
+  color: #fff !important;
+}
+
+/* Отключаем чёрный неон с прошлых стилей внутри баттлов */
+.battle-hub .battle-card b,
+.arcade-solo-hub .battle-card b{
+  color: #243b6b !important;
+  text-shadow: none !important;
+}
+.battle-hub h3{
+  color: #243b6b !important;
+}
+
+/* Тёмная тема сайта: чуть темнее, но читаемо */
+[data-theme="dark"] .battle-hub .battle-hero,
+[data-theme="dark"] .duel-ui .duel-hero{
+  background: linear-gradient(135deg, #1e293b, #243b55) !important;
+  border-color: #3b4d6b !important;
+}
+[data-theme="dark"] .battle-hub .battle-hero h1,
+[data-theme="dark"] .duel-ui .duel-hero h1,
+[data-theme="dark"] .battle-card b,
+[data-theme="dark"] .battle-match .vs{
+  color: #93c5fd !important;
+}
+[data-theme="dark"] .battle-card,
+[data-theme="dark"] .battle-create,
+[data-theme="dark"] .battle-match,
+[data-theme="dark"] .duel-ui .duel-question,
+[data-theme="dark"] .duel-ui .duel-player{
+  background: #1e293b !important;
+  border-color: #3b4d6b !important;
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .battle-hub .battle-hero p,
+[data-theme="dark"] .battle-card span,
+[data-theme="dark"] .battle-match .meta,
+[data-theme="dark"] .duel-ui .muted{
+  color: #a8c4e0 !important;
+}
+[data-theme="dark"] .battle-window{
+  background: #0f172a !important;
+}
+[data-theme="dark"] .duel-ui input{
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border-color: #475569 !important;
+}
+</style>
 
 </body></html>
