@@ -221,14 +221,14 @@ button, .filelabel { min-height: 44px; }
 #content{animation:pageIn .38s cubic-bezier(.22,1,.36,1) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 .nav button{transition:background .25s ease,color .25s ease,transform .2s ease}
-.nav button:hover{transform:translateX(3px)}
+.nav button:hover{background:#edf1ff}
 button, .topic-tab, .filelabel, .gc, .item, .mg-post, .review-card{
   transition: transform .22s ease, box-shadow .22s ease, filter .2s ease, background .25s ease, border-color .25s ease, opacity .25s ease;
 }
 button:active:not(:disabled){transform:scale(.97)}
 .item, .mg-post, .review-card{animation:pageIn .4s cubic-bezier(.22,1,.36,1) both}
 .topic-tab{transition:background .25s,color .25s,transform .2s}
-.topic-tab:hover{transform:translateY(-2px)}
+.topic-tab:hover{filter:brightness(1.03)}
 .battle-hub{animation:pageIn .4s cubic-bezier(.22,1,.36,1) both}
 .battle-hero{
   border-radius:22px;padding:22px 24px;margin:0 0 18px;
@@ -241,7 +241,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .battle-hero .pill-soft{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:#ffffff22;padding:5px 10px;border-radius:99px}
 .battle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 20px}
 .battle-card{border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;background:var(--card);animation:up .5s both;transition:transform .25s ease, box-shadow .25s ease}
-.battle-card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #7c3aed22}
+.battle-card:hover{box-shadow:0 12px 28px #7c3aed22}
 .battle-card i{font-size:32px;display:block;font-style:normal;margin-bottom:6px}
 .battle-card b{display:block;font-size:14px}
 .battle-card span{font-size:12px;color:var(--muted)}
@@ -255,7 +255,7 @@ button:active:not(:disabled){transform:scale(.97)}
 .battle-create .go{width:100%;margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#5b21b6,#7c3aed);font-size:15px;box-shadow:0 8px 20px #7c3aed44;border:0;color:#fff;font-weight:700;cursor:pointer}
 .battle-create .go:hover{filter:brightness(1.08)}
 .battle-match{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;background:var(--card);animation:up .5s both;transition:transform .22s, box-shadow .22s, border-color .22s}
-.battle-match:hover{transform:translateY(-3px);box-shadow:0 10px 24px #24345b12;border-color:#c7d2fe}
+.battle-match:hover{box-shadow:0 10px 24px #24345b12;border-color:#c7d2fe}
 .battle-match .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .battle-match .vs{font-weight:800;font-size:15px}
 .battle-match .meta{font-size:13px;color:var(--muted);margin:6px 0 10px}
@@ -315,7 +315,7 @@ button:active:not(:disabled){transform:scale(.97)}
 <section id="login" class="card login">
 <div class="news" role="note" aria-label="📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik."><div><span>📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik.</span><span aria-hidden="true">📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik.</span></div></div>
 <style>.news{width:100%;box-sizing:border-box;overflow:hidden;background:#000;color:#fff;border-radius:16px;padding:18px 0;margin:0 0 18px;font-weight:800;font-size:19px;white-space:nowrap;box-shadow:0 0 22px #7c3aed80}
-.news>div{display:inline-flex;animation:run 24s linear infinite}.news span{padding-right:80px}.news:hover>div{animation-play-state:paused}
+.news>div{display:inline-flex;animation:run 24s linear infinite}.news span{padding-right:80px}/* news hover pause removed — caused jank */
 @keyframes run{to{transform:translateX(-50%)}}</style>
 
  <div class="pill">УЧЕБНАЯ ПЛАТФОРМА · 7–8 КЛАСС</div>
@@ -328,6 +328,14 @@ button:active:not(:disabled){transform:scale(.97)}
   <div id="loginerr" class="muted" style="margin-top:10px"></div>
   <div class="about"><b>🎓 Что мы здесь делаем</b><p>Готовимся к математическим играм среди 7 и 8 классов: разбираем теорию, решаем задачи с подсказками и задачу дня, тренируемся в играх и собираем команды.</p>
   <div class="key">🔑 Логин и пароль спрашивайте у своих классных руководителей. Они выданы 30.12.2026.</div></div>
+  <p class="muted" style="margin-top:14px;font-size:12px;opacity:.72;line-height:1.45">Если отправка решений или синхронизация команд не срабатывает, попробуйте включить VPN — иногда облако недоступно без него.</p>
+  <div class="mg-login-footer" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#4263eb,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0">M</div>
+    <div style="font-size:12px;line-height:1.4;color:var(--muted)">
+      <b style="color:var(--ink)">Math Games 7–8</b><br>
+      2026–2027 · Все права защищены ©
+    </div>
+  </div>
  </div>
  <div id="stepSchool" class="hidden">
   <div class="pill" style="margin-bottom:10px">ДРУГАЯ ШКОЛА</div>
@@ -402,6 +410,7 @@ button:active:not(:disabled){transform:scale(.97)}
    <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка</button>
    <button id="toureditnav" data-page="touredit" onclick="page('touredit',this)" class="hidden">▦ Изменить таблицу</button>
    <button id="notifnav" data-page="notifadmin" onclick="page('notifadmin',this)" class="hidden">🔔 Уведомления</button>
+   <button id="glavkomnav" data-page="glavkom" onclick="page('glavkom',this)" class="hidden">🛡 Главком · баги</button>
   </nav>
   <main class="card content" id="content"></main>
  </div>
@@ -737,19 +746,66 @@ function addMemberToTeam(cg, teamName, login, displayName) {
     saveTeamsStore(st);
   }
 }
-// Команды хранятся ТОЛЬКО на этом сайте (localStorage браузера).
-// Supabase в России часто недоступен — облако для команд отключено.
+// Команды: localStorage + облако Supabase (если доступно). Без VPN облако может не отвечать.
 async function teamsCloudReady() {
-  return true; // no-op: без облака
+  try {
+    if (!sbAccessToken) await sbAuthAnonymous();
+    return !!sbAccessToken;
+  } catch (e) { return false; }
+}
+function mergeTeamMembers(localMembers, remoteMembers) {
+  const merged = new Map();
+  for (const m of (localMembers || [])) {
+    if (m && m.login) merged.set(m.login, m);
+  }
+  for (const m of (remoteMembers || [])) {
+    if (!m || !m.login) continue;
+    const old = merged.get(m.login);
+    const tNew = Date.parse(m.changedAt || m.joinedAt || 0) || 0;
+    const tOld = old ? (Date.parse(old.changedAt || old.joinedAt || 0) || 0) : -1;
+    if (!old || tNew >= tOld) merged.set(m.login, m);
+  }
+  return [...merged.values()].filter(m => !m.removed);
 }
 async function cloudLoadTeamsForClass(cg) {
-  // Читаем только локальное хранилище сайта
   const local = teamsForClass(cg);
-  return Object.keys(local).map(name => {
-    const t = local[name];
+  // always start from local
+  let remote = [];
+  try {
+    if (await teamsCloudReady()) {
+      remote = await sbRequest('/rest/v1/math_teams?class_group=eq.' + encodeURIComponent(cg) + '&select=*&order=name.asc') || [];
+    }
+  } catch (e) {
+    console.warn('cloud teams load failed', e);
+    remote = [];
+  }
+  const st = getTeamsStore();
+  if (!st[cg]) st[cg] = {};
+  for (const row of remote) {
+    const name = row.name;
+    if (!name) continue;
+    let members = row.members;
+    if (typeof members === 'string') {
+      try { members = JSON.parse(members); } catch(e) { members = []; }
+    }
+    const prev = st[cg][name] || { members: [] };
+    st[cg][name] = {
+      name,
+      createdBy: row.created_by || prev.createdBy || '',
+      createdAt: row.created_at || prev.createdAt || new Date().toISOString(),
+      members: mergeTeamMembers(prev.members, members)
+    };
+  }
+  // fold pure-local teams into response too
+  for (const name of Object.keys(local)) {
+    if (!st[cg][name]) st[cg][name] = local[name];
+  }
+  saveTeamsStore(st);
+  return Object.keys(st[cg] || {}).map(name => {
+    const t = st[cg][name];
     return {
       class_group: cg,
-      name: name,
+      name,
       created_by: t.createdBy || '',
       created_at: t.createdAt || '',
       members: (t.members || []).filter(m => !m.removed)
@@ -757,36 +813,71 @@ async function cloudLoadTeamsForClass(cg) {
   }).sort((a,b) => String(a.name).localeCompare(String(b.name), 'ru'));
 }
 async function cloudSaveTeam(team) {
-  // Пишем только на сайт (localStorage)
   const cg = team.class_group;
   const st = getTeamsStore();
   if (!st[cg]) st[cg] = {};
   const prev = st[cg][team.name] || { members: [] };
-  const merged = new Map((prev.members || []).map(m => [m.login, m]));
-  for (const m of (team.members || [])) {
-    const old = merged.get(m.login);
-    if (!old || Date.parse(m.changedAt || m.joinedAt || 0) >= Date.parse(old.changedAt || old.joinedAt || 0)) {
-      merged.set(m.login, m);
-    }
-  }
+  const members = mergeTeamMembers(prev.members, team.members || []);
   st[cg][team.name] = {
     name: team.name,
     createdBy: team.created_by || prev.createdBy || '',
     createdAt: team.created_at || prev.createdAt || new Date().toISOString(),
-    members: [...merged.values()].filter(m => !m.removed)
+    members
   };
   saveTeamsStore(st);
+  // push to cloud (best effort)
+  try {
+    if (await teamsCloudReady()) {
+      await sbRequest('/rest/v1/math_teams?on_conflict=class_group,name', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({
+          class_group: cg,
+          name: team.name,
+          created_by: st[cg][team.name].createdBy,
+          created_at: st[cg][team.name].createdAt,
+          members: members,
+          updated_at: new Date().toISOString()
+        })
+      });
+    }
+  } catch (e) {
+    console.warn('cloud team save failed', e);
+    try {
+      const q = JSON.parse(localStorage.getItem('math_teams_pending_sync') || '[]');
+      q.push({ ...team, members, savedAt: Date.now() });
+      localStorage.setItem('math_teams_pending_sync', JSON.stringify(q.slice(-50)));
+    } catch (e2) {}
+  }
   return st[cg][team.name];
 }
 function queueTeamCloudSync(team) {
-  // Больше не нужно — всё уже локально
+  try {
+    const q = JSON.parse(localStorage.getItem('math_teams_pending_sync') || '[]');
+    q.push({ ...team, queuedAt: Date.now() });
+    localStorage.setItem('math_teams_pending_sync', JSON.stringify(q.slice(-50)));
+  } catch (e) {}
 }
 async function syncPendingTeamChanges() {
-  // no-op
+  let q = [];
+  try { q = JSON.parse(localStorage.getItem('math_teams_pending_sync') || '[]'); } catch (e) { q = []; }
+  if (!q.length) return;
+  const left = [];
+  for (const team of q) {
+    try {
+      await cloudSaveTeam(team);
+    } catch (e) {
+      left.push(team);
+    }
+  }
+  localStorage.setItem('math_teams_pending_sync', JSON.stringify(left));
 }
 
 async function refreshTeamsFromCloud(cg) {
-  // Просто возвращаем локальные команды
+  await cloudLoadTeamsForClass(cg);
   return teamsForClass(cg);
 }
 
@@ -982,6 +1073,15 @@ async function createTeam() {
   if (!st[tb]) st[tb] = {};
   st[tb][name] = { name, createdBy: _pendingLogin, createdAt, members: [] };
   saveTeamsStore(st);
+  try {
+    await cloudSaveTeam({
+      class_group: tb,
+      name,
+      created_by: _pendingLogin,
+      created_at: createdAt,
+      members: []
+    });
+  } catch (e) { console.warn(e); }
   _pendingTeam = name;
   // Команда уже сохранена на сайте (localStorage)
   document.getElementById('newTeamName').value = '';
@@ -1017,7 +1117,15 @@ async function finishOnboarding() {
   else members.push(member);
   st[tb][_pendingTeam].members = members.filter(m => !m.removed);
   saveTeamsStore(st);
-  // Состав команды сохранён на сайте — без Supabase
+  try {
+    await cloudSaveTeam({
+      class_group: tb,
+      name: _pendingTeam,
+      created_by: st[tb][_pendingTeam].createdBy || _pendingLogin,
+      created_at: st[tb][_pendingTeam].createdAt,
+      members: st[tb][_pendingTeam].members
+    });
+  } catch (e) { console.warn('team cloud on finish', e); }
   const grade = String(_pendingClass).startsWith('7') ? 7 : 8;
   const profile = {
     login: _pendingLogin,
@@ -1058,10 +1166,15 @@ function enterApp(profile) {
 
   const ten=document.getElementById('toureditnav'); if(ten) ten.classList.toggle('hidden', profile.login !== 'Mopsik');
   const nn=document.getElementById('notifnav'); if(nn) nn.classList.toggle('hidden', profile.login !== 'Mopsik');
+  const gn=document.getElementById('glavkomnav'); if(gn) gn.classList.toggle('hidden', profile.login !== 'Mopsik');
   applyTheme();
   cloudAvailable = false;
   setCloudWarning(false);
-  page('home', document.querySelector('[data-page=home]'));
+  if (typeof showGamesWelcomeThenHome === 'function') {
+    showGamesWelcomeThenHome(profile);
+  } else {
+    page('home', document.querySelector('[data-page=home]'));
+  }
   connectCloud(profile.login);
 }
 
@@ -2481,7 +2594,22 @@ async function page(name, btn) {
       const tp = topics.find(t => t.id === tc.id);
       return !tp || tp.grade === g || (g === 8 && (tp.grade == null));
     });
-    const gradeUsers = users.filter(u => {
+    const userSet = new Set(users);
+    try {
+      const st0 = getTeamsStore();
+      Object.values(st0).forEach(bucket => {
+        Object.values(bucket || {}).forEach(t => {
+          (t.members || []).forEach(m => { if (m && m.login && !m.removed) userSet.add(m.login); });
+        });
+      });
+      // profiles in localStorage
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('math_profile2_')) userSet.add(k.slice('math_profile2_'.length));
+      }
+    } catch (e) {}
+    const gradeUsers = [...userSet].filter(u => {
+      if (u === 'Mopsik') return false;
       const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
       const p = loadProfile(u);
       const ug = (p && p.grade) || (meta && meta.grade) || 8;
@@ -2509,7 +2637,7 @@ async function page(name, btn) {
       }).join('');
       return `<tr class="${x.user === current ? 'me-row' : ''}">
         <td>${i + 1}</td>
-        <td class="name-cell"><div class="rank-main">${avatarHtml(x.user)}<b>${esc(x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div></td>
+        <td class="name-cell"><div class="rank-main">${avatarHtml(x.user)}<b>${esc(x.display || x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div><small class="muted">${esc(x.user)}</small></td>
         <td><b>${x.points}</b></td>
         <td class="ok">${x.done}</td>
         <td class="bad">${x.wrong}</td>
@@ -2552,7 +2680,7 @@ async function page(name, btn) {
       const isMine = myTeam === r.team && myCg === r.cg;
       return `<tr class="${isMine ? 'me-row' : ''}">
         <td>${i + 1}</td>
-        <td class="name-cell"><b>${esc(r.team)}</b>${isMine ? ' <span class="tag">Твоя</span>' : ''}<br><small class="muted">${esc(r.cg)} · ${r.members} чел.</small></td>
+        <td class="name-cell"><b>${esc(r.team)}</b>${isMine ? ' <span class="tag">Твоя</span>' : ''}<br><small class="muted">${esc(r.cg)} · ${r.members} чел.</small><br><small class="muted">${esc((r.memberNames||[]).join(', ') || 'нет участников')}</small></td>
         <td><b>${r.points}</b></td>
         <td class="ok">${r.done}</td>
         <td>${r.sent}</td>
@@ -12864,6 +12992,550 @@ button.secondary{
   };
 
   console.log('Test pending submissions cleaner ready');
+})();
+</script>
+
+<style id="mg-games-welcome-css">
+.mg-welcome-overlay{
+  position:fixed;inset:0;z-index:10050;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #4263eb66, transparent 55%),
+    radial-gradient(900px 500px at 100% 100%, #7c3aed55, transparent 50%),
+    linear-gradient(160deg,#0b1224 0%,#152238 45%,#1a1040 100%);
+  animation:mgWelIn .45s ease both;
+}
+@keyframes mgWelIn{from{opacity:0}to{opacity:1}}
+.mg-welcome-card{
+  width:min(560px,100%);
+  border-radius:28px;
+  padding:28px 26px 22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 30px 80px #00000066, inset 0 1px 0 #ffffff33;
+  color:#f4f7ff;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  animation:mgWelCard .5s .08s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes mgWelCard{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.mg-welcome-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  padding:6px 12px;border-radius:999px;
+  background:#ffffff1a;border:1px solid #ffffff2a;color:#c7d2fe;
+  margin-bottom:14px;
+}
+.mg-welcome-card h2{
+  margin:0 0 10px;font-size:clamp(22px,4.5vw,30px);line-height:1.25;font-weight:800;
+  background:linear-gradient(90deg,#fff,#c7d2fe 60%,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.mg-welcome-card .lead{
+  margin:0 0 16px;font-size:15px;line-height:1.55;color:#dbe4ff;opacity:.95;
+}
+.mg-welcome-meta{
+  display:grid;gap:10px;margin:16px 0 18px;
+}
+.mg-welcome-meta .row{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 14px;border-radius:16px;
+  background:#ffffff0f;border:1px solid #ffffff1a;
+}
+.mg-welcome-meta .ico{font-size:20px;line-height:1;margin-top:1px}
+.mg-welcome-meta .txt{font-size:14px;line-height:1.45;color:#e8eeff}
+.mg-welcome-meta .txt b{color:#fff;font-weight:700}
+.mg-welcome-note{
+  margin:0 0 18px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(135deg,#4263eb33,#7c3aed2a);
+  border:1px solid #8b9cff44;
+  font-size:14px;line-height:1.5;color:#e0e7ff;
+}
+.mg-welcome-thanks{
+  margin:0 0 18px;text-align:center;font-size:15px;line-height:1.5;color:#c4b5fd;font-weight:600;
+}
+.mg-welcome-card .ok-btn{
+  width:100%;border:0;border-radius:16px;padding:14px 18px;
+  font-size:16px;font-weight:800;cursor:pointer;color:#0b1224;
+  background:linear-gradient(90deg,#93c5fd,#c4b5fd 55%,#ddd6fe);
+  box-shadow:0 10px 28px #4263eb55;
+  transition:transform .15s ease, filter .15s ease;
+}
+.mg-welcome-card .ok-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.mg-welcome-card .ok-btn:active{transform:translateY(1px)}
+</style>
+<script id="mg-games-welcome-v1">
+(function(){
+  'use strict';
+  if (window.__mgGamesWelcomeV1) return;
+  window.__mgGamesWelcomeV1 = true;
+
+  window.showGamesWelcomeThenHome = function(profile){
+    // Skip for admin
+    if (profile && profile.login === 'Mopsik') {
+      page('home', document.querySelector('[data-page=home]'));
+      return;
+    }
+    // Show once per user (after registration / first entry)
+    const key = 'math_welcome_omaviat_2027_' + ((profile && profile.login) || 'guest');
+    const already = localStorage.getItem(key) === '1';
+    // Always show after fresh onboarding finish in this session
+    const force = !!window.__forceGamesWelcome;
+    window.__forceGamesWelcome = false;
+    if (already && !force) {
+      page('home', document.querySelector('[data-page=home]'));
+      return;
+    }
+
+    let ov = document.getElementById('mgGamesWelcome');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'mgGamesWelcome';
+    ov.className = 'mg-welcome-overlay';
+    ov.innerHTML = `
+      <div class="mg-welcome-card" role="dialog" aria-modal="true" aria-labelledby="mgWelTitle">
+        <div class="mg-welcome-badge">Математические игры · 2027</div>
+        <h2 id="mgWelTitle">Добро пожаловать</h2>
+        <p class="lead">
+          <b style="color:#fff">12 февраля 2027 года</b> на базе
+          <b style="color:#fff">Инженерного лицея Омавиат</b> состоятся математические игры.
+        </p>
+        <div class="mg-welcome-meta">
+          <div class="row"><div class="ico">🗓️</div><div class="txt"><b>Дата:</b> 12 февраля 2027</div></div>
+          <div class="row"><div class="ico">🕔</div><div class="txt"><b>Время:</b> 16:00 · две игры и перерыв 30 минут между ними</div></div>
+          <div class="row"><div class="ico">🚪</div><div class="txt"><b>Место:</b> кабинет 338</div></div>
+        </div>
+        <div class="mg-welcome-note">
+          Игры будут составлены <b>не в классическом формате</b>, но по духу близки к некоторым видам,
+          которые уже есть на сайте. Вас ждут <b>две авторские игры Омавиат</b> — особенные,
+          не похожие на всё, что было раньше.
+        </div>
+        <p class="mg-welcome-thanks">Спасибо, что зарегистрировали команду — рады видеть вас среди участников.</p>
+        <button type="button" class="ok-btn" id="mgWelOk">Окей</button>
+      </div>`;
+    document.body.appendChild(ov);
+    const close = () => {
+      localStorage.setItem(key, '1');
+      ov.style.opacity = '0';
+      ov.style.transition = 'opacity .25s ease';
+      setTimeout(() => {
+        ov.remove();
+        page('home', document.querySelector('[data-page=home]'));
+      }, 220);
+    };
+    document.getElementById('mgWelOk').onclick = close;
+  };
+
+  // After finishing onboarding always show welcome even if seen before (new registration feel)
+  const _fin = window.finishOnboarding;
+  if (typeof _fin === 'function') {
+    window.finishOnboarding = async function(){
+      window.__forceGamesWelcome = true;
+      return await _fin.apply(this, arguments);
+    };
+  }
+
+  console.log('Omaviat games welcome screen ready');
+})();
+</script>
+
+<style id="mg-glavkom-css">
+.gk-fab{
+  position:fixed;right:18px;bottom:18px;z-index:9000;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#4263eb,#7c3aed);color:#fff;font-weight:800;
+  box-shadow:0 12px 28px #4263eb66;font-size:14px;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.gk-fab:hover{transform:translateY(-2px);box-shadow:0 16px 32px #4263eb77}
+.gk-fab .dot{
+  min-width:20px;height:20px;border-radius:99px;background:#ff6b6b;color:#fff;
+  font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;
+}
+.gk-fab .dot.on{display:inline-flex}
+.gk-panel{
+  position:fixed;right:18px;bottom:78px;z-index:9001;width:min(380px,calc(100vw - 24px));
+  max-height:min(520px,70vh);display:flex;flex-direction:column;
+  background:var(--card,#fff);color:var(--ink,#152033);border:1px solid var(--line,#e4e9f5);
+  border-radius:20px;box-shadow:0 24px 60px #15203333;overflow:hidden;
+  animation:pageIn .25s ease both;
+}
+[data-theme="dark"] .gk-panel{background:#121a2b;color:#e8eefc;border-color:#2a3650}
+.gk-panel.hidden{display:none}
+.gk-head{
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#4263eb,#7c3aed);color:#fff;
+}
+.gk-head b{font-size:15px}
+.gk-head span{display:block;font-size:12px;opacity:.9;font-weight:500;margin-top:2px}
+.gk-head button{border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700}
+.gk-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6f8fd}
+[data-theme="dark"] .gk-msgs{background:#0d1422}
+.gk-bubble{max-width:92%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.gk-bubble.user{align-self:flex-end;background:#4263eb;color:#fff;border-bottom-right-radius:4px}
+.gk-bubble.bot{align-self:flex-start;background:#fff;border:1px solid #e4e9f5;border-bottom-left-radius:4px}
+[data-theme="dark"] .gk-bubble.bot{background:#1a2438;border-color:#2a3650}
+.gk-bubble .meta{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.gk-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line,#e4e9f5);background:var(--card,#fff)}
+[data-theme="dark"] .gk-compose{background:#121a2b;border-color:#2a3650}
+.gk-compose textarea{flex:1;min-height:44px;max-height:100px;resize:vertical;border-radius:12px;border:1px solid var(--line,#dfe5f2);padding:10px;font:inherit}
+.gk-compose button{border:0;border-radius:12px;padding:0 14px;background:#4263eb;color:#fff;font-weight:800;cursor:pointer}
+.gk-hint{padding:8px 14px;font-size:12px;color:var(--muted,#6b7a99);background:#eef2ff}
+[data-theme="dark"] .gk-hint{background:#182033}
+.gk-admin-thread{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.gk-admin-thread .who{font-weight:800}
+.gk-admin-msgs{margin:10px 0;max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+</style>
+<script id="mg-glavkom-v1">
+(function(){
+  'use strict';
+  if (window.__mgGlavkomV1) return;
+  window.__mgGlavkomV1 = true;
+
+  const STORE = 'math_glavkom_threads_v1';
+  const BOT = 'Главком';
+
+  function loadThreads(){
+    try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){ return {}; }
+  }
+  function saveThreads(t){ localStorage.setItem(STORE, JSON.stringify(t || {})); }
+
+  function guestId(){
+    let id = localStorage.getItem('math_glavkom_guest_id');
+    if (!id) {
+      id = 'guest-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('math_glavkom_guest_id', id);
+    }
+    return id;
+  }
+  function myThreadKey(){
+    if (typeof current === 'string' && current) return current;
+    return guestId();
+  }
+  function ensureThread(key, displayName){
+    const all = loadThreads();
+    if (!all[key]) {
+      all[key] = {
+        id: key,
+        displayName: displayName || key,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        unreadForMopsik: 0,
+        unreadForUser: 0,
+        messages: [{
+          id: 'hi-' + Date.now(),
+          from: 'bot',
+          name: BOT,
+          text: 'Здравствуйте! Я Главком — бот обратной связи.\nЗаподозрили баг или нашли ошибку на сайте? Опишите, что произошло, и я передам сообщение Mopsik.',
+          at: new Date().toISOString()
+        }]
+      };
+      saveThreads(all);
+    } else if (displayName && all[key].displayName !== displayName) {
+      all[key].displayName = displayName;
+      saveThreads(all);
+    }
+    return all[key];
+  }
+
+  function pushUserMessage(text){
+    text = String(text || '').trim();
+    if (!text) return;
+    const key = myThreadKey();
+    const name = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.displayName)
+      ? currentProfile.displayName
+      : (typeof current === 'string' && current ? current : 'Гость');
+    const th = ensureThread(key, name);
+    const all = loadThreads();
+    all[key].messages.push({
+      id: 'u-' + Date.now(),
+      from: 'user',
+      name: name,
+      text: text,
+      at: new Date().toISOString()
+    });
+    // auto ack from bot
+    all[key].messages.push({
+      id: 'b-' + Date.now(),
+      from: 'bot',
+      name: BOT,
+      text: 'Принял. Передал Mopsik. Если нужно — он ответит здесь же.',
+      at: new Date().toISOString()
+    });
+    all[key].updatedAt = new Date().toISOString();
+    all[key].unreadForMopsik = (all[key].unreadForMopsik || 0) + 1;
+    saveThreads(all);
+    // notif for Mopsik
+    try {
+      const nk = 'math_user_notifs_v1_Mopsik';
+      let list = JSON.parse(localStorage.getItem(nk) || '[]');
+      list.unshift({
+        id: 'gk-' + Date.now(),
+        type: 'glavkom',
+        text: 'Главком: новое сообщение о баге от ' + name,
+        short: 'Баг-репорт · ' + name,
+        at: new Date().toISOString(),
+        read: false
+      });
+      localStorage.setItem(nk, JSON.stringify(list.slice(0, 80)));
+    } catch(e) {}
+  }
+
+  function mopsikReply(threadKey, text){
+    text = String(text || '').trim();
+    if (!text) return;
+    const all = loadThreads();
+    if (!all[threadKey]) return;
+    all[threadKey].messages.push({
+      id: 'm-' + Date.now(),
+      from: 'mopsik',
+      name: 'Mopsik',
+      text: text,
+      at: new Date().toISOString()
+    });
+    all[threadKey].updatedAt = new Date().toISOString();
+    all[threadKey].unreadForMopsik = 0;
+    all[threadKey].unreadForUser = (all[threadKey].unreadForUser || 0) + 1;
+    saveThreads(all);
+    // student notif
+    try {
+      if (threadKey && !String(threadKey).startsWith('guest-')) {
+        const nk = 'math_user_notifs_v1_' + threadKey;
+        let list = JSON.parse(localStorage.getItem(nk) || '[]');
+        list.unshift({
+          id: 'gkr-' + Date.now(),
+          type: 'glavkom_reply',
+          text: 'Mopsik ответил через Главкома по вашему сообщению о баге.',
+          at: new Date().toISOString(),
+          read: false
+        });
+        localStorage.setItem(nk, JSON.stringify(list.slice(0, 80)));
+      }
+    } catch(e) {}
+  }
+
+  function renderPanelMessages(){
+    const box = document.getElementById('gkMsgs');
+    if (!box) return;
+    const key = myThreadKey();
+    const name = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.displayName)
+      ? currentProfile.displayName : (current || 'Гость');
+    const th = ensureThread(key, name);
+    // mark user read
+    const all = loadThreads();
+    if (all[key]) { all[key].unreadForUser = 0; saveThreads(all); }
+    box.innerHTML = (th.messages || []).map(m => {
+      const cls = m.from === 'user' ? 'user' : 'bot';
+      const who = m.from === 'user' ? (m.name || 'Вы') : (m.from === 'mopsik' ? 'Mopsik' : BOT);
+      const when = m.at ? new Date(m.at).toLocaleString('ru-RU') : '';
+      return '<div class="gk-bubble '+cls+'"><b>'+esc(who)+'</b><br>'+esc(m.text)+'<span class="meta">'+esc(when)+'</span></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+    updateFabBadge();
+  }
+
+  function updateFabBadge(){
+    const fabDot = document.querySelector('#gkFab .dot');
+    if (!fabDot) return;
+    if (current === 'Mopsik') {
+      const all = loadThreads();
+      let n = 0;
+      Object.values(all).forEach(t => { n += (t.unreadForMopsik || 0); });
+      fabDot.textContent = n > 9 ? '9+' : String(n);
+      fabDot.classList.toggle('on', n > 0);
+      const nav = document.getElementById('glavkomnav');
+      if (nav && n > 0) nav.textContent = '🛡 Главком · баги (' + n + ')';
+      else if (nav) nav.textContent = '🛡 Главком · баги';
+      return;
+    }
+    const th = loadThreads()[myThreadKey()];
+    const n = th ? (th.unreadForUser || 0) : 0;
+    fabDot.textContent = n > 9 ? '9+' : String(n);
+    fabDot.classList.toggle('on', n > 0);
+  }
+
+  function ensureFab(){
+    if (document.getElementById('gkFab')) return;
+    const fab = document.createElement('button');
+    fab.id = 'gkFab';
+    fab.className = 'gk-fab';
+    fab.type = 'button';
+    fab.innerHTML = '🛡 Главком <span class="dot"></span>';
+    fab.onclick = togglePanel;
+    document.body.appendChild(fab);
+
+    const panel = document.createElement('div');
+    panel.id = 'gkPanel';
+    panel.className = 'gk-panel hidden';
+    panel.innerHTML = `
+      <div class="gk-head">
+        <div><b>Главком</b><span>Заподозрили баг — напишите нам</span></div>
+        <button type="button" id="gkClose">✕</button>
+      </div>
+      <div class="gk-hint">Сообщения уходят Mopsik. Ответ появится в этом чате.</div>
+      <div class="gk-msgs" id="gkMsgs"></div>
+      <div class="gk-compose">
+        <textarea id="gkInput" placeholder="Опишите ошибку…"></textarea>
+        <button type="button" id="gkSend">→</button>
+      </div>`;
+    document.body.appendChild(panel);
+    document.getElementById('gkClose').onclick = () => panel.classList.add('hidden');
+    document.getElementById('gkSend').onclick = sendFromPanel;
+    document.getElementById('gkInput').addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFromPanel(); }
+    });
+  }
+
+  function sendFromPanel(){
+    const ta = document.getElementById('gkInput');
+    if (!ta) return;
+    const t = ta.value;
+    ta.value = '';
+    pushUserMessage(t);
+    renderPanelMessages();
+  }
+  function togglePanel(){
+    ensureFab();
+    const panel = document.getElementById('gkPanel');
+    if (!panel) return;
+    // Mopsik uses dedicated page for replies; fab still opens personal/guest view if needed
+    if (current === 'Mopsik') {
+      page('glavkom', document.getElementById('glavkomnav') || document.querySelector('[data-page=glavkom]'));
+      return;
+    }
+    panel.classList.toggle('hidden');
+    if (!panel.classList.contains('hidden')) renderPanelMessages();
+  }
+
+  function renderGlavkomAdminPage(){
+    const c = document.getElementById('content');
+    if (!c) return;
+    if (current !== 'Mopsik') {
+      c.innerHTML = '<h2 class="section-title">Главком</h2><p class="muted">Раздел только для Mopsik.</p>';
+      return;
+    }
+    const all = loadThreads();
+    const list = Object.values(all).sort((a,b)=> new Date(b.updatedAt||0)-new Date(a.updatedAt||0));
+    let html = '<h2 class="section-title">Главком · сообщения о багах</h2>';
+    html += '<p class="muted">Сюда приходят обращения с экрана входа и из чата «Главком». Можно ответить — ответ увидит отправитель.</p>';
+    if (!list.length) {
+      html += '<div class="notice">Пока нет сообщений.</div>';
+      c.innerHTML = html;
+      return;
+    }
+    html += list.map(th => {
+      const tid = esc(th.id);
+      const msgs = (th.messages || []).filter(m => m.from !== 'bot' || true).slice(-12);
+      const unread = th.unreadForMopsik ? (' · новых: ' + th.unreadForMopsik) : '';
+      return '<div class="gk-admin-thread" id="gk-th-'+tid+'">'
+        + '<div class="who">'+esc(th.displayName || th.id)+' <span class="muted">('+esc(th.id)+')'+unread+'</span></div>'
+        + '<div class="gk-admin-msgs">' + msgs.map(m => {
+            const who = m.from==='user' ? (m.name||'Ученик') : (m.from==='mopsik'?'Mopsik':BOT);
+            return '<div class="gk-bubble '+(m.from==='user'?'user':'bot')+'" style="max-width:100%"><b>'+esc(who)+'</b><br>'+esc(m.text)
+              +'<span class="meta">'+(m.at?new Date(m.at).toLocaleString('ru-RU'):'')+'</span></div>';
+          }).join('') + '</div>'
+        + '<label>Ответ</label>'
+        + '<textarea id="gk-reply-'+tid+'" placeholder="Ответ участнику…" style="min-height:64px"></textarea>'
+        + '<button type="button" style="margin-top:8px" onclick="window.__gkReply(\''+String(th.id).replace(/'/g,"\\'")+'\')">Отправить ответ</button>'
+        + '</div>';
+    }).join('');
+    c.innerHTML = html;
+    // mark all unread for mopsik as 0 when opened
+    const store = loadThreads();
+    Object.keys(store).forEach(k => { store[k].unreadForMopsik = 0; });
+    saveThreads(store);
+    updateFabBadge();
+  }
+
+  window.__gkReply = function(threadKey){
+    const ta = document.getElementById('gk-reply-' + threadKey);
+    if (!ta) return;
+    const t = ta.value;
+    ta.value = '';
+    mopsikReply(threadKey, t);
+    toast('Ответ отправлен');
+    renderGlavkomAdminPage();
+  };
+
+  // Hook page router
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'glavkom') renderGlavkomAdminPage();
+    } catch(e) {}
+    return res;
+  };
+
+  // Always show FAB on login and in app
+  function boot(){
+    ensureFab();
+    updateFabBadge();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setInterval(updateFabBadge, 4000);
+
+  console.log('Glavkom feedback bot ready');
+})();
+</script>
+
+<script id="mg-teams-rating-sync-v1">
+(function(){
+  'use strict';
+  if (window.__mgTeamsRatingSyncV1) return;
+  window.__mgTeamsRatingSyncV1 = true;
+
+  async function pullAllTeamBuckets(){
+    try {
+      const st = getTeamsStore();
+      const keys = new Set(Object.keys(st || {}));
+      // known class groups
+      if (typeof CLASS_GROUPS !== 'undefined') {
+        (CLASS_GROUPS || []).forEach(cg => keys.add(cg));
+      }
+      if (currentProfile) {
+        if (currentProfile.teamBucket) keys.add(currentProfile.teamBucket);
+        if (currentProfile.classGroup) keys.add(currentProfile.classGroup);
+      }
+      for (const cg of keys) {
+        if (!cg) continue;
+        try { await cloudLoadTeamsForClass(cg); } catch(e) {}
+      }
+      await syncPendingTeamChanges();
+    } catch(e) { console.warn(e); }
+  }
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    if (name === 'rating' || name === 'tourtable' || name === 'battles') {
+      try { await pullAllTeamBuckets(); } catch(e) {}
+    }
+    const res = await _page.apply(this, arguments);
+    return res;
+  };
+
+  // Also refresh team list on onboarding
+  const _rtl = window.renderTeamList;
+  if (typeof _rtl === 'function') {
+    window.renderTeamList = async function(){
+      try {
+        const tb = typeof teamBucket === 'function' ? teamBucket() : null;
+        if (tb) await cloudLoadTeamsForClass(tb);
+      } catch(e) {}
+      return await _rtl.apply(this, arguments);
+    };
+  }
+
+  // periodic soft sync
+  setInterval(function(){
+    if (!current) return;
+    pullAllTeamBuckets();
+  }, 60000);
+
+  console.log('Teams cloud sync + rating refresh ready');
 })();
 </script>
 </body></html>
