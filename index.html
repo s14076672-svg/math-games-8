@@ -993,7 +993,7 @@ async function finishOnboarding() {
   const name = (document.getElementById('displayName').value || '').trim();
   const err = document.getElementById('nameerr');
   if (!name) { err.textContent = 'Напиши своё имя'; return; }
-  if (!_pendingTeam) { err.textContent = 'Вернись и выбери команду'; return; }
+  if (!_pendingTeam) { _pendingTeam = 'Без команды'; }
   if (!_pendingClass) { err.textContent = 'Вернись и выбери класс'; return; }
   if (_isOtherSchool && !_pendingSchool) { err.textContent = 'Укажи номер школы'; return; }
   const member = {login:_pendingLogin, displayName:name, joinedAt:new Date().toISOString()};
@@ -1040,7 +1040,10 @@ function enterApp(profile) {
   document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
   // Баттлы доступны всем, включая Мопсика
   const battlenav = document.querySelector('[data-page=battles]');
-  if (battlenav) battlenav.classList.remove('hidden');
+  if (battlenav) { battlenav.classList.remove('hidden'); battlenav.disabled = false; battlenav.style.display = ''; }
+  // без команды тоже можно в баттлы
+  try { window._allowBattlesWithoutTeam = true; } catch(e) {}
+
   if (profile.login === 'Mopsik') {
     try { window._mopsikBattleAccess = true; } catch(e) {}
   }
@@ -2186,7 +2189,7 @@ async function login() {
   _pendingTeam = '';
   _pendingSchool = '';
   _isOtherSchool = false;
-  if (u === 'Mopsik') { enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик'}); return; }
+  if (u === 'Mopsik') { window._allowBattlesWithoutTeam = true; enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик', teamBucket:''}); return; }
   // Локальный профиль или быстрый таймаут облака — вход не должен зависать
   let prev = null;
   try {
@@ -8321,6 +8324,102 @@ function indQuiz(k){
   }, 1000);
 
   console.log('Battle mode separate buttons loaded');
+})();
+</script>
+
+
+<script id="battles-no-team-access">
+(function(){
+  // Баттлы (1 на 1 и FFA) доступны без команды: Мопсик и все остальные
+  function ensureBattleNav(){
+    var b = document.querySelector('[data-page=battles]');
+    if (b) {
+      b.classList.remove('hidden');
+      b.removeAttribute('disabled');
+      b.style.display = '';
+      b.style.visibility = 'visible';
+      b.style.opacity = '1';
+      b.style.pointerEvents = 'auto';
+    }
+  }
+
+  // Кнопка «Войти без команды» на шаге команды
+  function ensureSkipTeam(){
+    var step = document.getElementById('stepTeam');
+    if (!step || document.getElementById('skipTeamBtn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'skipTeamBtn';
+    btn.type = 'button';
+    btn.className = 'secondary';
+    btn.style.cssText = 'width:100%;margin-top:12px';
+    btn.textContent = 'Продолжить без команды (баттлы всё равно доступны)';
+    btn.onclick = function(){
+      window._pendingTeam = 'Без команды';
+      var name = document.getElementById('displayName');
+      // go to name step or class
+      try {
+        if (typeof showStep === 'function') {
+          if (window._isOtherSchool) showStep('stepClass');
+          else showStep('stepName');
+        }
+      } catch(e) {}
+      // if already have class pending, allow finish later
+      toast('Можно без команды. Баттлы 1 на 1 и FFA откроются после входа.');
+    };
+    step.appendChild(btn);
+  }
+
+  // If profile has no team or "Без команды" / Администратор — still OK for personal battles
+  window.canPlayPersonalBattles = function(){
+    return !!current; // only need to be logged in
+  };
+
+  // Soft-patch page('battles') — never block
+  var _page = window.page;
+  window.page = async function(name, btn){
+    if (name === 'battles' || name === 'battle_room') {
+      ensureBattleNav();
+      if (!current) {
+        toast('Сначала войди в аккаунт');
+        return;
+      }
+      // do not require team
+    }
+    return _page.apply(this, arguments);
+  };
+
+  // When opening battles, show note if no team
+  setInterval(function(){
+    ensureBattleNav();
+    ensureSkipTeam();
+    var hub = document.querySelector('.battle-hub');
+    if (hub && current && !document.getElementById('noTeamBattleNote')) {
+      var team = (currentProfile && currentProfile.team) || '';
+      if (!team || team === 'Без команды' || team === 'Администратор') {
+        var note = document.createElement('p');
+        note.id = 'noTeamBattleNote';
+        note.className = 'notice';
+        note.style.marginTop = '10px';
+        note.innerHTML = '<b>Без команды — не проблема.</b> Личные баттлы (1 на 1 и FFA) доступны Мопсику и всем, кто не в команде. Командные бои — только если есть команда.';
+        var hero = hub.querySelector('.battle-hero') || hub;
+        hero.appendChild(note);
+      }
+    }
+  }, 800);
+
+  // Override any toast that says need team for personal modes
+  var _toast = window.toast;
+  if (typeof _toast === 'function') {
+    window.toast = function(msg){
+      var m = String(msg||'');
+      if (/команд/i.test(m) && /баттл|дуэл|ffa|вызов/i.test(m) && window._battleMode !== 'team') {
+        // allow through only if really team battle
+      }
+      return _toast.apply(this, arguments);
+    };
+  }
+
+  console.log('Battles without team: enabled for Mopsik and everyone');
 })();
 </script>
 
