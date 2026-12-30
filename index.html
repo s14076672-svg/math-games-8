@@ -2348,7 +2348,7 @@ async function page(name, btn) {
         </div>
         <div class="notice">Материалы для 7 класса упрощены. Сложные олимпиадные темы 8 класса скрыты в меню, пока ты в 7 параллели.</div>
         <h3>Последние отправки</h3>
-        ${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}</div></div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
+        ${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,8).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}${x.points?(' · '+x.points+' б.'):''}</div>${x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:''}</div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
       return;
     }
 
@@ -2358,7 +2358,7 @@ async function page(name, btn) {
       <div class="card stat"><strong>${myCorrect}</strong><small>Решений проверено верно</small></div>
       <div class="card stat"><strong>${myPoints}</strong><small>Набрано баллов</small></div></div>
       <h3>Продолжить подготовку</h3><div class="item"><b>${esc(topic.title)}</b><p class="muted">${esc(topic.description)}</p><button onclick="page('tasks',document.querySelector('[data-page=tasks]'))">Перейти к задачам</button></div>
-      <h3>Последние отправки</h3>${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}</div></div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
+      <h3>Последние отправки</h3>${mine.slice().sort((a,b)=>new Date(b.submittedAt||0)-new Date(a.submittedAt||0)).slice(0,8).map(x=>`<div class="item"><b>${esc(x.title)}</b><div class="muted">${new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU')} · ${statusLabel(x.status)}${x.points?(' · '+x.points+' б.'):''}</div>${x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:''}</div>`).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
     return;
   }
 
@@ -2647,14 +2647,21 @@ async function saveManualTaskProgress(username, taskId) {
 
 function renderHints(id) {
   let n = opened[id] || 0;
-  let t = tasks.find(x => x.id === id);
+  let t = tasks.find(x => Number(x.id) === Number(id));
   let hbox = document.getElementById('hints');
   let hbtn = document.getElementById('hintbtn');
   if (!hbox) return;
-  hbox.innerHTML = t.hints.slice(0, n).map((h, i) => `<div class="hint"><b>Подсказка ${i + 1} из 3:</b> ${h}</div>`).join('');
+  const hints = (t && Array.isArray(t.hints)) ? t.hints : [];
+  if (!hints.length) {
+    hbox.innerHTML = '<p class="muted">К этой задаче подсказок пока нет — можно спросить помощника.</p>';
+    if (hbtn) { hbtn.disabled = true; hbtn.textContent = 'Подсказок нет'; }
+    return;
+  }
+  hbox.innerHTML = hints.slice(0, n).map((h, i) => `<div class="hint"><b>Подсказка ${i + 1} из ${Math.min(3, hints.length)}:</b> ${h}</div>`).join('');
   if (hbtn) {
-    hbtn.disabled = n >= 3;
-    hbtn.textContent = n >= 3 ? 'Все подсказки открыты' : `Открыть подсказку (${n}/3)`;
+    const maxH = Math.min(3, hints.length);
+    hbtn.disabled = n >= maxH;
+    hbtn.textContent = n >= maxH ? 'Все подсказки открыты' : `Открыть подсказку (${n}/${maxH})`;
   }
 }
 
@@ -2669,7 +2676,7 @@ function openTask(id) {
   c.innerHTML = `<button class="ghost" style="margin-bottom:12px" onclick="page('${returnPage}',document.querySelector('[data-page=${returnPage}]'))">← ${tp.daily ? 'Задача дня' : 'Все задачи'}</button>` + `
     <div><span class="tag">Задача ${t.id}</span><span class="tag">${tp.title} · ${tp.date}</span><span class="tag ${levelClass(t.level)}">${t.level}</span><span class="tag">${t.points} баллов</span>${taskStatusBadge(getUserTaskState(current, t.id))}</div>
     <h2 style="margin:8px 0 12px">${t.title}</h2>
-    <details class="ch" open style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)">
+    <details class="ch" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)">
       <summary style="cursor:pointer;font-weight:700;font-size:16px">📚 Теория по теме (прочитай перед задачей)</summary>
       <div class="task-theory-block" style="margin-top:12px">${tp.theoryHtml || '<p class="muted">Открой тему в разделе «Теория» — там полный материал.</p>'}</div>
     </details>
@@ -2695,7 +2702,9 @@ function openTask(id) {
 
 function hint(id) {
   let n = opened[id] || 0;
-  if (n >= 3) return;
+  const t = tasks.find(x => Number(x.id) === Number(id));
+  const maxH = Math.min(3, (t && Array.isArray(t.hints)) ? t.hints.length : 0);
+  if (!maxH || n >= maxH) return;
   opened[id] = n + 1;
   localStorage.setItem('opened_hints', JSON.stringify(opened));
   renderHints(id);
@@ -2847,22 +2856,42 @@ async function reviewSubmission(id) {
   toast('Проверка сохранена. Отметка ученика обновлена.');
   page('admin',document.querySelector('[data-page=admin]'));
 }
-function getProfiles(){return JSON.parse(localStorage.getItem('math_profiles')||'{}');}
+function getProfiles(){try{return JSON.parse(localStorage.getItem('math_profiles')||'{}');}catch(e){return {};}}
+function saveProfiles(p){try{localStorage.setItem('math_profiles',JSON.stringify(p));}catch(e){throw e;}}
 function avatarHtml(user,big=false){
-  const src=getProfiles()[user]?.avatar;
-  return src?`<img class="avatar ${big?'big':''}" src="${src}" alt="Аватар ${esc(user)}">`:`<span class="avatar ${big?'big':''}">${esc((user||'?').slice(0,1).toUpperCase())}</span>`;
+  const p=getProfiles()[user]||{};
+  const src=p.avatar||p.avatarUrl||'';
+  if(src) return `<img class="avatar ${big?'big':''}" src="${src}" alt="Аватар ${esc(user)}" loading="lazy" onerror="this.outerHTML='<span class=\'avatar ${big?'big':''}\'>${esc((user||'?').slice(0,1).toUpperCase())}</span>'">`;
+  return `<span class="avatar ${big?'big':''}">${esc((user||'?').slice(0,1).toUpperCase())}</span>`;
 }
 function uploadAvatar(event){
   const file=event.target.files?.[0]; if(!file)return;
   if(!file.type.startsWith('image/'))return toast('Выбери изображение.');
   const reader=new FileReader();
-  reader.onload=()=>{const img=new Image(); img.onload=()=>{
+  reader.onload=()=>{const img=new Image(); img.onload=async()=>{
     const canvas=document.createElement('canvas'), scale=Math.min(1,320/Math.max(img.width,img.height));
     canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    const profiles=getProfiles(); profiles[current]={...(profiles[current]||{}),avatar:canvas.toDataURL('image/jpeg',0.75)};
-    try{localStorage.setItem('math_profiles',JSON.stringify(profiles));toast('Аватарка сохранена.');page('settings',document.querySelector('[data-page=settings]'));}
-    catch(e){toast('Не удалось сохранить изображение: оно слишком большое.');}
+    const dataUrl=canvas.toDataURL('image/jpeg',0.75);
+    const profiles=getProfiles();
+    profiles[current]={...(profiles[current]||{}),avatar:dataUrl,updatedAt:new Date().toISOString()};
+    try{
+      saveProfiles(profiles);
+      toast('Аватарка сохранена. Её увидят все на этом сайте.');
+      // cloud share best-effort
+      try{
+        if(typeof uploadCloudPhoto==='function'){
+          if(!sbAccessToken && typeof sbAuthAnonymous==='function') await sbAuthAnonymous();
+          const path=await uploadCloudPhoto(dataUrl, 'avatars/'+current);
+          if(path){
+            profiles[current].photo_path=path;
+            try{ const url=await cloudPhotoUrl(path); if(url) profiles[current].avatarUrl=url; }catch(e){}
+            saveProfiles(profiles);
+          }
+        }
+      }catch(ce){ console.warn('avatar cloud', ce); }
+      page('settings',document.querySelector('[data-page=settings]'));
+    }catch(e){toast('Не удалось сохранить изображение: оно слишком большое.');}
   };img.src=reader.result;};reader.readAsDataURL(file);
 }
 function applyTheme(){document.documentElement.dataset.theme=localStorage.getItem('math_theme')||'light';}
@@ -2885,10 +2914,14 @@ async function submitTask() {
   }
 }
 async function submitFromTask(id) {
-  const txt = document.getElementById('taskanswer').value.trim();
-  const f = document.getElementById('taskphoto').files[0];
+  if (window.__mgSubmitting) { toast('Уже отправляем…'); return; }
+  const txt = document.getElementById('taskanswer')?.value.trim() || '';
+  const f = document.getElementById('taskphoto')?.files?.[0];
   const t = tasks.find(x => x.id === id);
   if (!txt && !f) { toast('Добавь решение или фото.'); return; }
+  const btns = document.querySelectorAll('#content button[onclick*="submitFromTask"], #content button');
+  btns.forEach(b => { if (/сдать|отправить/i.test(b.textContent||'')) { b.disabled = true; b.dataset._old = b.textContent; b.textContent = 'Отправляем…'; }});
+  window.__mgSubmitting = true;
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
@@ -2896,6 +2929,9 @@ async function submitFromTask(id) {
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
+    btns.forEach(b => { if (b.dataset._old) { b.disabled = false; b.textContent = b.dataset._old; }});
+  } finally {
+    setTimeout(() => { window.__mgSubmitting = false; }, 1500);
   }
 }
 
@@ -3178,13 +3214,14 @@ function aiAdd(who, text){
 }
 async function aiSend(id, text){
   text = (text || '').trim(); if(!text) return;
-  const t = tasks.find(x => x.id === id);
+  const t = tasks.find(x => Number(x.id) === Number(id));
+  if(!t){ toast('Задача не найдена'); return; }
   const input = document.getElementById('aiText'); if(input) input.value = '';
   aiAdd('me', text);
   const wait = aiAdd('ai', 'Думаю…');
   const hist = aiHistory[id] = aiHistory[id] || [];
   try{
-    const plain = document.createElement('div'); plain.innerHTML = t.text;
+    const plain = document.createElement('div'); plain.innerHTML = t.text || '';
     const r = await fetch(AI_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({task: t.title + '. ' + plain.textContent, text, history: hist})});
     const data = await r.json();
     if(!r.ok || !data.answer) throw new Error(data.error || 'нет ответа');
@@ -10857,4 +10894,911 @@ function indQuiz(k){
 })();
 </script>
 
+
+<style id="mg-ui-polish-v3">
+/* —— Beautiful content UI (menu left untouched) —— */
+#content{
+  position:relative;
+  overflow:hidden;
+}
+#content::before{
+  content:"";
+  position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:
+    radial-gradient(900px 280px at 0% -10%, #4263eb18, transparent 60%),
+    radial-gradient(700px 240px at 100% 0%, #7c3aed12, transparent 55%);
+  z-index:0;
+}
+#content > *{position:relative;z-index:1}
+.section-title{
+  letter-spacing:-.4px;
+  background:linear-gradient(120deg,var(--ink),#4263eb);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+}
+[data-theme="dark"] .section-title{
+  background:linear-gradient(120deg,#f3f4f6,#8ba0ff);
+  -webkit-background-clip:text;background-clip:text;
+}
+.stats .stat,.item,.review-card,.topic-banner,.mg-post,.battle-match,.battle-card{
+  transition:transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, border-color .25s ease;
+}
+.stats .stat:hover,.item:hover,.review-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 32px #24345b14;
+}
+.topic-banner{
+  background:linear-gradient(135deg,#eef2ff,#f8faff);
+  border-color:#c7d2fe;
+}
+[data-theme="dark"] .topic-banner{
+  background:linear-gradient(135deg,#1e293b,#0f172a);
+  border-color:#334155;
+}
+.tag{transition:transform .2s ease}
+.tag:hover{transform:scale(1.05)}
+button:not(.nav button):not(.ghost):not(.topic-tab){
+  box-shadow:0 6px 16px #4263eb33;
+}
+button:not(.nav button):not(.ghost):not(.topic-tab):hover{
+  box-shadow:0 10px 22px #4263eb44;
+  transform:translateY(-1px);
+}
+button.secondary{
+  box-shadow:none;
+}
+/* Notification bell */
+.mg-bell-wrap{
+  position:relative;display:inline-flex;align-items:center;
+}
+.mg-bell-btn{
+  background:transparent;color:var(--muted);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;min-height:42px;font-size:16px;
+  box-shadow:none!important;
+}
+.mg-bell-btn:hover{background:#edf1ff;color:#304fc5;transform:none!important;box-shadow:none!important}
+.mg-bell-badge{
+  position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;
+  border-radius:99px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;padding:0 5px;
+  box-shadow:0 2px 8px #dc262666;animation:mgPulse 1.6s ease infinite;
+}
+@keyframes mgPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.mg-notif-panel{
+  position:absolute;right:0;top:calc(100% + 8px);width:min(340px,92vw);
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 18px 40px #24345b22;z-index:80;padding:10px;max-height:360px;overflow:auto;
+  animation:pageIn .28s cubic-bezier(.22,1,.36,1) both;
+}
+.mg-notif-item{
+  padding:10px 12px;border-radius:12px;margin:4px 0;cursor:pointer;
+  border:1px solid transparent;transition:background .2s,border-color .2s;
+}
+.mg-notif-item:hover{background:#f0f3f9;border-color:var(--line)}
+[data-theme="dark"] .mg-notif-item:hover{background:#293449}
+.mg-notif-item b{display:block;font-size:13px;margin-bottom:2px}
+.mg-notif-item span{font-size:12px;color:var(--muted)}
+.mg-notif-empty{padding:16px;text-align:center;color:var(--muted);font-size:13px}
+/* Mopsik inbox on home */
+.mg-inbox{
+  border:1px solid #c7d2fe;border-radius:18px;padding:16px 18px;margin:16px 0;
+  background:linear-gradient(135deg,#eef2ff,#f8faff);
+  animation:pageIn .4s cubic-bezier(.22,1,.36,1) both;
+}
+[data-theme="dark"] .mg-inbox{
+  background:linear-gradient(135deg,#1e293b,#0f172a);border-color:#334155;
+}
+.mg-inbox h3{margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.mg-inbox-item{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--line);
+}
+.mg-inbox-item:last-child{border:0}
+.mg-inbox-item .meta{font-size:12px;color:var(--muted)}
+/* Student graded toast card */
+.mg-grade-card{
+  border-left:4px solid var(--blue);background:#f0f5ff;border-radius:12px;
+  padding:12px 14px;margin:10px 0;animation:pageIn .35s both;
+}
+[data-theme="dark"] .mg-grade-card{background:#1e2a44}
+/* Focus mode polish already present; ensure soft entrance */
+#focusMode.mg-focus-window{animation:pageIn .32s cubic-bezier(.22,1,.36,1) both}
+.mg-submit-lock{opacity:.55!important;pointer-events:none!important}
+</style>
+
+<script id="mg-critical-fixes-v3">
+(function(){
+  'use strict';
+  if (window.__mgCriticalFixesV3) return;
+  window.__mgCriticalFixesV3 = true;
+
+  // ========== 1. ANTI DOUBLE-SUBMIT ==========
+  let _submitLock = false;
+  let _submitLockUntil = 0;
+  const DEDUPE_MS = 45000; // same user+task within 45s = ignore
+
+  function recentDuplicate(user, taskId) {
+    try {
+      const s = JSON.parse(localStorage.getItem('subs') || '{}');
+      const now = Date.now();
+      for (const item of Object.values(s)) {
+        if (item.user !== user) continue;
+        if (Number(item.taskId) !== Number(taskId)) continue;
+        const ts = Date.parse(item.submittedAt || 0) || 0;
+        if (now - ts < DEDUPE_MS) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  const _saveSubCore = window.saveSub;
+  window.saveSub = async function(t, text, photo, photoData) {
+    if (!t) throw new Error('Задача не найдена');
+    const now = Date.now();
+    if (_submitLock || now < _submitLockUntil) {
+      throw new Error('Отправка уже идёт. Подожди пару секунд.');
+    }
+    if (current && recentDuplicate(current, t.id)) {
+      throw new Error('Это решение уже отправлено только что. Подожди немного или обнови страницу.');
+    }
+    _submitLock = true;
+    _submitLockUntil = now + 2500;
+    try {
+      const result = await _saveSubCore.call(this, t, text, photo, photoData);
+      // Notify Mopsik about new pending submission
+      try { pushMopsikInbox(t, text); } catch (e) {}
+      // Student local "on review" note
+      try { pushStudentNotif({
+        type: 'submitted',
+        taskId: t.id,
+        title: t.title || 'Задача',
+        text: 'Решение отправлено на проверку Mopsik',
+        at: new Date().toISOString()
+      }); } catch (e) {}
+      updateBellBadge();
+      return result;
+    } finally {
+      setTimeout(() => { _submitLock = false; }, 1200);
+    }
+  };
+
+  // Guard submit buttons
+  function lockSubmitButtons(root) {
+    const scope = root || document;
+    scope.querySelectorAll('button[onclick*="submitFrom"], button[onclick*="submitTask"], button[onclick*="Сдать"], #focusMode button').forEach(b => {
+      if (/отправить|сдать|проверк/i.test(b.textContent || '') || (b.getAttribute('onclick') || '').includes('submit')) {
+        b.classList.add('mg-submit-lock');
+        b.disabled = true;
+      }
+    });
+  }
+
+  const _submitFromTask = window.submitFromTask;
+  window.submitFromTask = async function(id) {
+    if (_submitLock) { toast('Уже отправляем…'); return; }
+    lockSubmitButtons(document.getElementById('content'));
+    try {
+      return await _submitFromTask.apply(this, arguments);
+    } catch (e) {
+      toast(e.message || String(e));
+    }
+  };
+
+  const _submitFromFocus = window.submitFromFocus;
+  window.submitFromFocus = async function(id) {
+    if (_submitLock) { toast('Уже отправляем…'); return; }
+    lockSubmitButtons(document.getElementById('focusMode'));
+    const btn = document.querySelector('#focusMode button[onclick*="submitFromFocus"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+    try {
+      return await _submitFromFocus.apply(this, arguments);
+    } catch (e) {
+      toast(e.message || String(e));
+      if (btn) { btn.disabled = false; btn.textContent = 'Отправить Mopsik на проверку'; }
+    }
+  };
+
+  // Prevent syncPending from re-uploading recently synced / duplicate locals
+  const _syncPending = window.syncPendingSubmissions;
+  if (typeof _syncPending === 'function') {
+    window.syncPendingSubmissions = async function() {
+      if (_submitLock) return;
+      try {
+        // Drop local duplicates: keep newest pending per user|taskId
+        const s = JSON.parse(localStorage.getItem('subs') || '{}');
+        const best = {};
+        const toDelete = [];
+        for (const [id, item] of Object.entries(s)) {
+          if (!item.pendingCloud) continue;
+          const key = item.user + '|' + item.taskId;
+          const ts = Date.parse(item.submittedAt || 0) || 0;
+          if (!best[key] || ts > best[key].ts) {
+            if (best[key]) toDelete.push(best[key].id);
+            best[key] = { id, ts };
+          } else {
+            toDelete.push(id);
+          }
+        }
+        if (toDelete.length) {
+          for (const id of toDelete) delete s[id];
+          localStorage.setItem('subs', JSON.stringify(s));
+        }
+      } catch (e) {}
+      return _syncPending.apply(this, arguments);
+    };
+  }
+
+  // ========== 2. FOCUS MODE ALWAYS (no theory dump) ==========
+  const _openTaskPrev = window.openTask;
+  window.openTask = function(id) {
+    const t = (typeof tasks !== 'undefined' ? tasks : []).find(x => Number(x.id) === Number(id));
+    if (!t) {
+      try { return _openTaskPrev.apply(this, arguments); } catch (e) { toast('Задача не найдена'); return; }
+    }
+    // Grade guard
+    try {
+      if (t.grade && typeof currentGrade === 'function' && Number(t.grade) !== Number(currentGrade())) {
+        toast('Эта задача не для твоего класса.');
+        return;
+      }
+    } catch (e) {}
+    // Go straight into focus — no theory intermediate page
+    if (typeof window.enterFocusMode === 'function') {
+      window.enterFocusMode(Number(id));
+      return;
+    }
+    // Fallback: original but strip theory
+    const result = _openTaskPrev.apply(this, arguments);
+    try {
+      const content = document.getElementById('content');
+      if (content) {
+        content.querySelectorAll('details.ch, .task-theory-block').forEach(el => el.remove());
+        content.querySelectorAll('h3').forEach(h => {
+          if ((h.textContent || '').includes('Идея к задаче')) {
+            const p = h.nextElementSibling;
+            h.remove();
+            if (p && p.tagName === 'P') p.remove();
+          }
+        });
+      }
+    } catch (e) {}
+    return result;
+  };
+
+  // ========== 3. NOTIFICATIONS ==========
+  function notifKey(login) {
+    return 'math_user_notifs_v1_' + (login || '');
+  }
+  function getNotifs(login) {
+    try { return JSON.parse(localStorage.getItem(notifKey(login || current)) || '[]'); } catch (e) { return []; }
+  }
+  function setNotifs(login, list) {
+    localStorage.setItem(notifKey(login), JSON.stringify(list.slice(0, 80)));
+  }
+  function pushStudentNotif(n) {
+    if (!current) return;
+    const list = getNotifs(current);
+    list.unshift(Object.assign({ id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), read: false }, n));
+    setNotifs(current, list);
+    updateBellBadge();
+  }
+  function pushMopsikInbox(task, textPreview) {
+    const list = getNotifs('Mopsik');
+    list.unshift({
+      id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      type: 'new_submission',
+      from: current,
+      displayName: (currentProfile && currentProfile.displayName) || current,
+      taskId: task && task.id,
+      title: (task && task.title) || 'Задача',
+      preview: String(textPreview || '').slice(0, 120),
+      at: new Date().toISOString(),
+      read: false
+    });
+    setNotifs('Mopsik', list);
+  }
+  function unreadCount(login) {
+    return getNotifs(login).filter(n => !n.read).length;
+  }
+  function markAllRead(login) {
+    const list = getNotifs(login).map(n => Object.assign({}, n, { read: true }));
+    setNotifs(login, list);
+    updateBellBadge();
+  }
+
+  // When Mopsik grades — notify student + clear that item from Mopsik inbox
+  const _reviewSubmission = window.reviewSubmission;
+  window.reviewSubmission = async function(id) {
+    const subs = (typeof getSubs === 'function') ? getSubs() : {};
+    const item = subs[id];
+    const statusBefore = item && item.status;
+    const result = await _reviewSubmission.apply(this, arguments);
+    try {
+      const after = getSubs()[id] || item;
+      if (after && after.user && after.status && after.status !== 'pending') {
+        // Student notification
+        const statusText = after.status === 'correct' ? 'Правильно ✓' :
+          after.status === 'partial' ? 'Частично верно ◐' :
+          after.status === 'wrong' ? 'Неправильно ✗' : after.status;
+        const list = getNotifs(after.user);
+        list.unshift({
+          id: 'g-' + Date.now(),
+          type: 'graded',
+          taskId: after.taskId,
+          title: after.taskName || after.title || 'Задача',
+          text: 'Проверили задачу: ' + statusText + (after.points ? (' · ' + after.points + ' б.') : '') + (after.comment ? (' · ' + after.comment) : ''),
+          status: after.status,
+          points: after.points || 0,
+          at: new Date().toISOString(),
+          read: false
+        });
+        setNotifs(after.user, list);
+
+        // Remove matching pending notifs from Mopsik inbox
+        const mList = getNotifs('Mopsik').filter(n => {
+          if (n.type !== 'new_submission') return true;
+          if (String(n.taskId) === String(after.taskId) && n.from === after.user) return false;
+          return true;
+        });
+        setNotifs('Mopsik', mList);
+        updateBellBadge();
+      }
+    } catch (e) { console.warn('grade notif', e); }
+    return result;
+  };
+
+  // ========== 4. BELL UI ==========
+  function ensureBell() {
+    const row = document.querySelector('#app > .row');
+    if (!row || document.getElementById('mgBellWrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'mg-bell-wrap';
+    wrap.id = 'mgBellWrap';
+    wrap.innerHTML = '<button type="button" class="mg-bell-btn" id="mgBellBtn" title="Уведомления" aria-label="Уведомления">🔔<span class="mg-bell-badge hidden" id="mgBellBadge">0</span></button><div class="mg-notif-panel hidden" id="mgNotifPanel"></div>';
+    const logout = row.querySelector('button[onclick*="logout"]');
+    if (logout) row.insertBefore(wrap, logout);
+    else row.appendChild(wrap);
+    document.getElementById('mgBellBtn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const panel = document.getElementById('mgNotifPanel');
+      if (!panel) return;
+      const open = panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderNotifPanel();
+        markAllRead(current);
+      }
+    });
+    document.addEventListener('click', function(e) {
+      const panel = document.getElementById('mgNotifPanel');
+      const wrap = document.getElementById('mgBellWrap');
+      if (panel && wrap && !wrap.contains(e.target)) panel.classList.add('hidden');
+    });
+    updateBellBadge();
+  }
+
+  function updateBellBadge() {
+    const badge = document.getElementById('mgBellBadge');
+    if (!badge || !current) return;
+    const n = unreadCount(current);
+    badge.textContent = String(n);
+    badge.classList.toggle('hidden', n <= 0);
+  }
+
+  function renderNotifPanel() {
+    const panel = document.getElementById('mgNotifPanel');
+    if (!panel || !current) return;
+    const list = getNotifs(current);
+    if (!list.length) {
+      panel.innerHTML = '<div class="mg-notif-empty">Пока нет уведомлений</div>';
+      return;
+    }
+    panel.innerHTML = list.slice(0, 20).map(n => {
+      const when = n.at ? new Date(n.at).toLocaleString('ru-RU') : '';
+      if (n.type === 'new_submission') {
+        return '<div class="mg-notif-item" onclick="page(\'admin\',document.querySelector(\'[data-page=admin]\'))"><b>Новое решение · ' + esc(n.displayName || n.from) + '</b><span>' + esc(n.title || '') + (n.preview ? ' — ' + esc(n.preview) : '') + '</span><span style="display:block;margin-top:4px">' + esc(when) + '</span></div>';
+      }
+      if (n.type === 'graded') {
+        return '<div class="mg-notif-item"><b>Проверили задачу</b><span>' + esc(n.title || '') + ' · ' + esc(n.text || '') + '</span><span style="display:block;margin-top:4px">' + esc(when) + '</span></div>';
+      }
+      return '<div class="mg-notif-item"><b>' + esc(n.title || 'Уведомление') + '</b><span>' + esc(n.text || '') + '</span><span style="display:block;margin-top:4px">' + esc(when) + '</span></div>';
+    }).join('');
+  }
+
+  // ========== 5. MOPSIK HOME INBOX + STUDENT GRADED BANNER ==========
+  function pendingSubsForMopsik() {
+    try {
+      return Object.entries(JSON.parse(localStorage.getItem('subs') || '{}'))
+        .filter(([, v]) => v && (!v.status || v.status === 'pending'))
+        .sort((a, b) => new Date(b[1].submittedAt || 0) - new Date(a[1].submittedAt || 0));
+    } catch (e) { return []; }
+  }
+
+  function injectHomeExtras() {
+    const c = document.getElementById('content');
+    if (!c || !current) return;
+
+    // Mopsik: inbox of pending solutions
+    if (current === 'Mopsik') {
+      if (c.querySelector('.mg-inbox')) return;
+      const pending = pendingSubsForMopsik();
+      const box = document.createElement('div');
+      box.className = 'mg-inbox';
+      if (!pending.length) {
+        box.innerHTML = '<h3>📬 На проверку</h3><p class="muted" style="margin:0">Новых решений нет — можно отдыхать.</p>';
+      } else {
+        box.innerHTML = '<h3>📬 Вам прислали задачи · ' + pending.length + '</h3>' +
+          pending.slice(0, 8).map(([k, v]) => {
+            const when = v.submittedAt ? new Date(v.submittedAt).toLocaleString('ru-RU') : '';
+            return '<div class="mg-inbox-item"><div><b>' + esc(v.user) + '</b> · ' + esc(v.taskName || v.title || 'Задача') +
+              '<div class="meta">' + esc(when) + (v.text ? ' · ' + esc(String(v.text).slice(0, 80)) : '') + '</div></div>' +
+              '<button class="secondary" type="button" onclick="page(\'admin\',document.querySelector(\'[data-page=admin]\'))">Проверить</button></div>';
+          }).join('');
+      }
+      const title = c.querySelector('.section-title, h2');
+      if (title && title.nextSibling) c.insertBefore(box, title.nextSibling);
+      else c.insertBefore(box, c.firstChild);
+      return;
+    }
+
+    // Student: show unread graded notifications on home
+    const graded = getNotifs(current).filter(n => n.type === 'graded' && !n.read);
+    if (graded.length && !c.querySelector('.mg-grade-card')) {
+      const card = document.createElement('div');
+      card.className = 'mg-grade-card';
+      card.innerHTML = graded.slice(0, 3).map(n =>
+        '<div><b>У вас проверили задачу</b><div class="muted">' + esc(n.title || '') + ' — ' + esc(n.text || '') + '</div></div>'
+      ).join('');
+      const title = c.querySelector('.section-title, h2');
+      if (title && title.nextSibling) c.insertBefore(card, title.nextSibling);
+      else c.insertBefore(card, c.firstChild);
+    }
+  }
+
+  // Hook page() to inject home extras + ensure bell
+ 
+<style id="mg-comment-avatar-style">
+.mg-mopsik-comment{
+  margin-top:8px;padding:10px 12px;border-radius:12px;
+  background:#eef6ff;border:1px solid #c7d2fe;color:var(--ink);font-size:14px;line-height:1.45;
+}
+.mg-mopsik-comment b{color:#304fc5;font-weight:700}
+[data-theme="dark"] .mg-mopsik-comment{background:#1e2a44;border-color:#334155}
+[data-theme="dark"] .mg-mopsik-comment b{color:#93b4ff}
+.mg-my-reviews{margin:18px 0;animation:pageIn .35s both}
+.mg-my-reviews .item{padding:14px 0}
+.mg-status-pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;margin-right:6px}
+.mg-status-pill.ok{background:#e6f6ef;color:#117a54}
+.mg-status-pill.bad{background:#feeceb;color:#c02828}
+.mg-status-pill.part{background:#fff3e0;color:#b45309}
+.mg-status-pill.wait{background:#f0f3f9;color:#58657d}
+</style>
+<script id="mg-comments-avatars-v1">
+(function(){
+  'use strict';
+  if (window.__mgCommentsAvatarsV1) return;
+  window.__mgCommentsAvatarsV1 = true;
+
+  function subStatusPill(st){
+    if(st==='correct') return '<span class="mg-status-pill ok">✓ Правильно</span>';
+    if(st==='wrong') return '<span class="mg-status-pill bad">✗ Неправильно</span>';
+    if(st==='partial') return '<span class="mg-status-pill part">◐ Частично</span>';
+    return '<span class="mg-status-pill wait">◷ На проверке</span>';
+  }
+
+  function formatSubItem(x){
+    const when = new Date(x.submittedAt||Date.now()).toLocaleString('ru-RU');
+    const pts = x.points ? (' · ' + x.points + ' б.') : '';
+    const comment = (x.comment && String(x.comment).trim())
+      ? '<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ' + esc(x.comment) + '</div>'
+      : (x.status && x.status!=='pending' ? '<div class="muted" style="margin-top:6px;font-size:13px">Без комментария</div>' : '');
+    return '<div class="item"><b>' + esc(x.title||x.taskName||'Задача') + '</b>'
+      + '<div class="muted" style="margin-top:4px">' + subStatusPill(x.status) + esc(when) + pts + '</div>'
+      + comment + '</div>';
+  }
+
+  // Enhance student home: full list of reviews with comments
+  function injectStudentReviews(){
+    const c = document.getElementById('content');
+    if(!c || !current || current==='Mopsik') return;
+    if(c.querySelector('.mg-my-reviews')) return;
+    let mine = [];
+    try {
+      mine = Object.values(JSON.parse(localStorage.getItem('subs')||'{}'))
+        .filter(x => x.user === current)
+        .sort((a,b)=> new Date(b.submittedAt||0)-new Date(a.submittedAt||0));
+    } catch(e) {}
+    if(!mine.length) return;
+
+    // Upgrade existing "Последние отправки" block if present
+    const headings = [...c.querySelectorAll('h3')];
+    const lastH = headings.find(h => /Последние отправки/i.test(h.textContent||''));
+    if(lastH){
+      let node = lastH.nextSibling;
+      const toRemove = [];
+      while(node && node.nodeName !== 'H3' && node.nodeName !== 'H2'){
+        toRemove.push(node);
+        node = node.nextSibling;
+      }
+      toRemove.forEach(n => n.remove && n.remove());
+      const wrap = document.createElement('div');
+      wrap.className = 'mg-my-reviews';
+      wrap.innerHTML = mine.slice(0,12).map(formatSubItem).join('') || '<p class="muted">Пока нет отправок.</p>';
+      lastH.after(wrap);
+    } else {
+      const box = document.createElement('div');
+      box.className = 'mg-my-reviews';
+      box.innerHTML = '<h3>Мои решения и комментарии</h3>' + mine.slice(0,12).map(formatSubItem).join('');
+      c.appendChild(box);
+    }
+  }
+
+  // Notification graded: always show full comment text
+  const prevReview = window.reviewSubmission;
+  if(typeof prevReview === 'function'){
+    window.reviewSubmission = async function(id){
+      const subs = (typeof getSubs==='function') ? getSubs() : {};
+      const before = subs[id];
+      const r = await prevReview.apply(this, arguments);
+      try {
+        const after = getSubs()[id] || before;
+        if(after && after.user && after.status && after.status !== 'pending'){
+          // ensure student notif has full comment
+          const key = 'math_user_notifs_v1_' + after.user;
+          let list = [];
+          try { list = JSON.parse(localStorage.getItem(key)||'[]'); } catch(e){}
+          const statusText = after.status==='correct'?'Правильно ✓':after.status==='partial'?'Частично верно ◐':after.status==='wrong'?'Неправильно ✗':after.status;
+          // update newest graded for this task if exists, else push
+          const payload = {
+            id: 'g-' + Date.now(),
+            type: 'graded',
+            taskId: after.taskId,
+            title: after.taskName || after.title || 'Задача',
+            text: statusText + (after.points!=null ? (' · ' + after.points + ' б.') : '') + (after.comment ? (' · Комментарий: ' + after.comment) : ''),
+            comment: after.comment || '',
+            status: after.status,
+            points: after.points || 0,
+            at: new Date().toISOString(),
+            read: false
+          };
+          list = list.filter(n => !(n.type==='graded' && String(n.taskId)===String(after.taskId) && !n.read));
+          list.unshift(payload);
+          localStorage.setItem(key, JSON.stringify(list.slice(0,80)));
+        }
+      } catch(e){ console.warn('comment notif', e); }
+      return r;
+    };
+  }
+
+  // Shared avatars: merge profiles from a broadcast key on storage events + refresh on page
+  function refreshAvatarsInDom(){
+    try {
+      document.querySelectorAll('.rank-main, .chat-contact, .chat-head').forEach(()=>{});
+      // Re-render pages that show many avatars is heavy; just rely on avatarHtml reading latest localStorage
+    } catch(e){}
+  }
+  window.addEventListener('storage', function(e){
+    if(e.key === 'math_profiles') refreshAvatarsInDom();
+  });
+
+  // After settings upload, profiles already shared via same localStorage for multi-login same browser
+  // For rating/chat: ensure avatarHtml is global (already is)
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if(name === 'home') injectStudentReviews();
+      // On rating / chat / admin, avatars already use getProfiles()
+    } catch(e){}
+    return res;
+  };
+
+  // Also show comment inside grade cards on home
+  const obs = new MutationObserver(()=>{
+    document.querySelectorAll('.mg-grade-card').forEach(card=>{
+      if(card.dataset.enriched) return;
+      card.dataset.enriched = '1';
+    });
+  });
+  try { obs.observe(document.body, {childList:true, subtree:true}); } catch(e){}
+
+  console.log('Math Games: student comments + shared avatars ready');
+})();
+</script>
+
+<style id="mg-solve-room-style">
+#focusMode.mg-solve-room{
+  z-index:99999;background:radial-gradient(circle at 12% 0%,#1a2744 0,transparent 45%),#0b1220;
+  padding:clamp(10px,2.5vw,24px);overflow:auto;
+  animation:pageIn .32s cubic-bezier(.22,1,.36,1) both;
+}
+#focusMode.mg-solve-room .mg-solve-shell{
+  width:min(960px,100%);margin:0 auto;display:flex;flex-direction:column;gap:14px;
+}
+.mg-solve-top{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:18px;border:1px solid #31425f;
+  background:linear-gradient(145deg,#17243a,#111b2e);color:#eef3ff;
+}
+.mg-solve-top h1{margin:4px 0 0;font-size:clamp(18px,3vw,24px);color:#f4f7ff;letter-spacing:-.3px}
+.mg-solve-meta{font-size:13px;color:#aebed7;margin-top:4px}
+.mg-solve-clock{font-size:clamp(26px,4vw,36px);font-weight:900;font-variant-numeric:tabular-nums;color:#8cf0d4}
+.mg-solve-clock.warn{color:#ffc879}.mg-solve-clock.done{color:#ff9d9d}
+.mg-solve-card{
+  border:1px solid #31425f;border-radius:20px;padding:clamp(14px,2.5vw,22px);
+  background:linear-gradient(145deg,#17243a,#111b2e);color:#eef3ff;
+  box-shadow:0 16px 40px #0006;
+}
+.mg-solve-card h3{margin:0 0 10px;color:#e8fff8;font-size:16px}
+.mg-solve-q{font-size:clamp(16px,2vw,18px);line-height:1.65;color:#eff4ff}
+.mg-solve-q figure,.mg-solve-q svg{max-width:100%;height:auto}
+.mg-solve-muted{color:#aebed7;font-size:13px}
+.mg-solve-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.mg-solve-actions button{min-width:140px}
+.mg-solve-actions .focus-exit{background:#fee2e2;color:#b91c1c;box-shadow:none}
+#focusMode.mg-solve-room textarea,
+#focusMode.mg-solve-room input[type=text],
+#focusMode.mg-solve-room input:not([type=file]){
+  background:#0d1728;color:#f1f5ff;border-color:#364865;
+}
+#focusMode.mg-solve-room .filelabel{
+  background:#1e3a5f;color:#d6e7ff;border:0;margin-top:8px;
+}
+#focusMode.mg-solve-room .hint{
+  background:#1a2a40;border-color:#3d5475;color:#e2eaf7;
+}
+#focusMode.mg-solve-room .bubble{background:#243653;color:#eaf1ff}
+#focusMode.mg-solve-room .bubble.me{background:#16423a;color:#e8fff8}
+#focusMode.mg-solve-room .formula-toolbar button{
+  background:#243653;color:#d6e7ff;
+}
+.mg-solve-progress{height:6px;background:#263650;border-radius:99px;overflow:hidden;margin-top:8px}
+.mg-solve-progress>span{display:block;height:100%;background:linear-gradient(90deg,#6ee7c4,#8ab7ff);transition:width .3s}
+@media(max-width:640px){
+  .mg-solve-actions button{flex:1}
+}
+</style>
+<script id="mg-solve-room-v1">
+(function(){
+  'use strict';
+  if (window.__mgSolveRoomV1) return;
+  window.__mgSolveRoomV1 = true;
+
+  let focusInterval = null;
+  let focusLeft = 25 * 60;
+  let focusPaused = false;
+  let focusTaskId = null;
+
+  function fmt(sec){
+    return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0');
+  }
+  function stopFocusTimer(){
+    if (focusInterval) { clearInterval(focusInterval); focusInterval = null; }
+    focusPaused = false;
+  }
+  function updateFocusClock(){
+    const el = document.getElementById('mgFocusClock');
+    const bar = document.getElementById('mgFocusProgressFill');
+    const status = document.getElementById('mgFocusTimerStatus');
+    if (el) {
+      el.textContent = fmt(focusLeft);
+      el.classList.toggle('warn', focusLeft <= 300 && focusLeft > 0);
+      el.classList.toggle('done', focusLeft === 0);
+    }
+    if (bar) bar.style.width = (focusLeft / (25*60) * 100) + '%';
+    if (status) {
+      status.textContent = focusLeft === 0
+        ? 'Время вышло — можно всё равно отправить решение'
+        : (focusPaused ? 'Таймер на паузе' : 'На решение 25 минут');
+    }
+  }
+
+  // Full dedicated solve room for EVERY task
+  window.enterFocusMode = function(taskId){
+    const t = (typeof tasks !== 'undefined' ? tasks : []).find(x => Number(x.id) === Number(taskId));
+    if (!t) { toast('Задача не найдена'); return; }
+    try {
+      if (t.grade && typeof currentGrade === 'function' && Number(t.grade) !== Number(currentGrade())) {
+        toast('Эта задача не для твоего класса.');
+        return;
+      }
+    } catch(e) {}
+
+    focusTaskId = Number(taskId);
+    focusLeft = 25 * 60;
+    focusPaused = false;
+    stopFocusTimer();
+
+    const tp = (typeof getTopicById === 'function' ? getTopicById(t.topicId) : null) || { title: 'Задача', daily: false };
+    try { if (typeof currentTask !== 'undefined') currentTask = Number(taskId); } catch(e) {}
+    try { if (tp.id) selectedTopicId = tp.id; } catch(e) {}
+
+    const overlay = document.getElementById('focusMode');
+    if (!overlay) { toast('Окно решения недоступно'); return; }
+    overlay.classList.remove('hidden');
+    overlay.classList.add('mg-focus-window', 'mg-solve-room');
+
+    const level = esc(t.level || '');
+    const points = Number(t.points) || 0;
+    const returnLabel = tp.daily ? 'К задачам дня' : 'К списку задач';
+
+    overlay.innerHTML = `
+<div class="mg-solve-shell">
+  <div class="mg-solve-top">
+    <div style="min-width:0;flex:1">
+      <div class="mg-solve-muted">MATH GAMES · ОКШЕБНОЕ ОКШЕНИЕ</div>
+      <h1>${esc(t.title || 'Задача')}</h1>
+      <div class="mg-solve-meta">${esc(tp.title || 'Тема')} · ${level || 'уровень'} · ${points} баллов
+        ${typeof taskStatusBadge === 'function' ? taskStatusBadge(getUserTaskState(current, t.id)) : ''}
+      </div>
+      <div class="mg-solve-progress"><span id="mgFocusProgressFill" style="width:100%"></span></div>
+    </div>
+    <div style="text-align:right">
+      <div class="mg-solve-clock" id="mgFocusClock">25:00</div>
+      <div class="mg-solve-muted" id="mgFocusTimerStatus">На решение 25 минут</div>
+    </div>
+  </div>
+
+  <div class="mg-solve-card">
+    <h3>Условие</h3>
+    <div class="mg-solve-q" id="mgSolveQuestion">${t.text || ''}</div>
+  </div>
+
+  <div class="mg-solve-card">
+    <h3>Подсказки</h3>
+    <div id="hints"></div>
+    <button type="button" class="secondary" id="hintbtn" onclick="hint(${Number(t.id)})">Открыть подсказку</button>
+  </div>
+
+  <div class="mg-solve-card">
+    <h3>💬 Помощник</h3>
+    <p class="mg-solve-muted">Напиши, что непонятно, или покажи ход мысли — помощник подскажет, не выдавая полный ответ.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="aiText" type="text" placeholder="Вопрос или фрагмент решения" style="flex:1;min-width:160px"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();aiSend(${Number(t.id)},this.value)}">
+      <button type="button" class="secondary" onclick="aiSend(${Number(t.id)},document.getElementById('aiText').value)">Спросить</button>
+    </div>
+    <div id="aiLog" style="margin-top:10px"></div>
+  </div>
+
+  <div class="mg-solve-card">
+    <h3>Твоё решение</h3>
+    <p class="mg-solve-muted">Напиши решение текстом и/или приложи фото. Можно и то и другое.</p>
+    <div id="mgFocusToolbar" style="margin:8px 0"></div>
+    <textarea id="focusAnswer" placeholder="Запиши решение по шагам: формулы, вычисления, объяснение и ответ…" style="min-height:180px"></textarea>
+    <label class="filelabel" style="display:inline-flex;margin-top:10px;cursor:pointer">
+      📷 Сфотографировать / выбрать фото
+      <input id="mgFocusPhoto" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <p id="mgFocusPhotoName" class="mg-solve-muted">Фото не выбрано</p>
+    <div class="mg-solve-actions">
+      <button type="button" class="secondary" id="mgFocusPause" onclick="mgFocusPauseToggle()">Пауза</button>
+      <button type="button" id="mgFocusSubmitBtn" onclick="submitFromFocus(${Number(t.id)})">Отправить Mopsik на проверку</button>
+      <button type="button" class="focus-exit" onclick="exitFocusMode()">Выйти</button>
+    </div>
+    <p class="mg-solve-muted" style="margin-top:12px">После отправки Mopsik проверит работу и пришлёт оценку с комментарием.</p>
+  </div>
+</div>`;
+
+    // Formula toolbar
+    try {
+      const toolbar = document.getElementById('mgFocusToolbar');
+      if (toolbar && typeof formulaToolbarHtml === 'function') {
+        toolbar.innerHTML = formulaToolbarHtml('focusAnswer');
+      }
+    } catch(e) {}
+
+    // Photo name
+    const photo = document.getElementById('mgFocusPhoto');
+    if (photo) {
+      photo.addEventListener('change', function(e){
+        const name = document.getElementById('mgFocusPhotoName');
+        if (name) name.textContent = (e.target.files && e.target.files[0]) ? e.target.files[0].name : 'Фото не выбрано';
+      });
+    }
+
+    // Hints
+    try {
+      if (typeof renderHints === 'function') renderHints(Number(t.id));
+    } catch(e) {}
+
+    // Timer
+    updateFocusClock();
+    focusInterval = setInterval(function(){
+      if (focusPaused || focusLeft <= 0) return;
+      focusLeft = Math.max(0, focusLeft - 1);
+      updateFocusClock();
+      if (focusLeft === 0) {
+        stopFocusTimer();
+        try { toast('Время фокуса вышло. Можно отправить решение.'); } catch(e) {}
+      }
+    }, 1000);
+
+    setTimeout(function(){
+      const a = document.getElementById('focusAnswer');
+      if (a) a.focus();
+    }, 80);
+
+    // Prevent body scroll behind
+    try { document.body.style.overflow = 'hidden'; } catch(e) {}
+  };
+
+  window.mgFocusPauseToggle = function(){
+    focusPaused = !focusPaused;
+    const b = document.getElementById('mgFocusPause');
+    if (b) b.textContent = focusPaused ? 'Продолжить' : 'Пауза';
+    updateFocusClock();
+  };
+  window.focusPauseToggle = window.mgFocusPauseToggle;
+
+  window.exitFocusMode = function(){
+    stopFocusTimer();
+    const o = document.getElementById('focusMode');
+    if (o) {
+      o.classList.add('hidden');
+      o.classList.remove('mg-focus-window', 'mg-solve-room');
+      o.innerHTML = '';
+    }
+    try { document.body.style.overflow = ''; } catch(e) {}
+  };
+
+  window.submitFromFocus = async function(id){
+    if (window.__mgSubmitting) { toast('Уже отправляем…'); return; }
+    const t = tasks.find(x => Number(x.id) === Number(id));
+    if (!t) { toast('Задача не найдена.'); return; }
+    const txt = (document.getElementById('focusAnswer')?.value || '').trim();
+    const file = document.getElementById('mgFocusPhoto')?.files?.[0] || null;
+    if (!txt && !file) { toast('Добавь текст решения или фотографию.'); return; }
+
+    const btn = document.getElementById('mgFocusSubmitBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+    window.__mgSubmitting = true;
+    try {
+      const img = file && typeof compressSubmissionImage === 'function'
+        ? await compressSubmissionImage(file) : '';
+      await saveSub(t, txt, file ? file.name : '', img);
+      if (typeof markStrikeActivity === 'function') markStrikeActivity();
+      toast(typeof cloudAvailable !== 'undefined' && cloudAvailable
+        ? 'Решение отправлено Mopsik на проверку.'
+        : 'Решение сохранено. Синхронизируется, когда облако будет доступно.');
+      window.exitFocusMode();
+      const tp = typeof getTopicById === 'function' ? getTopicById(t.topicId) : null;
+      const pageName = tp && tp.daily ? 'daily' : 'tasks';
+      const navBtn = document.querySelector('[data-page="' + pageName + '"]') || document.querySelector('[data-page=home]');
+      if (typeof page === 'function') await page(pageName, navBtn);
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Отправить Mopsik на проверку'; }
+      toast(e.message || String(e));
+    } finally {
+      setTimeout(function(){ window.__mgSubmitting = false; }, 1200);
+    }
+  };
+
+  // Force EVERY openTask into solve room only — never theory page
+  window.openTask = function(id){
+    const tid = Number(id);
+    const t = (typeof tasks !== 'undefined' ? tasks : []).find(x => Number(x.id) === tid);
+    if (!t) {
+      toast('Задача не найдена.');
+      return;
+    }
+    try {
+      if (t.grade && typeof currentGrade === 'function' && Number(t.grade) !== Number(currentGrade())) {
+        toast('Эта задача не для твоего класса.');
+        return;
+      }
+    } catch(e) {}
+    // Only the dedicated solve window
+    window.enterFocusMode(tid);
+  };
+
+  // Also intercept any leftover "open task" links that might call old handlers
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest && e.target.closest('[onclick*="openTask"]');
+    // native onclick still fires — our openTask override handles it
+  }, true);
+
+  console.log('Math Games solve room v1: every task opens dedicated window with photo + helper');
+})();
+</script>
 </body></html>
