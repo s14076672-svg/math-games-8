@@ -12111,4 +12111,241 @@ button.secondary{
     'fermat', tasks.filter(t=>t.topicId==='fermat-little').length);
 })();
 </script>
+
+<script id="mg-submit-review-notifs-v2">
+(function(){
+  'use strict';
+  if (window.__mgSubmitReviewNotifsV2) return;
+  window.__mgSubmitReviewNotifsV2 = true;
+
+  function notifStoreKey(login){
+    return 'math_user_notifs_v1_' + (login || '');
+  }
+  function loadNotifs(login){
+    try { return JSON.parse(localStorage.getItem(notifStoreKey(login)) || '[]'); } catch(e){ return []; }
+  }
+  function saveNotifs(login, list){
+    localStorage.setItem(notifStoreKey(login), JSON.stringify((list || []).slice(0, 100)));
+  }
+  function plainTaskText(task){
+    if (!task) return '';
+    try {
+      const d = document.createElement('div');
+      d.innerHTML = task.text || '';
+      return (d.textContent || d.innerText || '').replace(/\s+/g, ' ').trim();
+    } catch(e) {
+      return String(task.text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+  function statusRu(st){
+    if (st === 'correct') return 'верно';
+    if (st === 'wrong') return 'неверно';
+    if (st === 'partial') return 'частично верно';
+    return 'на проверке';
+  }
+  function browserNotify(title, body, tag){
+    try {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted') return;
+      new Notification(title, { body: body || '', tag: tag || 'math-games' });
+    } catch(e) {}
+  }
+  function bumpBell(){
+    try {
+      if (typeof updateBellBadge === 'function') updateBellBadge();
+      const badge = document.getElementById('mgBellBadge');
+      if (badge && current) {
+        const n = loadNotifs(current).filter(x => !x.read).length;
+        badge.textContent = String(n);
+        badge.classList.toggle('hidden', n <= 0);
+      }
+    } catch(e) {}
+  }
+
+  // —— When student submits: notify Mopsik with full packet ——
+  function notifyMopsikSubmission(task, solutionText, photoName){
+    const who = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.displayName)
+      ? currentProfile.displayName : (current || 'ученик');
+    const login = current || '';
+    const tid = task ? task.id : '';
+    const title = task ? (task.title || 'Задача') : 'Задача';
+    const condition = plainTaskText(task).slice(0, 500);
+    const solution = String(solutionText || '').trim();
+    const solPreview = solution ? solution.slice(0, 800) : (photoName ? ('[фото: ' + photoName + ']') : '—');
+
+    const bodyLines = [
+      'Сдана задача № ' + tid,
+      'Ученик: ' + who + (login ? ' (' + login + ')' : ''),
+      'Название: ' + title,
+      condition ? ('Условие: ' + condition) : '',
+      'Решение: ' + solPreview
+    ].filter(Boolean);
+
+    const item = {
+      id: 'sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      type: 'new_submission',
+      from: login,
+      displayName: who,
+      taskId: tid,
+      title: title,
+      condition: condition,
+      solution: solution,
+      photoName: photoName || '',
+      text: bodyLines.join('\n'),
+      short: 'Сдана задача № ' + tid + ' · ' + who,
+      at: new Date().toISOString(),
+      read: false
+    };
+    const list = loadNotifs('Mopsik');
+    list.unshift(item);
+    saveNotifs('Mopsik', list);
+
+    // If Mopsik is currently logged in on this device
+    if (current === 'Mopsik') {
+      browserNotify('Сдана задача № ' + tid, who + ': ' + title, 'submit-' + tid);
+      bumpBell();
+      try { toast('Новая сдача: задача № ' + tid + ' от ' + who); } catch(e) {}
+    }
+  }
+
+  // —— When Mopsik grades: notify student ——
+  function notifyStudentGrade(item){
+    if (!item || !item.user) return;
+    const st = item.status || 'pending';
+    if (st === 'pending') return;
+    const resultWord = statusRu(st);
+    const taskNo = item.taskId != null ? String(item.taskId) : '';
+    const taskTitle = item.taskName || item.title || 'Задача';
+    const comment = String(item.comment || '').trim();
+    const points = item.points != null ? Number(item.points) : 0;
+
+    let text = 'Задача' + (taskNo ? (' № ' + taskNo) : '') + ' проверена: ' + resultWord + '.';
+    if (points) text += ' Баллы: ' + points + '.';
+    if (comment) text += ' Комментарий Mopsik: ' + comment;
+    else text += ' Комментарий Mopsik: (без комментария).';
+
+    const n = {
+      id: 'grade-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      type: 'graded',
+      taskId: item.taskId,
+      title: taskTitle,
+      status: st,
+      points: points,
+      comment: comment,
+      text: text,
+      short: 'Проверено: ' + resultWord + (taskNo ? (' · № ' + taskNo) : ''),
+      at: new Date().toISOString(),
+      read: false
+    };
+    const list = loadNotifs(item.user);
+    // drop older unread graded for same task
+    const filtered = list.filter(x => !(x.type === 'graded' && String(x.taskId) === String(item.taskId) && !x.read));
+    filtered.unshift(n);
+    saveNotifs(item.user, filtered);
+
+    if (current === item.user) {
+      browserNotify('Задача проверена', text.slice(0, 180), 'grade-' + taskNo);
+      bumpBell();
+      try {
+        toast(resultWord === 'верно' ? 'Задача решена верно' :
+              resultWord === 'частично верно' ? 'Частично верно — смотри комментарий Mopsik' :
+              'Задача проверена: неверно — смотри комментарий Mopsik');
+      } catch(e) {}
+    }
+  }
+
+  // Hook saveSub
+  const _save = window.saveSub;
+  if (typeof _save === 'function') {
+    window.saveSub = async function(t, text, photo, photoData){
+      const result = await _save.apply(this, arguments);
+      try { notifyMopsikSubmission(t, text, photo); } catch(e) { console.warn(e); }
+      // student local ack
+      try {
+        const list = loadNotifs(current);
+        list.unshift({
+          id: 'ack-' + Date.now(),
+          type: 'submitted',
+          taskId: t && t.id,
+          title: t && t.title,
+          text: 'Решение по задаче № ' + (t && t.id) + ' отправлено Mopsik на проверку.',
+          at: new Date().toISOString(),
+          read: false
+        });
+        saveNotifs(current, list);
+        bumpBell();
+      } catch(e) {}
+      return result;
+    };
+  }
+
+  // Hook reviewSubmission
+  const _rev = window.reviewSubmission;
+  if (typeof _rev === 'function') {
+    window.reviewSubmission = async function(id){
+      const before = (typeof getSubs === 'function' ? getSubs() : {})[id];
+      const result = await _rev.apply(this, arguments);
+      try {
+        const after = (typeof getSubs === 'function' ? getSubs() : {})[id] || before;
+        if (after && after.status && after.status !== 'pending') {
+          notifyStudentGrade(after);
+          // clear matching Mopsik inbox items
+          const m = loadNotifs('Mopsik').filter(n => {
+            if (n.type !== 'new_submission') return true;
+            if (String(n.taskId) === String(after.taskId) && n.from === after.user) return false;
+            return true;
+          });
+          saveNotifs('Mopsik', m);
+          if (current === 'Mopsik') bumpBell();
+        }
+      } catch(e) { console.warn(e); }
+      return result;
+    };
+  }
+
+  // Richer notif panel rendering if present
+  const _renderPanel = window.renderNotifPanel;
+  // Override panel content via DOM when opened
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest && e.target.closest('#mgBellBtn');
+    if (!btn) return;
+    setTimeout(function(){
+      const panel = document.getElementById('mgNotifPanel');
+      if (!panel || panel.classList.contains('hidden') || !current) return;
+      const list = loadNotifs(current);
+      if (!list.length) {
+        panel.innerHTML = '<div class="mg-notif-empty">Пока нет уведомлений</div>';
+        return;
+      }
+      panel.innerHTML = list.slice(0, 25).map(n => {
+        const when = n.at ? new Date(n.at).toLocaleString('ru-RU') : '';
+        if (n.type === 'new_submission') {
+          return '<div class="mg-notif-item" style="white-space:pre-wrap">'
+            + '<b>Сдана задача № ' + esc(String(n.taskId || '')) + '</b>'
+            + '<span style="display:block;margin-top:4px">' + esc(n.displayName || n.from || '') + ' · ' + esc(n.title || '') + '</span>'
+            + (n.condition ? '<span style="display:block;margin-top:6px;font-size:12px"><b>Условие:</b> ' + esc(n.condition.slice(0, 220)) + (n.condition.length > 220 ? '…' : '') + '</span>' : '')
+            + (n.solution ? '<span style="display:block;margin-top:6px;font-size:12px"><b>Решение:</b> ' + esc(n.solution.slice(0, 280)) + (n.solution.length > 280 ? '…' : '') + '</span>' : '')
+            + '<span style="display:block;margin-top:6px">' + esc(when) + '</span>'
+            + '<button type="button" class="secondary" style="margin-top:8px" onclick="page(\'admin\',document.querySelector(\'[data-page=admin]\'))">Открыть проверку</button>'
+            + '</div>';
+        }
+        if (n.type === 'graded') {
+          return '<div class="mg-notif-item" style="white-space:pre-wrap">'
+            + '<b>Задача проверена</b>'
+            + '<span style="display:block;margin-top:4px">' + esc(n.short || n.text || '') + '</span>'
+            + (n.comment ? '<span style="display:block;margin-top:6px;font-size:12px"><b>Комментарий Mopsik:</b> ' + esc(n.comment) + '</span>' : '')
+            + '<span style="display:block;margin-top:6px">' + esc(when) + '</span>'
+            + '</div>';
+        }
+        return '<div class="mg-notif-item"><b>' + esc(n.title || 'Уведомление') + '</b><span style="display:block;margin-top:4px">' + esc(n.text || '') + '</span><span style="display:block;margin-top:6px">' + esc(when) + '</span></div>';
+      }).join('');
+      // mark read
+      saveNotifs(current, list.map(x => Object.assign({}, x, { read: true })));
+      bumpBell();
+    }, 30);
+  });
+
+  console.log('Submit/review notifications v2: Mopsik gets full packet, student gets grade + comment');
+})();
+</script>
 </body></html>
