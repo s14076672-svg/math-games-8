@@ -8083,4 +8083,245 @@ function indQuiz(k){
 })();
 </script>
 
+
+<script id="battle-mode-bridge">
+(function(){
+  // Bridge to local 1v1 from mopsik-battle-access (poll until ready)
+  window.__createLocal1v1 = function(opp, grade){
+    // recreate minimal if needed
+    var KEY = 'math_local_duels_v1';
+    function load(){ try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return{};} }
+    function save(m){ localStorage.setItem(KEY, JSON.stringify(m)); }
+    var bank = [];
+    try {
+      if (typeof TB_BANK!=='undefined'&&TB_BANK.length) bank=TB_BANK;
+      else if (typeof banks!=='undefined'&&banks[String(grade)]) bank=banks[String(grade)];
+    } catch(e){}
+    if (!bank.length) bank=[['2+2=?',4],['3+5=?',8]];
+    var qs=[], idx=bank.map(function(_,i){return i;});
+    for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+    for(var k=0;k<10;k++){var q=bank[idx[k%idx.length]];qs.push({text:q[0],answer:Number(q[1])});}
+    var id='ld'+Date.now()+Math.random().toString(36).slice(2,7);
+    var scores={}; scores[current]=0; scores[opp]=0;
+    var state={id:id,host:current,opponent:opp,grade:Number(grade)||8,status:'active',round:1,maxRounds:10,scores:scores,questions:qs,seconds:Number(grade)===7?30:360,roundStarted:Date.now(),answered:{},mode:'local1v1',winner:null};
+    var all=load(); all[id]=state; save(all);
+    try{ if(typeof cache==='object') cache[id]=state; }catch(e){}
+    toast('Баттл 1 на 1 создан');
+    if (typeof window.openLocalDuelRoom==='function') window.openLocalDuelRoom(id);
+    else alert('Комната: раунд 1. Обновите модуль комнаты.');
+  };
+
+  window.__ffaCreateDirect = function(n, grade, ops){
+    if (typeof window.ffaCreateFromForm==='function') {
+      var el=document.getElementById('ffaPlayerCount');
+      if(el) el.value=String(n);
+      if (typeof window.ffaUpdateOppFields==='function') window.ffaUpdateOppFields();
+      var sels=document.querySelectorAll('.ffaOppSelect');
+      sels.forEach(function(s,i){ if(ops[i]) s.value=ops[i]; });
+      window.ffaCreateFromForm();
+      return;
+    }
+    // inline FFA create
+    var KEY='math_ffa_battles_v1';
+    function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){return{};}}
+    function save(m){localStorage.setItem(KEY,JSON.stringify(m));}
+    n=Math.max(2,Math.min(5,Number(n)||3));
+    ops=(ops||[]).filter(function(u){return u&&u!==current;});
+    ops=ops.filter(function(u,i,a){return a.indexOf(u)===i;}).slice(0,n-1);
+    if(ops.length<n-1){ toast('Выбери '+(n-1)+' соперников'); return; }
+    var players=[current].concat(ops);
+    var scores={}; players.forEach(function(p){scores[p]=0;});
+    var bank=[];
+    try{ if(typeof TB_BANK!=='undefined'&&TB_BANK.length) bank=TB_BANK; else if(typeof banks!=='undefined'&&banks[String(grade)]) bank=banks[String(grade)]; }catch(e){}
+    if(!bank.length) bank=[['2+2=?',4]];
+    var qs=[],idx=bank.map(function(_,i){return i;});
+    for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+    for(var k=0;k<10;k++){var q=bank[idx[k%idx.length]];qs.push({text:q[0],answer:Number(q[1])});}
+    var id='ffa'+Date.now()+Math.random().toString(36).slice(2,7);
+    var b={id:id,mode:'ffa',playerCount:n,players:players,host:current,grade:Number(grade)||8,status:'active',round:1,maxRounds:10,scores:scores,answered:{},questions:qs,seconds:Number(grade)===7?30:360,roundStarted:Date.now(),created:Date.now(),winner:null};
+    var all=load(); all[id]=b; save(all);
+    toast('FFA на '+n+' создан');
+    if(typeof window.ffaOpenRoom==='function') window.ffaOpenRoom(id);
+    if(typeof window.ffaRefreshList==='function') window.ffaRefreshList();
+  };
+})();
+</script>
+
+<script id="battle-mode-buttons">
+(function(){
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  function ensureModeUI(){
+    var hub = document.querySelector('.battle-hub');
+    if (!hub) return;
+    if (document.getElementById('battleModeButtons')) {
+      // keep opp fields in sync
+      return;
+    }
+
+    // Find create box
+    var createBox = document.querySelector('.battle-create') || hub;
+    var wrap = document.createElement('div');
+    wrap.id = 'battleModeButtons';
+    wrap.style.cssText = 'margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)';
+    wrap.innerHTML =
+      '<h3 style="margin:0 0 10px">Режим баттла</h3>' +
+      '<div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">' +
+        '<button type="button" class="go" id="btnMode1v1" style="flex:1;min-width:140px">⚔ Баттл 1 на 1</button>' +
+        '<button type="button" class="go" id="btnModeFFA3" style="flex:1;min-width:140px;background:linear-gradient(90deg,#ff2d95,#7c3aed)">👥 На 3 человека · каждый сам за себя</button>' +
+        '<button type="button" class="secondary" id="btnModeFFA2" style="flex:1;min-width:120px">FFA на 2</button>' +
+        '<button type="button" class="secondary" id="btnModeFFA4" style="flex:1;min-width:120px">FFA на 4</button>' +
+        '<button type="button" class="secondary" id="btnModeFFA5" style="flex:1;min-width:120px">FFA на 5</button>' +
+      '</div>' +
+      '<p class="muted" id="battleModeHint">Выбери режим. Для 1 на 1 — одного соперника. Для FFA — несколько соперников, очки у каждого свои.</p>' +
+      '<div id="modeOppFields" class="fields" style="margin-top:10px"></div>' +
+      '<button type="button" class="go" id="btnStartModeBattle" style="margin-top:12px;width:100%">Создать баттл</button>';
+
+    // Insert before duelCreate area or at top of createBox
+    var anchor = document.getElementById('duelCreate') || document.getElementById('ffaControls');
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(wrap, anchor);
+    } else {
+      createBox.appendChild(wrap);
+    }
+
+    // Hide old combined FFA controls if present (avoid duplicate)
+    var oldFfa = document.getElementById('ffaControls');
+    if (oldFfa) oldFfa.style.display = 'none';
+    var oldCreate = document.getElementById('duelCreate');
+    if (oldCreate) oldCreate.style.display = 'none';
+    // hide old single opp field row partially
+    var oldOpp = document.getElementById('duelOpp');
+    if (oldOpp) {
+      var block = oldOpp.closest('.fields') || oldOpp.parentElement;
+      if (block) block.style.display = 'none';
+    }
+
+    window._battleMode = '1v1';
+    document.getElementById('btnMode1v1').onclick = function(){ setMode('1v1'); };
+    document.getElementById('btnModeFFA3').onclick = function(){ setMode('ffa3'); };
+    document.getElementById('btnModeFFA2').onclick = function(){ setMode('ffa2'); };
+    document.getElementById('btnModeFFA4').onclick = function(){ setMode('ffa4'); };
+    document.getElementById('btnModeFFA5').onclick = function(){ setMode('ffa5'); };
+    document.getElementById('btnStartModeBattle').onclick = startModeBattle;
+    setMode('1v1');
+  }
+
+  function setMode(m){
+    window._battleMode = m;
+    var hint = document.getElementById('battleModeHint');
+    var box = document.getElementById('modeOppFields');
+    if (!box) return;
+    var opts = (typeof users !== 'undefined' ? users : []).filter(function(u){ return u !== current; });
+    var optHtml = opts.map(function(u){ return '<option value="'+esc(u)+'">'+esc(u)+'</option>'; }).join('');
+    if (m === '1v1') {
+      if (hint) hint.textContent = 'Режим 1 на 1: ты и один соперник. Кто набрал больше верных ответов — победил.';
+      box.innerHTML = '<div><label>Соперник</label><select id="modeOpp1">'+optHtml+'</select></div>';
+    } else {
+      var n = {ffa2:2,ffa3:3,ffa4:4,ffa5:5}[m] || 3;
+      var need = n - 1;
+      if (hint) hint.textContent = 'FFA на '+n+' человек: каждый сам за себя, общий вопрос, свои очки. Нужно выбрать '+need+' соперников.';
+      var html = '';
+      for (var i=0;i<need;i++){
+        html += '<div><label>Игрок '+(i+2)+'</label><select class="modeOppFfa" id="modeOppFfa'+i+'">'+optHtml+'</select></div>';
+      }
+      box.innerHTML = html;
+    }
+    // highlight
+    ['btnMode1v1','btnModeFFA3','btnModeFFA2','btnModeFFA4','btnModeFFA5'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.style.outline = '';
+      el.style.boxShadow = '';
+    });
+    var map = { '1v1':'btnMode1v1', ffa3:'btnModeFFA3', ffa2:'btnModeFFA2', ffa4:'btnModeFFA4', ffa5:'btnModeFFA5' };
+    var active = document.getElementById(map[m]);
+    if (active) { active.style.outline = '2px solid #00f0ff'; active.style.boxShadow = '0 0 12px #00f0ff66'; }
+  }
+
+  function startModeBattle(){
+    if (!current) { toast('Сначала войди'); return; }
+    var g = Number((document.getElementById('duelGrade')||{}).value || 8);
+    // grade select may be hidden — create if needed
+    if (!document.getElementById('duelGrade')) {
+      g = 8;
+    }
+    var m = window._battleMode || '1v1';
+    if (m === '1v1') {
+      var opp = (document.getElementById('modeOpp1')||{}).value;
+      if (!opp) { toast('Выбери соперника'); return; }
+      // use local duel if available
+      if (typeof localCreateDuel === 'function' || true) {
+        // dispatch via duelCreate hook or local
+        try {
+          if (window.localCreateDuelFromUI) {
+            window.localCreateDuelFromUI(opp, g);
+            return;
+          }
+        } catch(e){}
+        // synthesize local via existing mopsik pack: set duelOpp and click
+        var oldOpp = document.getElementById('duelOpp');
+        if (oldOpp) {
+          oldOpp.value = opp;
+          var btn = document.getElementById('duelCreate');
+          if (btn) { btn.style.display=''; btn.click(); btn.style.display='none'; return; }
+        }
+        // fallback create in localStorage
+        if (typeof window.ffaCreateFromForm === 'function') {
+          // not ffa
+        }
+        toast('Создаём 1 на 1…');
+        // Call exposed helper
+        if (window.__createLocal1v1) window.__createLocal1v1(opp, g);
+        else toast('Обнови страницу и попробуй снова');
+      }
+      return;
+    }
+    var n = {ffa2:2,ffa3:3,ffa4:4,ffa5:5}[m] || 3;
+    var sels = document.querySelectorAll('.modeOppFfa');
+    var ops = [];
+    sels.forEach(function(s){ ops.push(s.value); });
+    // set ffa player count if exists
+    var pc = document.getElementById('ffaPlayerCount');
+    if (pc) pc.value = String(n);
+    if (typeof window.ffaCreate === 'function') {
+      // not exported
+    }
+    // Use ffaCreateFromForm after filling selects
+    if (typeof window.ffaUpdateOppFields === 'function') {
+      window.ffaUpdateOppFields();
+      var ffaSels = document.querySelectorAll('.ffaOppSelect');
+      ffaSels.forEach(function(s, i){ if (ops[i]) s.value = ops[i]; });
+    }
+    // Direct create via localStorage FFA (same as ffa pack)
+    if (window.__ffaCreateDirect) {
+      window.__ffaCreateDirect(n, g, ops);
+      return;
+    }
+    if (typeof window.ffaCreateFromForm === 'function') {
+      // ensure count
+      var el = document.getElementById('ffaPlayerCount');
+      if (el) el.value = String(n);
+      window.ffaCreateFromForm();
+      return;
+    }
+    toast('FFA-модуль загружается… нажми ещё раз');
+  }
+
+  // Expose bridge for mopsik local 1v1 if present later
+  setInterval(ensureModeUI, 900);
+
+  // Hero text
+  setInterval(function(){
+    var p = document.querySelector('.battle-hub .battle-hero p');
+    if (p && !p.dataset.modeFixed) {
+      p.textContent = 'Отдельные режимы: баттл 1 на 1 или FFA (2–5 человек, каждый сам за себя). Кнопка «На 3 человека» — быстрый старт тройки.';
+      p.dataset.modeFixed = '1';
+    }
+  }, 1000);
+
+  console.log('Battle mode separate buttons loaded');
+})();
+</script>
+
 </body></html>
