@@ -10619,4 +10619,242 @@ function indQuiz(k){
 })();
 </script>
 
+<style id="mg-focus-and-extra-practice-style">
+  #focusMode.mg-focus-window{z-index:99999;background:radial-gradient(circle at 15% 0%,#1d2b4a 0,transparent 42%),#090f1d;padding:clamp(12px,3vw,30px);}
+  #focusMode.mg-focus-window .mg-focus-card{width:min(920px,100%);margin:0 auto;border:1px solid #31425f;border-radius:24px;background:linear-gradient(145deg,#17243a,#111b2e);color:#f1f5ff;box-shadow:0 24px 70px #0008;padding:clamp(18px,3vw,30px);}
+  .mg-focus-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .mg-focus-clock{font-size:clamp(30px,5vw,46px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#8cf0d4}
+  .mg-focus-clock.warning{color:#ffc879}.mg-focus-clock.finished{color:#ff9d9d}
+  .mg-focus-progress{height:7px;background:#263650;border-radius:999px;overflow:hidden;margin:10px 0 20px}
+  .mg-focus-progress>span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#6ee7c4,#8ab7ff);transition:width .3s}
+  .mg-focus-question{font-size:clamp(17px,2vw,20px);line-height:1.65;color:#eff4ff}
+  .mg-focus-question figure{margin:18px auto;max-width:620px;padding:12px;border:1px solid #364865;border-radius:16px;background:#0d1728}
+  .mg-focus-question figure svg{display:block;width:100%;height:auto;max-height:320px}
+  .mg-focus-question figcaption{color:#aebed7;text-align:center;font-size:12px;margin-top:8px}
+  .mg-focus-muted{color:#aebed7;font-size:13px}
+  .mg-focus-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .mg-focus-actions button{min-width:150px}
+  .mg-extra-task-section{margin:26px 0 10px;padding:22px;border:1px solid rgba(112,225,193,.25);border-radius:22px;background:linear-gradient(145deg,rgba(18,37,57,.96),rgba(25,28,56,.94));color:#edf4ff}
+  .mg-extra-task-section h2{margin:0 0 6px;color:#e8fff8}
+  .mg-extra-task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+  .mg-extra-task-card{padding:14px;border-radius:16px;border:1px solid #34445f;background:#111e32;min-width:0}
+  .mg-extra-task-card h3{font-size:15px;margin:8px 0;color:#f3f7ff}
+  .mg-extra-task-card p{font-size:13px;color:#b8c7dd;margin:6px 0 12px}
+  .mg-extra-task-card .tag{background:#243653;color:#d8e7ff}
+  .mg-extra-task-card button{width:100%;background:linear-gradient(100deg,#147f78,#3659ba);color:white;border:0}
+  .mg-extra-task-note{padding:12px 14px;background:#7ee9ce12;border-left:3px solid #70e1c1;border-radius:0 12px 12px 0;color:#c9e8e4;margin-top:12px;font-size:13px}
+  @media(max-width:680px){.mg-extra-task-grid{grid-template-columns:1fr}.mg-focus-actions button{flex:1}.mg-focus-question figure svg{max-height:250px}}
+</style>
+<script id="mg-focus-and-extra-practice-patch">
+(function(){
+  'use strict';
+  if (window.__mgFocusExtraPatchV2) return;
+  window.__mgFocusExtraPatchV2 = true;
+
+  function diagram(title, body, caption){
+    return `<figure><svg viewBox="0 0 420 230" role="img" aria-label="${title}"><title>${title}</title>${body}</svg><figcaption>${caption || title}. Точки и отрезки подписаны на чертеже.</figcaption></figure>`;
+  }
+  const D = {
+    triangleAngles: diagram('Треугольник ABC с углами 47 и 68 градусов', `<path d="M55 190 L350 190 L190 35 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M84 190 Q92 168 111 178 M315 178 Q330 168 333 190" fill="none" stroke="#70e1c1" stroke-width="2.5"/><g fill="#eef3ff" font-size="16" font-weight="700"><text x="40" y="208">B</text><text x="354" y="208">C</text><text x="185" y="27">A</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="90" y="178">47°</text><text x="290" y="178">68°</text><text x="190" y="165">x</text></g>`, 'По двум углам найдите третий угол треугольника'),
+    isosceles36: diagram('Равнобедренный треугольник ABC', `<path d="M210 35 L70 190 L350 190 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M189 58 Q210 72 231 58" fill="none" stroke="#ffc879" stroke-width="2.5"/><path d="M112 143 l10 5 M298 148 l10 -5" stroke="#70e1c1" stroke-width="3"/><g fill="#eef3ff" font-size="16" font-weight="700"><text x="204" y="26">A</text><text x="52" y="208">B</text><text x="354" y="208">C</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="210" y="85" text-anchor="middle">36°</text><text x="135" y="180">x</text><text x="276" y="180">x</text></g>`, 'В равнобедренном треугольнике углы при основании равны'),
+    rectangle912: diagram('Прямоугольник ABCD со сторонами 9 и 12', `<path d="M105 45 H320 V185 H105 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M105 45 L320 185" stroke="#ffc879" stroke-width="3"/><g fill="#eef3ff" font-size="16" font-weight="700"><text x="85" y="40">A</text><text x="325" y="40">B</text><text x="325" y="205">C</text><text x="85" y="205">D</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="205" y="34">12</text><text x="72" y="120">9</text><text x="225" y="130">d</text></g>`, 'Диагональ прямоугольника образует прямоугольный треугольник'),
+    square: diagram('Квадрат ABCD', `<path d="M115 35 H305 V225 H115 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><g fill="#eef3ff" font-size="16" font-weight="700"><text x="95" y="32">A</text><text x="310" y="32">B</text><text x="310" y="225">C</text><text x="95" y="225">D</text></g><text x="210" y="25" fill="#ffc879" font-size="14" text-anchor="middle">P = 36</text>`, 'У квадрата все стороны равны'),
+    areaTriangle: diagram('Треугольник с высотой AH', `<path d="M55 190 L365 190 L250 35 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M250 35 V190" stroke="#70e1c1" stroke-width="3" stroke-dasharray="7 4"/><path d="M250 174 H266 V190" fill="none" stroke="#70e1c1" stroke-width="2.5"/><g fill="#eef3ff" font-size="16" font-weight="700"><text x="38" y="210">B</text><text x="370" y="210">C</text><text x="250" y="26">A</text><text x="258" y="210">H</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="180" y="215">14</text><text x="260" y="115">8</text></g>`, 'Площадь равна половине произведения основания на высоту'),
+    right815: diagram('Прямоугольный треугольник ABC', `<path d="M90 190 L90 55 L330 190 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M90 172 H108 V190" fill="none" stroke="#70e1c1" stroke-width="2.5"/><g fill="#eef3ff" font-size="16" font-weight="700"><text x="72" y="210">A</text><text x="72" y="48">B</text><text x="336" y="210">C</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="45" y="126">8</text><text x="205" y="213">15</text><text x="218" y="114">x</text></g>`, 'Катеты 8 и 15, найдите гипотенузу'),
+    trapezoid: diagram('Трапеция ABCD с высотой', `<path d="M115 55 H275 L350 185 H55 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M275 55 V185" stroke="#70e1c1" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M259 55 H275 V71" fill="none" stroke="#70e1c1" stroke-width="2.2"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="100" y="50">A</text><text x="280" y="49">B</text><text x="354" y="204">C</text><text x="38" y="204">D</text></g><g fill="#ffc879" font-size="14" font-weight="800"><text x="190" y="43">8</text><text x="190" y="206">14</text><text x="282" y="128">6</text></g>`, 'Площадь трапеции через основания и высоту'),
+    rhombus: diagram('Ромб ABCD и диагонали AC и BD', `<path d="M210 25 L350 115 L210 205 L70 115 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M210 25 V205 M70 115 H350" stroke="#70e1c1" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M210 99 H226 V115" fill="none" stroke="#70e1c1" stroke-width="2.2"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="205" y="18">A</text><text x="357" y="119">B</text><text x="205" y="225">C</text><text x="50" y="119">D</text></g><g fill="#ffc879" font-size="14" font-weight="800"><text x="220" y="67">10</text><text x="136" y="105">24</text></g>`, 'Диагонали ромба пересекаются под прямым углом и делятся пополам'),
+    cyclic: diagram('Вписанный четырёхугольник ABCD', `<circle cx="210" cy="115" r="88" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M148 48 L281 62 L270 175 L125 145 Z" fill="#ffc879" fill-opacity=".06" stroke="#ffc879" stroke-width="3"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="130" y="43">A</text><text x="286" y="61">B</text><text x="275" y="193">C</text><text x="105" y="154">D</text></g><g fill="#70e1c1" font-size="15" font-weight="800"><text x="160" y="75">108°</text><text x="234" y="158">x</text></g>`, 'Противоположные углы вписанного четырёхугольника в сумме дают 180°'),
+    similar: diagram('Два подобных треугольника', `<path d="M35 190 L150 190 L96 75 Z" fill="#70e1c1" fill-opacity=".08" stroke="#70e1c1" stroke-width="3"/><path d="M225 190 L385 190 L311 32 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><g fill="#eef3ff" font-size="14" font-weight="700"><text x="24" y="208">B</text><text x="153" y="208">C</text><text x="90" y="66">A</text><text x="211" y="208">B′</text><text x="389" y="208">C′</text><text x="308" y="25">A′</text></g><text x="210" y="115" fill="#ffc879" font-size="14" text-anchor="middle">k = 5/3</text>`, 'Соответствующие стороны подобных треугольников пропорциональны'),
+    chord: diagram('Окружность и хорда AB', `<circle cx="210" cy="115" r="88" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M128 70 H292" stroke="#ffc879" stroke-width="4"/><path d="M210 115 V70" stroke="#70e1c1" stroke-width="3"/><path d="M210 70 H225 V85" stroke="#70e1c1" stroke-width="2" fill="none"/><circle cx="210" cy="115" r="4" fill="#fff"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="113" y="66">A</text><text x="298" y="66">B</text><text x="217" y="65">M</text><text x="220" y="132">O</text></g><text x="176" y="93" fill="#70e1c1" font-size="12">90°</text>`, 'Перпендикуляр из центра к хорде делит хорду пополам'),
+    circleAngle: diagram('Центральный и вписанный углы', `<circle cx="210" cy="115" r="88" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M140 61 L210 115 L280 61 M140 61 L210 195 L280 61" fill="none" stroke="#ffc879" stroke-width="2.7"/><path d="M177 91 Q210 61 243 91" fill="none" stroke="#70e1c1" stroke-width="2.5"/><circle cx="210" cy="115" r="4" fill="#fff"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="123" y="57">A</text><text x="286" y="57">B</text><text x="215" y="211">C</text><text x="219" y="112">O</text></g><g fill="#ffc879" font-size="14" font-weight="800"><text x="210" y="79" text-anchor="middle">116°</text><text x="228" y="166" fill="#70e1c1">x</text></g>`, 'Вписанный угол вдвое меньше центрального, опирающегося на ту же дугу'),
+    tangents: diagram('Две касательные из точки P', `<circle cx="180" cy="115" r="68" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M180 47 L320 115 L180 183" fill="none" stroke="#ffc879" stroke-width="3"/><path d="M180 115 L180 47 M180 115 L180 183" stroke="#70e1c1" stroke-width="2.5"/><circle cx="180" cy="115" r="4" fill="#fff"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="167" y="37">A</text><text x="167" y="204">B</text><text x="168" y="135">O</text><text x="326" y="119">P</text></g><text x="255" y="67" fill="#ffc879" font-size="14">PA = PB</text>`, 'Отрезки касательных, проведённых из одной точки, равны'),
+    intersectChords: diagram('Пересекающиеся хорды AB и CD', `<circle cx="210" cy="115" r="88" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M138 65 L286 170 M138 170 L286 65" stroke="#70e1c1" stroke-width="3"/><circle cx="211" cy="117" r="4" fill="#ffc879"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="120" y="61">A</text><text x="291" y="181">B</text><text x="120" y="184">C</text><text x="291" y="61">D</text><text x="220" y="113">P</text></g>`, 'Произведения отрезков пересекающихся хорд равны'),
+    isosceles13: diagram('Равнобедренный треугольник со стороной 13 и основанием 10', `<path d="M210 28 L105 190 L315 190 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M210 28 V190" stroke="#70e1c1" stroke-width="3" stroke-dasharray="6 4"/><path d="M210 174 H226 V190" stroke="#70e1c1" fill="none" stroke-width="2"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="203" y="20">A</text><text x="88" y="207">B</text><text x="320" y="207">C</text><text x="218" y="207">M</text></g><g fill="#ffc879" font-size="14" font-weight="800"><text x="145" y="112">13</text><text x="260" y="112">13</text><text x="205" y="220">10</text><text x="220" y="110">h</text></g>`, 'Высота равнобедренного треугольника делит основание пополам'),
+    meanLine: diagram('Средняя линия MN треугольника ABC', `<path d="M210 25 L55 195 L365 195 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M132.5 110 L287.5 110" stroke="#70e1c1" stroke-width="4" stroke-dasharray="7 4"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="205" y="18">A</text><text x="38" y="213">B</text><text x="368" y="213">C</text><text x="112" y="106">M</text><text x="292" y="106">N</text></g><g fill="#ffc879" font-size="14" font-weight="800"><text x="190" y="215">BC = 18</text><text x="190" y="100">MN = x</text></g>`, 'Средняя линия параллельна третьей стороне и вдвое короче её'),
+    right724: diagram('Прямоугольный треугольник с катетами 7 и 24', `<path d="M85 190 L85 55 L350 190 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M85 172 H103 V190" fill="none" stroke="#70e1c1" stroke-width="2.5"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="66" y="209">A</text><text x="66" y="49">B</text><text x="356" y="209">C</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="46" y="125">7</text><text x="210" y="215">24</text><text x="230" y="110">c</text></g>`, 'Гипотенузу находим по теореме Пифагора'),
+    trig513: diagram('Прямоугольный треугольник для определения синуса', `<path d="M90 190 L90 65 L330 190 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M90 173 H107 V190" fill="none" stroke="#70e1c1" stroke-width="2"/><path d="M292 190 Q286 169 270 171" fill="none" stroke="#ffc879" stroke-width="2.5"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="70" y="208">A</text><text x="70" y="58">B</text><text x="337" y="208">C</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="42" y="127">5</text><text x="210" y="215">12</text><text x="192" y="113">13</text><text x="279" y="174">α</text></g>`, 'Для угла α синус равен отношению противолежащего катета к гипотенузе'),
+    cos6080: diagram('Треугольник с двумя сторонами 6 и 8 и углом 60 градусов', `<path d="M100 185 L160 45 L330 185 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M128 120 Q145 137 164 136" fill="none" stroke="#70e1c1" stroke-width="2.5"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="80" y="204">C</text><text x="154" y="37">A</text><text x="337" y="204">B</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="105" y="113">6</text><text x="224" y="210">8</text><text x="226" y="105">c = ?</text><text x="147" y="157">60°</text></g>`, 'Теорема косинусов связывает две стороны, угол между ними и третью сторону'),
+    sine30: diagram('Треугольник ABC с углами A=30 и B=60 градусов', `<path d="M90 185 L210 35 L350 185 Z" fill="#8ab7ff" fill-opacity=".08" stroke="#8ab7ff" stroke-width="3"/><path d="M330 185 H350 V165" fill="none" stroke="#70e1c1" stroke-width="2.5"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="74" y="204">B</text><text x="354" y="204">C</text><text x="205" y="27">A</text></g><g fill="#ffc879" font-size="15" font-weight="800"><text x="200" y="57">30°</text><text x="110" y="175">60°</text><text x="210" y="208">a = 8</text><text x="282" y="108">b = ?</text><text x="326" y="165" fill="#70e1c1">90°</text></g>`, 'Сторона a лежит напротив угла A=30°, сторона b — напротив угла B=60°'),
+    tangent90: diagram('Радиус OT и касательная l', `<circle cx="190" cy="140" r="68" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M70 72 H340" stroke="#ffc879" stroke-width="3"/><path d="M190 72 V140" stroke="#70e1c1" stroke-width="3"/><path d="M190 72 H207 V89" fill="none" stroke="#70e1c1" stroke-width="2.5"/><circle cx="190" cy="140" r="4" fill="#fff"/><circle cx="190" cy="72" r="4" fill="#fff"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="176" y="159">O</text><text x="178" y="61">T</text><text x="350" y="76">l</text></g><text x="215" y="111" fill="#70e1c1" font-size="13">90°</text>`, 'Радиус в точку касания перпендикулярен касательной'),
+    diameter: diagram('Вписанный угол, опирающийся на диаметр AB', `<circle cx="210" cy="115" r="88" fill="#8ab7ff" fill-opacity=".04" stroke="#8ab7ff" stroke-width="3"/><path d="M122 115 H298 M122 115 L210 28 L298 115" fill="none" stroke="#ffc879" stroke-width="3"/><circle cx="210" cy="115" r="3.5" fill="#fff"/><g fill="#eef3ff" font-size="15" font-weight="700"><text x="104" y="120">A</text><text x="304" y="120">B</text><text x="205" y="20">C</text><text x="218" y="132">O</text></g><text x="210" y="157" text-anchor="middle" fill="#70e1c1" font-size="14" font-weight="800">90°</text>`, 'Вписанный угол, опирающийся на диаметр, равен 90°')
+  };
+
+  const practice7 = [
+    ['Дроби: сложение','Вычисли: 3/4 + 5/8.','11/8','Базовый',10,'Приведи дроби к общему знаменателю 8.',['3/4 = 6/8.','Сложи числители.']],
+    ['Линейное уравнение','Реши уравнение: 5x − 9 = 31.','8','Базовый',10,'Перенеси −9 вправо, затем раздели на 5.',['5x = 40.','x = 40/5.']],
+    ['Степени','Вычисли: 2⁴ + 3².','25','Базовый',10,'Сначала вычисли степени.',['2⁴ = 16.','3² = 9.']],
+    ['Проценты','Найди 20% от 360.','72','Базовый',10,'20% = 1/5.',['360 : 5.']],
+    ['Обратная задача на проценты','3/5 некоторого числа равны 24. Найди число.','40','Средний',15,'Обозначь число через x: 3x/5 = 24.',['x = 24 · 5/3.']],
+    ['НОД','Найди НОД(84, 126).','42','Средний',15,'Разложи числа или используй алгоритм Евклида.',['126 = 84 + 42.','84 делится на 42.']],
+    ['НОК','Найди НОК(9, 12).','36','Средний',15,'Выпиши кратные или используй НОД.',['НОД = 3; НОК = 9·12/3.']],
+    ['Остатки','Найди остаток от деления 7² на 5.','4','Базовый',10,'Сначала вычисли 7².',['49 = 5·9 + 4.']],
+    ['Делимость','Делится ли 7425 на 9? Обоснуй ответ.','да','Средний',12,'Вспомни признак делимости на 9.',['7+4+2+5 = 18.']],
+    ['Количество делителей','Сколько положительных делителей у числа 48?','10','Средний',15,'Разложи 48 на простые множители.',['48 = 2⁴·3.','(4+1)(1+1) = 10.']],
+    ['Пропорции','Отношение двух чисел равно 3:5, а их сумма — 64. Найди большее число.','40','Средний',15,'Всего 8 равных частей.',['64 : 8 = 8.','Большее число: 5·8.']],
+    ['Числовая последовательность','Продолжи последовательность 3, 7, 11, 15, … Найди следующий член.','19','Базовый',10,'Найди разность соседних членов.',['Каждый раз прибавляется 4.']],
+    ['Углы треугольника','В треугольнике ABC углы B = 47°, C = 68°. Найди угол A.','65°','Средний',15,'Сумма углов треугольника равна 180°.',['A = 180° − 47° − 68°.'],D.triangleAngles],
+    ['Равнобедренный треугольник','В равнобедренном треугольнике ABC угол A при вершине равен 36°. Найди каждый угол при основании.','72°','Средний',15,'Углы при основании равны.',['Остаток 180° − 36° раздели на 2.'],D.isosceles36],
+    ['Диагональ прямоугольника','Стороны прямоугольника ABCD равны 9 и 12. Найди диагональ AC.','15','Средний',15,'Используй теорему Пифагора.',['d² = 9² + 12² = 225.'],D.rectangle912],
+    ['Площадь квадрата','Периметр квадрата ABCD равен 36. Найди его площадь.','81','Базовый',10,'Найди сторону по периметру.',['Сторона равна 9.','Площадь равна 9².'],D.square],
+    ['Площадь треугольника','Основание треугольника равно 14, высота к нему — 8. Найди площадь.','56','Средний',15,'S = 1/2 · a · h.',['S = 14·8/2.'],D.areaTriangle],
+    ['Комбинаторика: выбор','Сколькими способами можно выбрать двух дежурных из семи учеников?','21','Средний',15,'Порядок выбора не важен.',['C(7,2) = 7·6/2.']],
+    ['Перестановки цифр','Сколько трёхзначных чисел можно составить из цифр 1, 2 и 3, используя каждую ровно один раз?','6','Средний',15,'Переставь три разные цифры.',['3! = 6.']],
+    ['Сумма нечётных чисел','Найди сумму первых 20 положительных нечётных чисел.','400','Продвинутый',20,'Используй закономерность суммы первых n нечётных чисел.',['1+3+…+(2n−1)=n².']]
+  ];
+
+  const practice8 = [
+    ['Уравнение со скобками','Реши уравнение: 5(2x − 3) = 35.','5','Базовый',10,'Раскрой скобки и вырази x.',['10x − 15 = 35.','10x = 50.']],
+    ['Разность квадратов','Разложи на множители: x² − 49.','(x-7)(x+7)','Средний',15,'Вспомни формулу разности квадратов.',['a²−b²=(a−b)(a+b).']],
+    ['Одночлены','Упрости произведение: (3a²b)·(−2ab³).','-6a³b⁴','Средний',15,'Перемножь коэффициенты и сложи показатели одинаковых букв.',['3·(−2)=−6.','a²·a=a³; b·b³=b⁴.']],
+    ['Линейное неравенство','Реши неравенство: 3x − 4 > 11.','x>5','Средний',15,'Прибавь 4 к обеим частям и раздели на 3.',['3x > 15.']],
+    ['Квадратный корень','Вычисли √0,0081.','0.09','Средний',15,'Подумай, квадратом какого числа будет 0,0081.',['0,09² = 0,0081.']],
+    ['Обратные проценты','После повышения на 20% цена стала 180 рублей. Какой была цена до повышения?','150','Средний',15,'180 рублей — это 120% первоначальной цены.',['x·1,2=180.']],
+    ['НОД больших чисел','Найди НОД(252, 198).','18','Средний',15,'Применяй алгоритм Евклида.',['252−198=54; 198=3·54+36; далее остатки.']],
+    ['Степени и остатки','Найди последнюю цифру числа 7¹⁰⁰.','1','Продвинутый',20,'Последние цифры степеней 7 повторяются циклом длины 4.',['7, 9, 3, 1.','100 делится на 4.']],
+    ['Количество делителей','Сколько положительных делителей у числа 72?','12','Средний',15,'Разложи 72 на простые множители.',['72=2³·3².','(3+1)(2+1)=12.']],
+    ['Кратные двух чисел','Сколько натуральных чисел от 1 до 100 включительно делятся одновременно на 3 и на 5?','6','Средний',15,'Это кратные НОК(3,5)=15.',['15, 30, 45, 60, 75, 90.']],
+    ['Теорема Пифагора','У прямоугольного треугольника катеты равны 8 и 15. Найди гипотенузу.','17','Средний',15,'Применяй c²=a²+b².',['8²+15²=64+225=289.'],D.right815],
+    ['Площадь трапеции','Основания трапеции равны 8 и 14, высота равна 6. Найди площадь.','66','Средний',15,'S=(a+b)h/2.',['(8+14)·6/2.'],D.trapezoid],
+    ['Площадь ромба','Диагонали ромба равны 10 и 24. Найди площадь ромба.','120','Средний',15,'S=d₁d₂/2.',['10·24/2.'],D.rhombus],
+    ['Сочетания','Сколькими способами можно выбрать трёх участников из восьми?','56','Средний',15,'Порядок выбора не имеет значения.',['C(8,3)=8·7·6/(3·2·1).']],
+    ['Рукопожатия','На встрече 9 человек. Каждый пожал руку каждому ровно один раз. Сколько было рукопожатий?','36','Средний',15,'Каждое рукопожатие соответствует паре людей.',['C(9,2)=36.']],
+    ['Расстояние между точками','Найди расстояние между A(1;2) и B(7;10).','10','Продвинутый',20,'Используй формулу расстояния на координатной плоскости.',['Δx=6, Δy=8.','√(6²+8²)=10.']],
+    ['Сумма натуральных чисел','Вычисли 1+2+…+30.','465','Базовый',10,'Используй формулу n(n+1)/2.',['30·31/2=465.']],
+    ['Олимпиадная делимость','Найди наименьшее натуральное n, для которого n(n+1) делится на 12.','3','Продвинутый',20,'Проверь n=1,2,3 и разложи 12=3·4.',['При n=3 получаем 3·4=12.']],
+    ['Уравнение с дробями','Реши уравнение: x/4 + x/6 = 5.','12','Средний',15,'Умножь обе части на 12.',['3x+2x=60.']],
+    ['Сумма трёх чисел','Докажи, что сумма трёх последовательных целых чисел делится на 3.','3k+3','Продвинутый',20,'Запиши числа как n−1, n, n+1.',['Их сумма равна 3n.']]
+  ];
+
+  const geo8 = [
+    ['Центральный и вписанный углы','Центральный угол AOB, опирающийся на дугу AB, равен 116°. Найди вписанный угол ACB, опирающийся на ту же дугу.','58°','Базовый',15,'Вписанный угол равен половине центрального.',['116° : 2 = 58°.'],D.circleAngle],
+    ['Вписанный четырёхугольник','ABCD — вписанный четырёхугольник. Если ∠A = 108°, найди противоположный угол ∠C.','72°','Средний',18,'Сумма противоположных углов равна 180°.',['180°−108°=72°.'],D.cyclic],
+    ['Перпендикуляр к хорде','OM перпендикулярен хорде AB и пересекает её в M. Если AM = 7 см, найди AB.','14','Средний',18,'Перпендикуляр из центра к хорде делит хорду пополам.',['MB=AM=7.'],D.chord],
+    ['Касательные к окружности','Из точки P проведены касательные PA и PB к окружности. Если PA = 8 см, найди PB.','8','Базовый',15,'Касательные из одной точки равны.',['PB=PA.'],D.tangents],
+    ['Высота равнобедренного треугольника','В равнобедренном треугольнике боковые стороны равны 13 см, основание — 10 см. Найди высоту к основанию.','12','Средний',20,'Высота делит основание пополам; используй Пифагора.',['Половина основания 5.','h²=13²−5²=144.'],D.isosceles13],
+    ['Средняя линия треугольника','Средняя линия треугольника параллельна стороне длиной 18 см. Найди длину средней линии.','9','Базовый',15,'Средняя линия равна половине третьей стороны.',['18 : 2 = 9.'],D.meanLine],
+    ['Подобие треугольников','Коэффициент подобия большого треугольника к малому равен 5/3. Соответствующая сторона малого равна 9 см. Найди сторону большого.','15','Средний',18,'Умножь сторону малого треугольника на коэффициент подобия.',['9·5/3=15.'],D.similar],
+    ['Пифагор · сложный треугольник','Катеты прямоугольного треугольника равны 7 и 24. Найди гипотенузу.','25','Средний',18,'c=√(a²+b²).',['49+576=625.'],D.right724],
+    ['Синус острого угла','В прямоугольном треугольнике противолежащий катет равен 5, гипотенуза — 13. Найди синус соответствующего острого угла.','5/13','Средний',18,'Синус = противолежащий катет / гипотенуза.',['sin α=5/13.'],D.trig513],
+    ['Теорема косинусов','Две стороны треугольника равны 6 и 8, угол между ними — 60°. Найди третью сторону.','2√13','Продвинутый',22,'По теореме косинусов c²=a²+b²−2ab cos C=36+64−48·1/2=76? Проверяй: 36+64−48=52, поэтому c=2√13.',['cos 60°=1/2.','c²=36+64−48=52.'],D.cos6080],
+    ['Теорема синусов','В треугольнике сторона a=8 см лежит напротив угла 30°. Угол B=60°. Найди сторону b.','8√3','Продвинутый',25,'b/sin 60° = a/sin 30°.',['b=8·(√3/2)/(1/2)=8√3.'],D.sine30],
+    ['Радиус и касательная','Радиус OT проведён в точку касания T с прямой l. Какой угол образуют OT и l?','90°','Базовый',15,'Радиус в точку касания перпендикулярен касательной.',['Угол прямой.'],D.tangent90],
+    ['Пересекающиеся хорды','Хорды AB и CD пересекаются в точке P. PA=3, PB=8, PC=4. Найди PD.','6','Продвинутый',22,'PA·PB=PC·PD.',['3·8=4·PD.']],
+    ['Вписанный угол в полуокружности','Точка C лежит на окружности, AB — диаметр. Найди ∠ACB.','90°','Средний',18,'Вписанный угол, опирающийся на диаметр, прямой.',['Угол равен 90°.'],D.diameter]
+  ];
+
+  function addPack(id, title, grade, data, hidden){
+    if (!topics.some(x=>x.id===id)) topics.push({id,grade,title,date:'Дополнительная практика',description:'Дополнительные задачи разного уровня. Решение отправляется Mopsik и после проверки приносит баллы.',theoryHtml:'<p>Решай аккуратно: записывай ход рассуждений, формулы и ответ. После отправки работу проверит Mopsik.</p>',hiddenFromMenu:!!hidden});
+    let nextId=980000;
+    function uniqueId(){while(tasks.some(x=>Number(x.id)===nextId)) nextId++;return nextId++;}
+    data.forEach((q,i)=>{
+      const [titleQ,prompt,answer,level,points,theory,hints,draw]=q;
+      const text = `<p>${prompt}</p>${draw||''}<p class="mg-focus-muted">Запиши ход решения и итоговый ответ. После отправки работу проверит Mopsik.</p>`;
+      tasks.push({id:uniqueId(),topicId:id,grade,title:titleQ,level,points,text,theory,hints:hints||[],expectedAnswer:answer,subject:'Дополнительная практика'});
+    });
+  }
+  addPack('mg-extra-practice-7','Дополнительная практика · 7 класс',7,practice7,false);
+  addPack('mg-extra-practice-8','Дополнительная практика · 8 класс',8,practice8,false);
+  addPack('mg-extra-geometry-tasks','Доп. геометрия · задачи на проверку',8,geo8,true);
+
+  // Dedicated focus window: opens by default for every normal task, with a fresh 25-minute timer.
+  let focusInterval=null, focusLeft=25*60, focusPaused=false, focusTaskId=null;
+  function fmt(sec){return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+  function updateFocusClock(){
+    const el=document.getElementById('mgFocusClock');
+    const bar=document.getElementById('mgFocusProgressFill');
+    const status=document.getElementById('mgFocusTimerStatus');
+    if(el){el.textContent=fmt(focusLeft);el.classList.toggle('warning',focusLeft<=300&&focusLeft>0);el.classList.toggle('finished',focusLeft===0);}
+    if(bar)bar.style.width=(focusLeft/(25*60)*100)+'%';
+    if(status)status.textContent=focusLeft===0?'25 минут закончились. Можешь отправить готовое решение.':focusPaused?'Таймер на паузе':'На решение отведено 25 минут';
+  }
+  function stopFocus(){if(focusInterval){clearInterval(focusInterval);focusInterval=null;}focusPaused=false;}
+  window.enterFocusMode=function(taskId){
+    const t=tasks.find(x=>Number(x.id)===Number(taskId));if(!t)return;
+    if(t.grade && currentGrade()===7 && Number(t.grade)===8){toast('Эта задача предназначена для 8 класса.');return;}
+    focusTaskId=Number(taskId);focusLeft=25*60;focusPaused=false;stopFocus();
+    const tp=getTopicById(t.topicId)||{title:'Задача'};
+    const overlay=document.getElementById('focusMode');
+    overlay.classList.remove('hidden');overlay.classList.add('mg-focus-window');
+    overlay.innerHTML=`<div class="mg-focus-card">
+      <div class="mg-focus-head"><div><div class="mg-focus-muted">MATH GAMES · РЕЖИМ ФОКУСИРОВКИ</div><h2 style="margin:5px 0;color:#f4f7ff">${esc(t.title)}</h2><div class="mg-focus-muted">${esc(tp.title||'Задача')} · ${esc(t.level||'')} · ${Number(t.points)||0} баллов за верное решение</div></div><div style="text-align:right"><div class="mg-focus-clock" id="mgFocusClock">25:00</div><div class="mg-focus-muted" id="mgFocusTimerStatus">На решение отведено 25 минут</div></div></div>
+      <div class="mg-focus-progress"><span id="mgFocusProgressFill"></span></div>
+      <div class="mg-focus-question">${t.text}</div>
+      <div style="margin-top:22px"><h3 style="color:#e8fff8;margin:0 0 8px">Твоё решение</h3><div id="mgFocusToolbar"></div><textarea id="focusAnswer" placeholder="Запиши решение по шагам: формулы, вычисления, объяснение и ответ…" style="min-height:190px;background:#0d1728;color:#f1f5ff;border-color:#364865"></textarea>
+      <label style="color:#d6e2f7">📷 Фото решения (необязательно)<input id="mgFocusPhoto" type="file" accept="image/*" capture="environment" style="margin-top:7px;background:#0d1728;color:#eaf1ff"></label><p id="mgFocusPhotoName" class="mg-focus-muted">Фото не выбрано</p></div>
+      <div class="mg-focus-actions"><button type="button" class="secondary" id="mgFocusPause" onclick="mgFocusPauseToggle()">Пауза</button><button type="button" onclick="submitFromFocus(${Number(t.id)})">Отправить Mopsik на проверку</button><button type="button" class="focus-exit" onclick="exitFocusMode()">Выйти из фокуса</button></div>
+      <p class="mg-focus-muted" style="margin-top:13px">Теория не открывается поверх задачи. После отправки Mopsik проверит решение и начислит баллы по результату.</p>
+    </div>`;
+    const toolbar=document.getElementById('mgFocusToolbar');if(toolbar)toolbar.innerHTML=formulaToolbarHtml('focusAnswer');
+    const photo=document.getElementById('mgFocusPhoto');if(photo)photo.addEventListener('change',e=>{const name=document.getElementById('mgFocusPhotoName');if(name)name.textContent=e.target.files&&e.target.files[0]?e.target.files[0].name:'Фото не выбрано';});
+    updateFocusClock();
+    focusInterval=setInterval(()=>{if(focusPaused||focusLeft<=0)return;focusLeft=Math.max(0,focusLeft-1);updateFocusClock();if(focusLeft===0){stopFocus();toast('Время фокусировки вышло. Проверь решение и отправь его Mopsik.');}},1000);
+    setTimeout(()=>{const a=document.getElementById('focusAnswer');if(a)a.focus();},80);
+  };
+  window.mgFocusPauseToggle=function(){focusPaused=!focusPaused;const b=document.getElementById('mgFocusPause');if(b)b.textContent=focusPaused?'Продолжить':'Пауза';updateFocusClock();};
+  window.focusPauseToggle=window.mgFocusPauseToggle;
+  window.exitFocusMode=function(){stopFocus();const o=document.getElementById('focusMode');if(o){o.classList.add('hidden');o.classList.remove('mg-focus-window');o.innerHTML='';}};
+  window.submitFromFocus=async function(id){
+    const t=tasks.find(x=>Number(x.id)===Number(id));if(!t){toast('Задача не найдена.');return;}
+    const txt=(document.getElementById('focusAnswer')?.value||'').trim();
+    const file=document.getElementById('mgFocusPhoto')?.files?.[0]||null;
+    if(!txt&&!file){toast('Добавь текст решения или фотографию.');return;}
+    const btn=document.querySelector('#focusMode button[onclick^="submitFromFocus"]');if(btn){btn.disabled=true;btn.textContent='Отправляем…';}
+    try{
+      const img=file?await compressSubmissionImage(file):'';
+      const result=await saveSub(t,txt,file?file.name:'',img);
+      if(typeof markStrikeActivity==='function')markStrikeActivity();
+      toast(cloudAvailable?'Решение отправлено Mopsik через Supabase.':'Решение сохранено на устройстве; при доступности облака будет синхронизировано.');
+      window.exitFocusMode();
+      await page('tasks',document.querySelector('[data-page="tasks"]'));
+    }catch(e){if(btn){btn.disabled=false;btn.textContent='Отправить Mopsik на проверку';}toast('Не удалось отправить решение: '+(e.message||e));}
+  };
+
+  // The existing task detail page no longer opens the theory panel. Every task click goes straight into focus mode.
+  const previousOpenTask=window.openTask;
+  window.openTask=function(id){
+    const t=tasks.find(x=>Number(x.id)===Number(id));
+    if(!t)return toast('Задача не найдена.');
+    if(t.grade && Number(t.grade)!==Number(currentGrade()))return toast('Эта задача не для твоего класса.');
+    const result=previousOpenTask.apply(this,arguments);
+    const content=document.getElementById('content');
+    if(content){
+      const theory=content.querySelector('details.ch');if(theory)theory.remove();
+      const headings=[...content.querySelectorAll('h3')];
+      headings.forEach(h=>{if((h.textContent||'').trim()==='Идея к задаче'){const p=h.nextElementSibling;h.remove();if(p&&p.tagName==='P')p.remove();}});
+      const taskTheory=content.querySelector('.task-theory-block');if(taskTheory)taskTheory.remove();
+    }
+    setTimeout(()=>window.enterFocusMode(Number(id)),0);
+    return result;
+  };
+
+  // Grade-specific access and standalone Mopsik-reviewed geometry task list.
+  function syncGeometryNav(){
+    const b=document.querySelector('.nav [data-page="extra-geometry"]');if(!b)return;
+    const allowed=Number(currentGrade())===8;
+    b.style.display=allowed?'':'none';b.setAttribute('aria-hidden',allowed?'false':'true');
+    if(!allowed&&document.querySelector('.nav [data-page="extra-geometry"].active'))b.classList.remove('active');
+  }
+  function extraTaskListHtml(){
+    const rows=tasks.filter(t=>t.topicId==='mg-extra-geometry-tasks'&&Number(t.grade)===8);
+    return `<section class="mg-extra-task-section" id="mg-extra-task-section"><div class="mg-focus-muted">ПРАКТИКА С ПРОВЕРКОЙ</div><h2>Задачи по дополнительной геометрии</h2><p style="color:#c5d6eb;margin:6px 0">Эти задания отправляются в обычную очередь Mopsik. За верные решения начисляются баллы в рейтинге 8 класса.</p><div class="mg-extra-task-grid">${rows.map(t=>`<article class="mg-extra-task-card"><span class="tag">${esc(t.level)}</span><span class="tag">до ${Number(t.points)||0} баллов</span><h3>${esc(t.title)}</h3><p>${esc((t.text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,155))}${(t.text||'').replace(/<[^>]*>/g,' ').length>155?'…':''}</p>${taskStatusBadge(getUserTaskState(current,t.id))}<button type="button" onclick="openTask(${Number(t.id)})">Решать · 25 минут</button></article>`).join('')}</div><div class="mg-extra-task-note">Как начисляются баллы: отправь решение, дождись проверки Mopsik. За статус «Правильно» начисляется вся стоимость задачи, за «Частично верно» — половина, за «Неправильно» — 0.</div></section>`;
+  }
+  const previousPage=window.page;
+  window.page=async function(name,btn){
+    if(name==='extra-geometry'&&Number(currentGrade())!==8){toast('Раздел «Доп. геометрия» доступен с 8 класса.');return previousPage.call(this,'home',document.querySelector('[data-page="home"]'));}
+    const result=await previousPage.apply(this,arguments);
+    syncGeometryNav();
+    if(name==='extra-geometry'&&Number(currentGrade())===8){
+      const c=document.getElementById('content');
+      if(c&&!c.querySelector('#mg-extra-task-section'))c.insertAdjacentHTML('beforeend',extraTaskListHtml());
+    }
+    return result;
+  };
+  document.addEventListener('DOMContentLoaded',syncGeometryNav);
+  setTimeout(syncGeometryNav,0);
+  const navRoot=document.querySelector('.nav');
+  if(navRoot&&window.MutationObserver){const mo=new MutationObserver(syncGeometryNav);mo.observe(navRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+  console.log('Math Games focus mode + graded geometry practice loaded:',practice7.length,'grade-7,',practice8.length,'grade-8,',geo8.length,'additional geometry tasks');
+})();
+</script>
+
 </body></html>
