@@ -10473,4 +10473,80 @@ function indQuiz(k){
 }
 </style>
 
+
+<script>
+/* Новая подборка задач: без повторения прежних формулировок.
+   Чертежи встроены прямо в текст геометрических задач, поэтому видны
+   и в обычном разделе «Задачи», и в окне баттла. */
+(function installFreshMathPack(){
+  if (typeof tasks === 'undefined' || !Array.isArray(tasks)) return;
+
+  const geometry = (label, extra='') => `
+  <div class="math-diagram" style="margin:12px auto;padding:10px;background:var(--card,#fff);border:1px solid var(--line,#dbe2ef);border-radius:14px;max-width:440px">
+    <div style="font-size:12px;color:var(--muted,#64748b);font-weight:700;margin:0 0 6px">${label}</div>
+    <svg viewBox="0 0 360 220" role="img" aria-label="Чертёж к геометрической задаче" style="display:block;width:100%;height:auto">
+      ${extra}
+    </svg>
+  </div>`;
+
+  const geomSvg1 = geometry('Чертёж 1 · треугольник и биссектриса', `
+    <path d="M45 180 L315 180 L145 28 Z" fill="#dbeafe" fill-opacity=".45" stroke="#2563eb" stroke-width="2.6"/>
+    <path d="M145 28 L190 180" stroke="#e8590c" stroke-width="2.5"/>
+    <path d="M145 28 L190 180" stroke="#e8590c" stroke-width="2.5"/>
+    <path d="M145 28 L180 180" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="132" y="20" font-size="14" fill="currentColor">A</text><text x="27" y="198" font-size="14" fill="currentColor">B</text><text x="320" y="198" font-size="14" fill="currentColor">C</text><text x="182" y="201" font-size="14" fill="#e8590c">D</text>
+    <text x="66" y="145" font-size="13" fill="#2563eb">35°</text><text x="264" y="145" font-size="13" fill="#2563eb">?</text>`);
+
+  const geomSvg2 = geometry('Чертёж 2 · параллельные прямые', `
+    <path d="M30 55 L330 55 M30 165 L330 165" stroke="#2563eb" stroke-width="2.5"/>
+    <path d="M95 15 L250 205" stroke="#e8590c" stroke-width="2.5"/>
+    <path d="M95 15 L250 205" stroke="#e8590c" stroke-width="2.5"/>
+    <text x="12" y="49" font-size="13" fill="currentColor">a</text><text x="12" y="159" font-size="13" fill="currentColor">b</text>
+    <text x="102" y="45" font-size="13" fill="#2563eb">68°</text><text x="220" y="150" font-size="13" fill="#2563eb">x</text>
+    <circle cx="128" cy="55" r="3" fill="#e8590c"/><circle cx="218" cy="165" r="3" fill="#e8590c"/>`);
+
+  const geomSvg3 = geometry('Чертёж 3 · окружность и хорды', `
+    <circle cx="180" cy="110" r="82" fill="#dbeafe" fill-opacity=".35" stroke="#2563eb" stroke-width="2.5"/>
+    <path d="M108 70 L252 70 L220 176 Z" fill="#f59e0b" fill-opacity=".12" stroke="#e8590c" stroke-width="2.4"/>
+    <path d="M180 110 L108 70 M180 110 L252 70 M180 110 L220 176" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4 4"/>
+    <text x="94" y="65" font-size="14" fill="currentColor">A</text><text x="257" y="65" font-size="14" fill="currentColor">B</text><text x="224" y="191" font-size="14" fill="currentColor">C</text><text x="184" y="105" font-size="13" fill="#16a34a">O</text>
+    <text x="180" y="48" text-anchor="middle" font-size="13" fill="#2563eb">AB — хорда</text>`);
+
+  const geomSvg4 = geometry('Чертёж 4 · прямоугольник и диагональ', `
+    <rect x="65" y="38" width="230" height="142" fill="#dbeafe" fill-opacity=".4" stroke="#2563eb" stroke-width="2.5"/>
+    <path d="M65 180 L295 38" stroke="#e8590c" stroke-width="2.5"/>
+    <path d="M65 166 L79 166 L79 180" fill="none" stroke="#16a34a" stroke-width="2"/>
+    <text x="45" y="36" font-size="14" fill="currentColor">A</text><text x="300" y="36" font-size="14" fill="currentColor">B</text><text x="300" y="198" font-size="14" fill="currentColor">C</text><text x="45" y="198" font-size="14" fill="currentColor">D</text>
+    <text x="160" y="198" font-size="13" fill="#2563eb">12</text><text x="305" y="115" font-size="13" fill="#2563eb">5</text><text x="166" y="95" font-size="13" fill="#e8590c">d</text>`);
+
+  const fresh = [
+    {id:99001,topicId:'g8-theory-algebra',grade:8,title:'Скрытая разность',level:'Средний',points:16,text:'Известно, что a+b=19 и ab=60 Найдите (a−b)², если ab=60.',theory:'Используй (a−b)²=(a+b)²−4ab.',hints:['Подставь сумму и произведение.','19²−4·60=361−240.','Ответ 121.'],answer:'121'},
+    {id:99002,topicId:'g8-theory-algebra',grade:8,title:'Подстановка без раскрытия',level:'Средний',points:18,text:'Вычислите x²+6x+9 при x=−2, не раскрывая выражение повторно.',theory:'Это полный квадрат (x+3)².',hints:['Сверни трёхчлен в квадрат суммы.','Подставь x=−2.','Ответ 1.'],answer:'1'},
+    {id:99003,topicId:'g8-theory-algebra',grade:8,title:'Числа с одинаковым квадратом',level:'Продвинутый',points:24,text:'Найдите все целые x, для которых (x−4)²=25.',theory:'Если квадрат равен 25, основание равно 5 или −5.',hints:['x−4=5 или x−4=−5.','Реши оба уравнения.','x=9 или x=−1.'],answer:'-1;9'},
+    {id:99004,topicId:'g8-theory-algebra',grade:8,title:'Разложение на множители',level:'Продвинутый',points:22,text:'Найдите все натуральные x, если x²−7x+12=0.',theory:'Найди два числа с произведением 12 и суммой 7.',hints:['Разложи: (x−3)(x−4)=0.','Каждый множитель может быть нулём.','Ответ: 3 и 4.'],answer:'3;4'},
+
+    {id:99101,topicId:'g8-theory-numbers',grade:8,title:'Три последовательных делителя',level:'Средний',points:18,text:'Найдите наименьшее натуральное число, которое делится на 6, 8 и 15.',theory:'Ищем НОК трёх чисел через простые множители.',hints:['6=2·3, 8=2³, 15=3·5.','Возьми максимальные степени простых множителей.','НОК=2³·3·5=120.'],answer:'120'},
+    {id:99102,topicId:'g8-theory-numbers',grade:8,title:'Остаток большого числа',level:'Средний',points:18,text:'Найдите остаток при делении 7·10⁴+3 на 9.',theory:'Число 10 при делении на 9 даёт остаток 1.',hints:['10⁴ имеет остаток 1.','7·10⁴+3 имеет тот же остаток, что 7+3.','Ответ 1.'],answer:'1'},
+    {id:99103,topicId:'g8-theory-numbers',grade:8,title:'Сумма делителей',level:'Продвинутый',points:24,text:'Сколько положительных делителей имеет число 2³·5²?',theory:'Для n=pᵃqᵇ число делителей равно (a+1)(b+1).',hints:['Для степени двойки есть 4 варианта показателя.','Для степени пятёрки — 3 варианта.','4·3=12.'],answer:'12'},
+    {id:99104,topicId:'g8-theory-numbers',grade:8,title:'Последние две цифры',level:'Олимпиадный',points:28,text:'Найдите последние две цифры числа 3⁴·7².',theory:'Можно вычислить степени отдельно и оставить остаток по модулю 100.',hints:['3⁴=81, 7²=49.','81·49=3969.','Последние две цифры — 69.'],answer:'69'},
+
+    {id:99201,topicId:'g8-geom-theory-course',grade:8,title:'Угол между диагоналями',level:'Средний',points:18,text:'В прямоугольнике ABCD диагональ AC образует со стороной AB угол 32°. Найдите острый угол между диагоналями. '+geomSvg4,theory:'Диагонали прямоугольника симметричны относительно сторон.',hints:['Одна диагональ наклонена к AB на 32°.','Вторая наклонена на 32° в другую сторону.','Острый угол равен 64°.'],answer:'64'},
+    {id:99202,topicId:'g8-geom-theory-course',grade:8,title:'Параллельные прямые и секущая',level:'Средний',points:18,text:'Прямые a и b параллельны. Секущая образует с прямой a угол 68°. Найдите соответствующий угол x при прямой b. '+geomSvg2,theory:'Соответственные углы при параллельных прямых равны.',hints:['Отметь соответственные углы.','Они равны при a ∥ b.','x=68°.'],answer:'68'},
+    {id:99203,topicId:'g8-geom-theory-course',grade:8,title:'Хорда и радиус',level:'Продвинутый',points:22,text:'В окружности с центром O точки A и B лежат на окружности. Угол AOB равен 104°. Найдите угол OAB. '+geomSvg3,theory:'OA=OB, поэтому треугольник AOB равнобедренный.',hints:['Сумма двух углов при основании равна 180°−104°.','Они равны.','Угол OAB=38°.'],answer:'38'},
+    {id:99204,topicId:'g8-geom-theory-course',grade:8,title:'Биссектриса в треугольнике',level:'Олимпиадный',points:28,text:'В треугольнике ABC угол A равен 70°. Луч AD — биссектриса. Угол B равен 35°. Найдите угол ADB. '+geomSvg1,theory:'Биссектриса делит угол A пополам; затем используй сумму углов треугольника ABD.',hints:['Угол BAD=35°.','В треугольнике ABD: 180°−35°−35°.','Угол ADB=110°.'],answer:'110'}
+  ];
+
+  // Remove earlier exercises in these three course sections, then install a fresh set.
+  const targetTopics = new Set(['g8-theory-algebra','g8-theory-numbers','g8-geom-theory-course']);
+  for (let i=tasks.length-1;i>=0;i--) if (targetTopics.has(tasks[i].topicId)) tasks.splice(i,1);
+  fresh.forEach(t=>tasks.push(t));
+
+  // Battles now draw from the new curriculum tasks as well; geometry prompts carry SVG.
+  window.randomOlympTask = function(){
+    const pool = fresh.filter(t => t.answer);
+    return pool[Math.floor(Math.random()*pool.length)] || fresh[0];
+  };
+})();
+</script>
+
 </body></html>
