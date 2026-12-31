@@ -2863,7 +2863,7 @@ async function page(name, btn) {
       // no avatarHtml here — was expensive and blocked paint
       return `<tr class="${x.user === current ? 'me-row' : ''}">
         <td>${i + 1}</td>
-        <td class="name-cell"><div class="rank-main"><b>${esc(x.display || x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div><small class="muted">${esc(x.user)}</small></td>
+        <td class="name-cell"><div class="rank-main"><a href="#" class="mg-user-link" onclick="event.preventDefault();openUserProfile('${String(x.user).replace(/'/g,"\'")}');return false;"><b>${esc(x.display || x.user)}</b></a>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div><small class="muted">${esc(x.user)}</small></td>
         <td><b>${x.points}</b></td>
         <td class="ok">${x.done}</td>
         <td class="bad">${x.wrong}</td>
@@ -14137,6 +14137,545 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   setTimeout(function(){ ensureComboPack(); syncComboNav(); }, 0);
 
   console.log('Extra combinatorics section ready');
+})();
+</script>
+
+<style id="mg-cf-profile-css">
+.mg-user-link{color:inherit;text-decoration:none;border-bottom:1px dashed #4263eb66}
+.mg-user-link:hover{color:#4263eb}
+.mg-prof{
+  max-width:920px;margin:0 auto;animation:pageIn .35s both;
+}
+.mg-prof-head{
+  display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;
+  padding:18px;border-radius:20px;border:1px solid var(--line);background:var(--card);
+  box-shadow:0 10px 28px #24345b0c;
+}
+.mg-prof-head .avatar.big,.mg-prof-head img.avatar.big{width:96px;height:96px;border-radius:20px;font-size:36px}
+.mg-prof-main{flex:1;min-width:200px}
+.mg-prof-main h2{margin:0 0 6px;font-size:26px}
+.mg-prof-meta{color:var(--muted);font-size:14px;line-height:1.5}
+.mg-prof-rank{
+  margin-top:10px;display:inline-flex;align-items:center;gap:8px;
+  padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;
+  background:#e8edff;color:#304fc5;
+}
+[data-theme="dark"] .mg-prof-rank{background:#1e2a44;color:#93b4ff}
+.mg-prof-rank.newbie{background:#f1f5f9;color:#64748b}
+.mg-prof-rank.pupil{background:#e6f6ef;color:#117a54}
+.mg-prof-rank.specialist{background:#e0f2fe;color:#0369a1}
+.mg-prof-rank.expert{background:#ede9fe;color:#6d28d9}
+.mg-prof-rank.candidate{background:#ffedd5;color:#c2410c}
+.mg-prof-rank.master{background:#fee2e2;color:#b91c1c}
+.mg-prof-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
+@media(max-width:800px){.mg-prof-grid{grid-template-columns:1fr}}
+.mg-prof-card{
+  border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--card);
+}
+.mg-prof-card h3{margin:0 0 10px;font-size:16px}
+.mg-rating-svg{width:100%;height:140px;display:block}
+.mg-ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mg-ach{
+  border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;
+  background:linear-gradient(180deg,#fafbff,#f3f6ff);min-height:110px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+[data-theme="dark"] .mg-ach{background:linear-gradient(180deg,#1a2333,#121a2b)}
+.mg-ach.lock{opacity:.45;filter:grayscale(.7)}
+.mg-ach .ico{font-size:26px;line-height:1}
+.mg-ach .ttl{font-size:12px;font-weight:800}
+.mg-ach .sub{font-size:11px;color:var(--muted)}
+.mg-solved-list{display:flex;flex-wrap:wrap;gap:6px}
+.mg-solved-list span{
+  font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;
+  background:#e6f6ef;color:#117a54;
+}
+[data-theme="dark"] .mg-solved-list span{background:#123528;color:#6ee7b7}
+.mg-activity{font-size:13px;color:var(--muted);line-height:1.55}
+</style>
+<script id="mg-cf-profile-v1">
+(function(){
+  'use strict';
+  if (window.__mgCfProfileV1) return;
+  window.__mgCfProfileV1 = true;
+
+  // —— time on site ——
+  function timeKey(login){ return 'math_time_on_site_v1_' + (login || ''); }
+  function getTimeSec(login){
+    try { return Number(localStorage.getItem(timeKey(login)) || 0) || 0; } catch(e){ return 0; }
+  }
+  function addTimeSec(login, sec){
+    if (!login) return;
+    const n = getTimeSec(login) + Math.max(0, sec|0);
+    localStorage.setItem(timeKey(login), String(n));
+  }
+  function fmtTime(sec){
+    sec = Math.max(0, sec|0);
+    const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60);
+    if (h <= 0) return m + ' мин';
+    return h + ' ч ' + m + ' мин';
+  }
+  // tick while logged in
+  setInterval(function(){
+    try {
+      if (typeof current === 'string' && current && !document.hidden) addTimeSec(current, 15);
+    } catch(e) {}
+  }, 15000);
+
+  // —— rating history ——
+  function histKey(login){ return 'math_rating_hist_v1_' + (login || ''); }
+  function loadHist(login){
+    try { return JSON.parse(localStorage.getItem(histKey(login)) || '[]'); } catch(e){ return []; }
+  }
+  function pushHist(login, rating){
+    if (!login) return;
+    const h = loadHist(login);
+    const last = h[h.length-1];
+    if (last && Math.abs(last.r - rating) < 1 && (Date.now() - last.t) < 3600000) return;
+    h.push({ t: Date.now(), r: rating });
+    localStorage.setItem(histKey(login), JSON.stringify(h.slice(-60)));
+  }
+
+  function userStats(login){
+    let subsList = [];
+    try {
+      const raw = typeof getSubs === 'function' ? getSubs() : {};
+      subsList = Array.isArray(raw) ? raw : Object.values(raw || {});
+    } catch(e) { subsList = []; }
+    const mine = subsList.filter(s => s && s.user === login);
+    const points = mine.reduce((n,s)=> n + (Number(s.points)||0), 0);
+    const correct = mine.filter(s => s.status === 'correct').length;
+    const partial = mine.filter(s => s.status === 'partial').length;
+    const wrong = mine.filter(s => s.status === 'wrong').length;
+    const solvedIds = [];
+    const seen = Object.create(null);
+    mine.forEach(s => {
+      if (s.status === 'correct' && s.taskId != null && !seen[s.taskId]) {
+        seen[s.taskId] = 1;
+        solvedIds.push(Number(s.taskId));
+      }
+    });
+    try {
+      const prog = typeof getTaskProgress === 'function' ? getTaskProgress() : {};
+      Object.keys(prog||{}).forEach(k => {
+        if (!k.startsWith(login + '|')) return;
+        if (prog[k] && prog[k].state === 'done') {
+          const tid = Number(k.split('|')[1]);
+          if (!seen[tid]) { seen[tid] = 1; solvedIds.push(tid); }
+        }
+      });
+    } catch(e) {}
+    solvedIds.sort((a,b)=>a-b);
+
+    // subject buckets
+    let algebra=0, geometry=0, combo=0, numberTheory=0, logic=0, other=0;
+    solvedIds.forEach(id => {
+      let t = null;
+      try { t = (tasks||[]).find(x => Number(x.id) === Number(id)); } catch(e) {}
+      const blob = ((t && (t.subject||'')) + ' ' + (t && t.topicId||'') + ' ' + (t && t.title||'') + ' ' + (t && t.text||'')).toLowerCase();
+      if (/геометр|geometry|geo|круг|треугольник|углы|хорд|касательн|пифагор/.test(blob)) geometry++;
+      else if (/комбин|binom|combo|множеств|бином|каталан|сочета|размещен|перестанов/.test(blob)) combo++;
+      else if (/теори[яи] чисел|number.?theory|модул|сравнен|ферм|делим|остатк|прост(ое|ые)|нод|нок|mod-/.test(blob)) numberTheory++;
+      else if (/логик|истин|высказыв|таблиц.*истин/.test(blob)) logic++;
+      else if (/алгебр|уравн|упрощ|выражен|algebra|многочлен|корень/.test(blob)) algebra++;
+      else other++;
+    });
+
+    const last = mine.slice().sort((a,b)=> new Date(b.reviewedAt||b.submittedAt||0) - new Date(a.reviewedAt||a.submittedAt||0))[0];
+    const rating = Math.max(0, Math.round(1000 + points * 2 + correct * 8 + partial * 3 - wrong * 2));
+
+    return {
+      points, correct, partial, wrong, solvedIds, algebra, geometry, combo, numberTheory, logic, other,
+      sent: mine.length, rating,
+      lastAt: last ? (last.reviewedAt || last.submittedAt) : null,
+      lastTitle: last ? (last.taskName || last.title || ('№ ' + last.taskId)) : null
+    };
+  }
+
+  function rankInfo(rating){
+    // Scale stretched: Master is far harder (roughly CF-like gap to top)
+    if (rating < 1200) return { name: 'Newbie', cls: 'newbie', color: '#9aa4b2' };
+    if (rating < 1400) return { name: 'Pupil', cls: 'pupil', color: '#22c55e' };
+    if (rating < 1600) return { name: 'Specialist', cls: 'specialist', color: '#0ea5e9' };
+    if (rating < 1900) return { name: 'Expert', cls: 'expert', color: '#8b5cf6' };
+    if (rating < 2400) return { name: 'Candidate Master', cls: 'candidate', color: '#f97316' };
+    if (rating < 3000) return { name: 'Master', cls: 'master', color: '#ef4444' };
+    if (rating < 3500) return { name: 'International Master', cls: 'master', color: '#ff6b6b' };
+    return { name: 'Grandmaster', cls: 'master', color: '#ff0000' };
+  }
+
+  function achievementsFor(login, st){
+    const timeH = getTimeSec(login) / 3600;
+    const list = [
+      { id: 'first', ico: '🌱', ttl: 'Первый шаг', sub: '1 верная задача', ok: st.correct >= 1 },
+      { id: 'three', ico: '✨', ttl: 'Тройка', sub: '3 верных', ok: st.correct >= 3 },
+      { id: 'five', ico: '🔥', ttl: 'Разгон', sub: '5 верных', ok: st.correct >= 5 },
+      { id: 'ten', ico: '⚡', ttl: 'Десятка', sub: '10 верных', ok: st.correct >= 10 },
+      { id: 'fifteen', ico: '🎯', ttl: 'Пятнадцать', sub: '15 верных', ok: st.correct >= 15 },
+      { id: 'twenty', ico: '🏆', ttl: 'Двадцать', sub: '20 верных', ok: st.correct >= 20 },
+      { id: 'thirty', ico: '🥇', ttl: 'Тридцать', sub: '30 верных', ok: st.correct >= 30 },
+      { id: 'fifty', ico: '💎', ttl: 'Полтинник', sub: '50 верных', ok: st.correct >= 50 },
+      { id: 'hundred', ico: '👑', ttl: 'Сотня', sub: '100 верных', ok: st.correct >= 100 },
+      { id: 'alg3', ico: '𝑥', ttl: 'Алгебра · 3', sub: '3 по алгебре', ok: st.algebra >= 3 },
+      { id: 'alg5', ico: '∑', ttl: 'Алгебра · 5', sub: '5 по алгебре', ok: st.algebra >= 5 },
+      { id: 'alg15', ico: '∫', ttl: 'Алгебра · 15', sub: '15 по алгебре', ok: st.algebra >= 15 },
+      { id: 'alg30', ico: '∏', ttl: 'Алгебра · 30', sub: '30 по алгебре', ok: st.algebra >= 30 },
+      { id: 'geo3', ico: '◯', ttl: 'Геометрия · 3', sub: '3 по геометрии', ok: st.geometry >= 3 },
+      { id: 'geo5', ico: '△', ttl: 'Геометрия · 5', sub: '5 по геометрии', ok: st.geometry >= 5 },
+      { id: 'geo15', ico: '⬡', ttl: 'Геометрия · 15', sub: '15 по геометрии', ok: st.geometry >= 15 },
+      { id: 'geo30', ico: '⬢', ttl: 'Геометрия · 30', sub: '30 по геометрии', ok: st.geometry >= 30 },
+      { id: 'cmb3', ico: '🎴', ttl: 'Комбинаторика · 3', sub: '3 по комбинаторике', ok: st.combo >= 3 },
+      { id: 'cmb5', ico: '🎲', ttl: 'Комбинаторика · 5', sub: '5 по комбинаторике', ok: st.combo >= 5 },
+      { id: 'cmb15', ico: '🃏', ttl: 'Комбинаторика · 15', sub: '15 по комбинаторике', ok: st.combo >= 15 },
+      { id: 'cmb30', ico: '♟', ttl: 'Комбинаторика · 30', sub: '30 по комбинаторике', ok: st.combo >= 30 },
+      { id: 'nt1', ico: '🔢', ttl: 'Теория чисел · 1', sub: '1 по теории чисел', ok: st.numberTheory >= 1 },
+      { id: 'nt3', ico: '➗', ttl: 'Теория чисел · 3', sub: '3 по теории чисел', ok: st.numberTheory >= 3 },
+      { id: 'nt5', ico: 'π', ttl: 'Теория чисел · 5', sub: '5 по теории чисел', ok: st.numberTheory >= 5 },
+      { id: 'nt15', ico: '∞', ttl: 'Теория чисел · 15', sub: '15 по теории чисел', ok: st.numberTheory >= 15 },
+      { id: 'nt30', ico: 'ℤ', ttl: 'Теория чисел · 30', sub: '30 по теории чисел', ok: st.numberTheory >= 30 },
+      { id: 'log3', ico: '∀', ttl: 'Логика · 3', sub: '3 по логике', ok: st.logic >= 3 },
+      { id: 'log10', ico: '∃', ttl: 'Логика · 10', sub: '10 по логике', ok: st.logic >= 10 },
+      { id: 'pts50', ico: '✦', ttl: '50 баллов', sub: 'Сумма ≥ 50', ok: st.points >= 50 },
+      { id: 'pts100', ico: '⭐', ttl: '100 баллов', sub: 'Сумма ≥ 100', ok: st.points >= 100 },
+      { id: 'pts300', ico: '🌟', ttl: '300 баллов', sub: 'Сумма ≥ 300', ok: st.points >= 300 },
+      { id: 'pts600', ico: '💫', ttl: '600 баллов', sub: 'Сумма ≥ 600', ok: st.points >= 600 },
+      { id: 'pts1000', ico: '🌌', ttl: '1000 баллов', sub: 'Сумма ≥ 1000', ok: st.points >= 1000 },
+      { id: 'time1', ico: '⏱', ttl: 'Час на сайте', sub: '≥ 1 часа', ok: timeH >= 1 },
+      { id: 'time5', ico: '🕒', ttl: 'Марафонец', sub: '≥ 5 часов', ok: timeH >= 5 },
+      { id: 'time20', ico: '📅', ttl: 'Ветеран', sub: '≥ 20 часов', ok: timeH >= 20 },
+      { id: 'time50', ico: '🏛', ttl: 'Легенда времени', sub: '≥ 50 часов', ok: timeH >= 50 },
+      { id: 'rank1400', ico: '📘', ttl: 'Pupil+', sub: 'Rating ≥ 1400', ok: st.rating >= 1400 },
+      { id: 'rank1600', ico: '📗', ttl: 'Specialist+', sub: 'Rating ≥ 1600', ok: st.rating >= 1600 },
+      { id: 'rank1900', ico: '📕', ttl: 'Expert+', sub: 'Rating ≥ 1900', ok: st.rating >= 1900 },
+      { id: 'rank2400', ico: '📙', ttl: 'CM+', sub: 'Rating ≥ 2400', ok: st.rating >= 2400 },
+      { id: 'rank3000', ico: '👑', ttl: 'Master+', sub: 'Rating ≥ 3000', ok: st.rating >= 3000 },
+      { id: 'rank3500', ico: '🔥', ttl: 'Grandmaster', sub: 'Rating ≥ 3500', ok: st.rating >= 3500 }
+    ];
+    return list;
+  }
+
+  /** Cumulative solved-problems graph by date (Codeforces-style). */
+  function solvedTimeline(login, solvedIds){
+    // Collect first correct/done date per task
+    const firstSolve = Object.create(null);
+    try {
+      const raw = typeof getSubs === 'function' ? getSubs() : {};
+      const list = Array.isArray(raw) ? raw : Object.values(raw || {});
+      list.forEach(s => {
+        if (!s || s.user !== login) return;
+        if (s.status !== 'correct') return;
+        const tid = String(s.taskId);
+        if (tid == null || tid === '') return;
+        const ts = new Date(s.reviewedAt || s.submittedAt || 0).getTime();
+        if (!ts || isNaN(ts)) return;
+        if (firstSolve[tid] == null || ts < firstSolve[tid]) firstSolve[tid] = ts;
+      });
+    } catch(e) {}
+    try {
+      const prog = typeof getTaskProgress === 'function' ? getTaskProgress() : {};
+      Object.keys(prog||{}).forEach(k => {
+        if (!k.startsWith(login + '|')) return;
+        const row = prog[k];
+        if (!row || row.state !== 'done') return;
+        const tid = k.split('|')[1];
+        const ts = new Date(row.updated_at || 0).getTime();
+        if (!ts || isNaN(ts)) return;
+        if (firstSolve[tid] == null || ts < firstSolve[tid]) firstSolve[tid] = ts;
+      });
+    } catch(e) {}
+
+    const events = Object.keys(firstSolve).map(tid => ({ tid, t: firstSolve[tid] }))
+      .sort((a,b) => a.t - b.t);
+
+    // Group by calendar day, then build cumulative series
+    const byDay = Object.create(null);
+    events.forEach(e => {
+      const d = new Date(e.t);
+      const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      byDay[key] = (byDay[key] || 0) + 1;
+    });
+    const days = Object.keys(byDay).sort();
+    let cum = 0;
+    const series = days.map(day => {
+      cum += byDay[day];
+      return { day, added: byDay[day], total: cum, t: new Date(day + 'T12:00:00').getTime() };
+    });
+    // If nothing solved — flat zero
+    if (!series.length) {
+      const now = new Date();
+      const key = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+      return [{ day: key, added: 0, total: 0, t: now.getTime() }];
+    }
+    return series;
+  }
+
+  function solvedSvg(series, color){
+    if (!series || !series.length) series = [{ day: '', total: 0, t: Date.now() }];
+    // need at least 2 points for a line
+    if (series.length === 1) {
+      series = [
+        { day: series[0].day, total: 0, t: series[0].t - 86400000 },
+        series[0]
+      ];
+    }
+    const w = 560, h = 160, padL = 36, padR = 14, padT = 14, padB = 28;
+    const totals = series.map(s => s.total);
+    let min = 0, max = Math.max.apply(null, totals);
+    if (max < 1) max = 1;
+    const pts = series.map((p, i) => {
+      const x = padL + (i / (series.length - 1)) * (w - padL - padR);
+      const y = padT + (1 - (p.total - min) / (max - min)) * (h - padT - padB);
+      return { x, y, p };
+    });
+    const poly = pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+    const area = padL + ',' + (h - padB) + ' ' + poly + ' ' + (w - padR) + ',' + (h - padB);
+    const last = series[series.length - 1];
+    // date labels: first, mid, last
+    const labelIdx = [0, Math.floor((series.length-1)/2), series.length-1]
+      .filter((v,i,a) => a.indexOf(v)===i);
+    const labels = labelIdx.map(i => {
+      const p = pts[i];
+      const day = series[i].day || '';
+      const short = day.length >= 10 ? (day.slice(8,10) + '.' + day.slice(5,7)) : day;
+      return `<text x="${p.x.toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="10" fill="#8b97b0">${short}</text>`;
+    }).join('');
+    // y ticks
+    const yTicks = [0, Math.round(max/2), max].filter((v,i,a)=>a.indexOf(v)===i);
+    const yLabels = yTicks.map(v => {
+      const y = padT + (1 - (v - min) / (max - min)) * (h - padT - padB);
+      return `<text x="${padL - 6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#8b97b0">${v}</text>`;
+    }).join('');
+    return `<svg class="mg-rating-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+      <defs><linearGradient id="mgSolvedG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".30"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#e4e9f5" stroke-width="1"/>
+      <polyline fill="url(#mgSolvedG)" stroke="none" points="${area}"/>
+      <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${poly}"/>
+      ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${color}"/>`).join('')}
+      ${yLabels}${labels}
+      <text x="${w-padR}" y="${padT+10}" text-anchor="end" font-size="12" font-weight="800" fill="${color}">${last.total} реш.</text>
+    </svg>`;
+  }
+
+  window.openUserProfile = function(login){
+    if (!login) return;
+    const c = document.getElementById('content');
+    if (!c) return;
+    // mark nav: no dedicated button
+    try {
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    } catch(e) {}
+
+    let p = null;
+    try { p = typeof loadProfile === 'function' ? loadProfile(login) : null; } catch(e) {}
+    const display = (p && p.displayName) || login;
+    const team = (p && p.team) || '—';
+    const cg = (p && p.classGroup) || '—';
+    const school = (p && p.otherSchool) ? ('Школа ' + (p.schoolNumber || '')) : 'Omaviat';
+
+    const st = userStats(login);
+    const series = solvedTimeline(login, st.solvedIds);
+    const rank = rankInfo(st.rating);
+    const ach = achievementsFor(login, st);
+    const unlocked = ach.filter(a => a.ok).length;
+
+    c.innerHTML = `<div class="mg-prof">
+      <button type="button" class="ghost" style="margin-bottom:12px" onclick="page('rating',document.querySelector('[data-page=rating]'))">← К рейтингу</button>
+      <div class="mg-prof-head">
+        ${typeof avatarHtml === 'function' ? avatarHtml(login, true) : ''}
+        <div class="mg-prof-main">
+          <h2>${esc(display)}</h2>
+          <div class="mg-prof-meta">
+            <b>${esc(login)}</b> · ${esc(school)} · ${esc(cg)} · команда «${esc(team)}»
+          </div>
+          <div class="mg-prof-rank ${rank.cls}" style="color:${rank.color}">
+            ${esc(rank.name)} · rating ${st.rating}
+          </div>
+          <div class="mg-prof-meta" style="margin-top:10px">
+            Баллы: <b>${st.points}</b> · Верно: <b>${st.correct}</b> · Частично: <b>${st.partial}</b> · Неверно: <b>${st.wrong}</b><br>
+            Время на сайте: <b>${fmtTime(getTimeSec(login))}</b> · Достижения: <b>${unlocked}/${ach.length}</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="mg-prof-grid">
+        <div class="mg-prof-card">
+          <h3>Решённые задачи по датам</h3>
+          ${solvedSvg(series, rank.color)}
+          <p class="muted" style="margin:6px 0 0;font-size:12px">По оси X — дата, по Y — сколько задач решено <b>нарастающим итогом</b> (как график на Codeforces). Рядом — звание rating: ${st.rating}.</p>
+        </div>
+        <div class="mg-prof-card">
+          <h3>Последняя активность</h3>
+          <div class="mg-activity">
+            ${st.lastAt
+              ? ('Последняя сдача/проверка: <b>' + esc(st.lastTitle || '') + '</b><br>' + esc(new Date(st.lastAt).toLocaleString('ru-RU')))
+              : 'Пока нет активности по задачам.'}
+          </div>
+          <h3 style="margin-top:14px">Темы</h3>
+          <div class="mg-activity">
+            Алгебра: <b>${st.algebra}</b> · Геометрия: <b>${st.geometry}</b> · Комбинаторика: <b>${st.combo}</b><br>
+            Теория чисел: <b>${st.numberTheory||0}</b> · Логика: <b>${st.logic||0}</b> · Другое: <b>${st.other}</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="mg-prof-card" style="margin-top:14px">
+        <h3>Достижения</h3>
+        <div class="mg-ach-grid">
+          ${ach.map(a => `<div class="mg-ach ${a.ok?'':'lock'}" title="${esc(a.sub)}">
+            <div class="ico">${a.ico}</div>
+            <div class="ttl">${esc(a.ttl)}</div>
+            <div class="sub">${esc(a.sub)}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="mg-prof-card" style="margin-top:14px">
+        <h3>Решённые задачи (номера)</h3>
+        <div class="mg-solved-list">
+          ${st.solvedIds.length
+            ? st.solvedIds.map(id => '<span>#' + id + '</span>').join('')
+            : '<span class="muted">Пока нет верно решённых задач</span>'}
+        </div>
+      </div>
+    </div>`;
+
+    // scroll top
+    try { c.scrollTop = 0; window.scrollTo(0, 0); } catch(e) {}
+  };
+
+  // settings: open own profile button
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'settings' && current) {
+        const c = document.getElementById('content');
+        if (c && !document.getElementById('mgOpenMyProfile')) {
+          const b = document.createElement('button');
+          b.id = 'mgOpenMyProfile';
+          b.type = 'button';
+          b.className = 'secondary';
+          b.style.marginTop = '12px';
+          b.textContent = 'Открыть мой профиль';
+          b.onclick = function(){ openUserProfile(current); };
+          const card = c.querySelector('.review-card');
+          if (card) card.appendChild(b);
+          else c.appendChild(b);
+        }
+      }
+    } catch(e) {}
+    return res;
+  };
+
+  console.log('Codeforces-style profiles + achievements ready');
+})();
+</script>
+
+<script id="mg-profile-entrypoints-v1">
+(function(){
+  'use strict';
+  if (window.__mgProfileEntrypointsV1) return;
+  window.__mgProfileEntrypointsV1 = true;
+
+  function ensureHeaderProfileBtn(){
+    if (document.getElementById('mgHeaderProfile')) return;
+    // Prefer near welcome / top bar
+    const welcome = document.getElementById('welcome');
+    const host = welcome && welcome.parentElement ? welcome.parentElement : document.querySelector('.top, .app-header, header, #app .bar');
+    const btn = document.createElement('button');
+    btn.id = 'mgHeaderProfile';
+    btn.type = 'button';
+    btn.textContent = '👤 Профиль';
+    btn.className = 'secondary';
+    btn.style.cssText = 'font-weight:800;margin-left:8px;border:2px solid #4263eb55;box-shadow:0 0 0 3px #4263eb22';
+    btn.onclick = function(){ if (current) openUserProfile(current); else toast('Сначала войди'); };
+    if (welcome && welcome.parentElement) {
+      welcome.insertAdjacentElement('afterend', btn);
+    } else if (host) {
+      host.appendChild(btn);
+    } else {
+      btn.style.position = 'fixed';
+      btn.style.top = '12px';
+      btn.style.right = '12px';
+      btn.style.zIndex = '50';
+      document.body.appendChild(btn);
+    }
+  }
+
+  // Home: profile card at top
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      ensureHeaderProfileBtn();
+      if (name === 'home' && current && current !== 'Mopsik') {
+        const c = document.getElementById('content');
+        if (c && !document.getElementById('mgHomeProfileCard')) {
+          const card = document.createElement('div');
+          card.id = 'mgHomeProfileCard';
+          card.className = 'item';
+          card.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #4263eb44;background:linear-gradient(135deg,#eef2ff,#f8faff)';
+          card.innerHTML = '<div><b>👤 Мой профиль</b><div class="muted" style="margin-top:4px">Рейтинг, график решённых задач, достижения</div></div>';
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = 'Открыть профиль';
+          b.onclick = function(){ openUserProfile(current); };
+          card.appendChild(b);
+          const title = c.querySelector('.section-title, h2');
+          if (title) title.insertAdjacentElement('afterend', card);
+          else c.insertBefore(card, c.firstChild);
+        }
+      }
+      if (name === 'chat') {
+        // make contact names open profile on double-click / long-press alternative: add small link
+        setTimeout(function(){
+          document.querySelectorAll('.chat-contact').forEach(el => {
+            if (el.dataset.mgProf) return;
+            el.dataset.mgProf = '1';
+            el.addEventListener('contextmenu', function(e){
+              // right-click → profile if looks like username
+              const span = el.querySelector('span');
+              const t = (span && span.textContent || '').trim();
+              // skip system chats
+              if (!t || /Общий|команда|Моя команда/i.test(t)) return;
+              // try extract login from trailing or full text
+              e.preventDefault();
+              // contacts use login as display sometimes
+              const onclick = el.getAttribute('onclick') || '';
+              const m = onclick.match(/openChatPeer\\('([^']+)'\\)/);
+              const peer = m && m[1];
+              if (peer && peer !== '__all__' && peer !== '__team__') openUserProfile(peer);
+            });
+            // also add tiny button
+            if (!el.querySelector('.mg-mini-prof')) {
+              const mini = document.createElement('button');
+              mini.type = 'button';
+              mini.className = 'ghost mg-mini-prof';
+              mini.textContent = 'профиль';
+              mini.style.cssText = 'margin-left:auto;padding:4px 8px;font-size:11px;font-weight:700';
+              mini.onclick = function(ev){
+                ev.stopPropagation();
+                const onclick = el.getAttribute('onclick') || '';
+                const m = onclick.match(/openChatPeer\\('([^']+)'\\)/);
+                const peer = m && m[1];
+                if (peer && peer !== '__all__' && peer !== '__team__') openUserProfile(peer);
+              };
+              el.style.display = 'flex';
+              el.style.alignItems = 'center';
+              el.appendChild(mini);
+            }
+          });
+        }, 50);
+      }
+    } catch(e) { console.warn(e); }
+    return res;
+  };
+
+  document.addEventListener('DOMContentLoaded', ensureHeaderProfileBtn);
+  setTimeout(ensureHeaderProfileBtn, 200);
+  setTimeout(ensureHeaderProfileBtn, 1000);
+
+  console.log('Profile entry points + harder Master ranks');
 })();
 </script>
 </body></html>
