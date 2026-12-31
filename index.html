@@ -14842,7 +14842,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
 }
 .mg-cpp-kicker{color:#7dd3fc;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .mg-cpp-hero h1{margin:8px 0;font-size:clamp(26px,4.5vw,40px)}
-.mg-cpp-hero p{margin:0;color:#94a3b8;max-width:640px;line-height:1.5;font-size:14px}
+.mg-cpp-hero p{margin:0;color:#94a3b8;max-width:720px;line-height:1.5;font-size:14px}
 .mg-cpp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
 .mg-cpp-tabs button{
   border:1px solid #334155;background:#1e293b;color:#e2e8f0;border-radius:999px;
@@ -14853,7 +14853,9 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin:0 0 12px;
 }
 .mg-cpp-card h3{margin:0 0 8px;color:#f1f5f9;font-size:17px}
+.mg-cpp-card h4{margin:12px 0 6px;color:#cbd5e1;font-size:15px}
 .mg-cpp-card p,.mg-cpp-card li{color:#94a3b8;font-size:14px;line-height:1.55}
+.mg-cpp-card ul,.mg-cpp-card ol{margin:8px 0;padding-left:20px}
 .mg-cpp-code{
   margin:10px 0;padding:12px 14px;border-radius:12px;background:#020617;
   border:1px solid #1e293b;color:#7dd3fc;font-family:ui-monospace,Menlo,Consolas,monospace;
@@ -14865,7 +14867,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
 .mg-cpp-task h3{margin:0 0 6px;font-size:16px;color:#f8fafc}
 .mg-cpp-task .prompt{color:#94a3b8;font-size:14px;margin:0 0 10px;line-height:1.5}
 .mg-cpp-editor{
-  width:100%;min-height:160px;border-radius:12px;border:1px solid #334155;
+  width:100%;min-height:180px;border-radius:12px;border:1px solid #334155;
   background:#020617;color:#e2e8f0;font-family:ui-monospace,Menlo,Consolas,monospace;
   font-size:13px;line-height:1.45;padding:12px;resize:vertical;box-sizing:border-box;
 }
@@ -14875,12 +14877,20 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   background:linear-gradient(90deg,#0284c7,#4263eb);
 }
 .mg-cpp-actions button.secondary{background:#1e293b;border:1px solid #334155}
+.mg-cpp-actions button.hintbtn{background:#422006;border:1px solid #b45309;color:#fdba74}
 .mg-cpp-feedback{
   margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;display:none;
 }
 .mg-cpp-feedback.ok{display:block;background:#052e16;border:1px solid #16a34a;color:#86efac}
 .mg-cpp-feedback.bad{display:block;background:#450a0a;border:1px solid #dc2626;color:#fca5a5}
 .mg-cpp-feedback.info{display:block;background:#0c4a6e;border:1px solid #0284c7;color:#7dd3fc}
+.mg-cpp-hintbox{
+  display:none;margin-top:8px;padding:10px 12px;border-radius:10px;
+  background:#1c1917;border:1px dashed #b45309;color:#fdba74;font-size:13px;line-height:1.45;
+  font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;
+}
+.mg-cpp-hintbox.show{display:block}
+.mg-cpp-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#1e293b;color:#7dd3fc;margin-right:6px}
 </style>
 <script id="mg-cpp-section-v1">
 (function(){
@@ -14888,341 +14898,502 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   if (window.__mgCppSectionV1) return;
   window.__mgCppSectionV1 = true;
 
-  const THEORY = [
-    {
-      id: 'intro',
-      title: 'Введение',
-      html: `
-        <div class="mg-cpp-card"><h3>Что такое C++</h3>
-        <p>C++ — язык программирования. Программа состоит из инструкций, которые компьютер выполняет по порядку. Базовый каркас:</p>
-        <div class="mg-cpp-code">#include &lt;iostream&gt;
-using namespace std;
-
-int main() {
-    // твой код здесь
-    return 0;
-}</div>
-        <p><b>iostream</b> — библиотека ввода/вывода. <b>main</b> — точка входа: выполнение начинается отсюда.</p></div>
-        <div class="mg-cpp-card"><h3>Вывод в консоль</h3>
-        <div class="mg-cpp-code">cout &lt;&lt; "Привет!";
-cout &lt;&lt; 42;
-cout &lt;&lt; "Сумма: " &lt;&lt; 2 + 3 &lt;&lt; endl;</div>
-        <p><b>endl</b> — перевод строки. Оператор <b>&lt;&lt;</b> «отправляет» данные в поток вывода.</p></div>`
-    },
-    {
-      id: 'vars',
-      title: 'Переменные',
-      html: `
-        <div class="mg-cpp-card"><h3>Объявление переменных</h3>
-        <p>Переменная — именованная ячейка памяти. Сначала указываем <b>тип</b>, потом имя:</p>
-        <div class="mg-cpp-code">int age = 14;
-double pi = 3.14;
-char grade = 'A';
-bool ok = true;
-string name = "Alex";  // нужен #include &lt;string&gt;</div>
-        <ul>
-          <li><b>int</b> — целые числа</li>
-          <li><b>double</b> — дробные</li>
-          <li><b>char</b> — один символ в одинарных кавычках</li>
-          <li><b>bool</b> — true / false</li>
-          <li><b>string</b> — строка текста</li>
-        </ul></div>
-        <div class="mg-cpp-card"><h3>Присваивание и изменение</h3>
-        <div class="mg-cpp-code">int x = 5;
-x = x + 1;   // 6
-x += 2;      // 8
-x++;         // 9</div></div>`
-    },
-    {
-      id: 'io',
-      title: 'Ввод и вывод',
-      html: `
-        <div class="mg-cpp-card"><h3>cin и cout</h3>
-        <div class="mg-cpp-code">int a, b;
-cin &gt;&gt; a &gt;&gt; b;
-cout &lt;&lt; a + b &lt;&lt; endl;</div>
-        <p><b>cin &gt;&gt;</b> читает из ввода. Можно читать несколько переменных подряд.</p></div>
-        <div class="mg-cpp-card"><h3>Типичная ошибка</h3>
-        <p>Забыли тип при объявлении, перепутали <code>&lt;&lt;</code> и <code>&gt;&gt;</code>, написали <code>Cout</code> с большой буквы (в C++ имена чувствительны к регистру).</p></div>`
-    },
-    {
-      id: 'ops',
-      title: 'Операции',
-      html: `
-        <div class="mg-cpp-card"><h3>Арифметика</h3>
-        <div class="mg-cpp-code">int a = 10, b = 3;
-cout &lt;&lt; a + b;  // 13
-cout &lt;&lt; a - b;  // 7
-cout &lt;&lt; a * b;  // 30
-cout &lt;&lt; a / b;  // 3  (целочисленное деление!)
-cout &lt;&lt; a % b;  // 1  (остаток)</div>
-        <p>Если нужно дробное деление — используй <b>double</b>.</p></div>
-        <div class="mg-cpp-card"><h3>Сравнение</h3>
-        <div class="mg-cpp-code">==  !=  &lt;  &gt;  &lt;=  &gt;=</div>
-        <p>Результат сравнения — bool. Пригодится позже в if.</p></div>`
-    }
-  ];
-
-  const TASKS = [
-    {
-      id: 'cpp1',
-      title: 'Каркас программы',
-      prompt: 'Напиши минимальную программу C++ с функцией main, которая ничего не делает (можно только return 0).',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        const c = code;
-        if (!/#include\s*<iostream>/.test(c)) return fail('Нужен #include <iostream>');
-        if (!/int\s+main\s*\(/.test(c)) return fail('Нужна функция int main()');
-        if (!/return\s+0\s*;/.test(c)) return fail('В конце main обычно пишут return 0;');
-        return ok('Каркас выглядит правильно.');
-      }
-    },
-    {
-      id: 'cpp2',
-      title: 'Привет, мир!',
-      prompt: 'Выведи в консоль ровно: Hello, C++! (с восклицательным знаком).',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    // cout << ...
-    return 0;
-}`,
-      check: (code) => {
-        if (!/cout\s*<<\s*"Hello, C\+\+!"/.test(code))
-          return fail('Нужен cout << "Hello, C++!";');
-        return ok('Вывод найден. Отлично!');
-      }
-    },
-    {
-      id: 'cpp3',
-      title: 'Переменная int',
-      prompt: 'Объяви переменную типа int с именем age и значением 14. Можно сразу вывести её через cout.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/int\s+age\s*=\s*14\s*;/.test(code)) return fail('Нужно: int age = 14;');
-        return ok('Переменная age объявлена верно.');
-      }
-    },
-    {
-      id: 'cpp4',
-      title: 'Две переменные',
-      prompt: 'Объяви int a = 5; и int b = 7; Выведи их сумму (12) через cout.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/int\s+a\s*=\s*5\s*;/.test(code)) return fail('Нужно int a = 5;');
-        if (!/int\s+b\s*=\s*7\s*;/.test(code)) return fail('Нужно int b = 7;');
-        if (!/cout\s*<<\s*(a\s*\+\s*b|b\s*\+\s*a)\s*;/.test(code) && !/cout\s*<<\s*12\s*;/.test(code))
-          return fail('Выведи сумму: cout << a + b;');
-        return ok('Сумма выводится. Хорошо!');
-      }
-    },
-    {
-      id: 'cpp5',
-      title: 'double',
-      prompt: 'Создай переменную double price = 19.99; и выведи её.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/double\s+price\s*=\s*19\.99\s*;/.test(code)) return fail('Нужно: double price = 19.99;');
-        if (!/cout\s*<<\s*price\s*;/.test(code)) return fail('Добавь cout << price;');
-        return ok('Всё верно.');
-      }
-    },
-    {
-      id: 'cpp6',
-      title: 'Ввод cin',
-      prompt: 'Прочитай одно целое число в переменную n через cin и выведи его через cout.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    int n;
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/int\s+n\s*;/.test(code) && !/int\s+n\s*=/.test(code)) return fail('Объяви int n;');
-        if (!/cin\s*>>\s*n\s*;/.test(code)) return fail('Нужен cin >> n;');
-        if (!/cout\s*<<\s*n\s*;/.test(code)) return fail('Нужен cout << n;');
-        return ok('Ввод и вывод настроены.');
-      }
-    },
-    {
-      id: 'cpp7',
-      title: 'Сумма двух чисел с ввода',
-      prompt: 'Прочитай два целых a и b (cin) и выведи a+b.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    int a, b;
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/cin\s*>>\s*a\s*>>\s*b\s*;/.test(code) && !(/cin\s*>>\s*a\s*;/.test(code) && /cin\s*>>\s*b\s*;/.test(code)))
-          return fail('Прочитай a и b через cin');
-        if (!/cout\s*<<\s*(a\s*\+\s*b|b\s*\+\s*a)\s*;/.test(code))
-          return fail('Выведи a + b через cout');
-        return ok('Программа складывает два числа с ввода.');
-      }
-    },
-    {
-      id: 'cpp8',
-      title: 'Остаток %',
-      prompt: 'Пусть int x = 17; Выведи x % 5 (должно быть 2).',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/int\s+x\s*=\s*17\s*;/.test(code)) return fail('Нужно int x = 17;');
-        if (!/cout\s*<<\s*x\s*%\s*5\s*;/.test(code) && !/cout\s*<<\s*2\s*;/.test(code))
-          return fail('Выведи x % 5');
-        return ok('Остаток от деления используется верно.');
-      }
-    },
-    {
-      id: 'cpp9',
-      title: 'Имя string',
-      prompt: 'Подключи string, создай string name = "Mopsik"; и выведи name.',
-      starter: `#include <iostream>
-#include <string>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/#include\s*<string>/.test(code)) return fail('Добавь #include <string>');
-        if (!/string\s+name\s*=\s*"Mopsik"\s*;/.test(code)) return fail('Нужно string name = "Mopsik";');
-        if (!/cout\s*<<\s*name\s*;/.test(code)) return fail('Выведи name');
-        return ok('Строковая переменная объявлена и выведена.');
-      }
-    },
-    {
-      id: 'cpp10',
-      title: 'bool флаг',
-      prompt: 'Создай bool ready = true; и выведи ready (cout напечатает 1).',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/bool\s+ready\s*=\s*true\s*;/.test(code)) return fail('Нужно bool ready = true;');
-        if (!/cout\s*<<\s*ready\s*;/.test(code)) return fail('Выведи ready');
-        return ok('Логическая переменная в порядке.');
-      }
-    },
-    {
-      id: 'cpp11',
-      title: 'Инкремент',
-      prompt: 'int n = 10; увеличь n на 1 (через n++ или n = n + 1) и выведи n.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    int n = 10;
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/int\s+n\s*=\s*10\s*;/.test(code)) return fail('Нужно int n = 10;');
-        if (!/(n\s*\+\+|n\s*=\s*n\s*\+\s*1|n\s*\+=\s*1)/.test(code)) return fail('Увеличь n на 1');
-        if (!/cout\s*<<\s*n\s*;/.test(code)) return fail('Выведи n');
-        return ok('Инкремент есть.');
-      }
-    },
-    {
-      id: 'cpp12',
-      title: 'Площадь прямоугольника',
-      prompt: 'int w = 4, h = 6; Выведи площадь w*h.',
-      starter: `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`,
-      check: (code) => {
-        if (!/int\s+w\s*=\s*4\s*/.test(code)) return fail('Объяви w = 4');
-        if (!/h\s*=\s*6\s*/.test(code)) return fail('Объяви h = 6');
-        if (!/cout\s*<<\s*(w\s*\*\s*h|h\s*\*\s*w)\s*;/.test(code) && !/cout\s*<<\s*24\s*;/.test(code))
-          return fail('Выведи w * h');
-        return ok('Площадь считается верно.');
-      }
-    }
-  ];
-
   function ok(msg){ return { ok: true, msg: msg }; }
   function fail(msg){ return { ok: false, msg: msg }; }
+  function has(code, re){ return re.test(code); }
+  function need(code, re, msg){ if (!has(code, re)) return fail(msg); return null; }
+
+  const THEORY = [
+    { id:'intro', title:'С нуля', html: `
+<div class="mg-cpp-card"><h3>С чего начать</h3>
+<p>Программа на C++ — это текст из команд. Компьютер выполняет их сверху вниз. Почти каждая учебная программа выглядит так:</p>
+<div class="mg-cpp-code">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // здесь команды
+    return 0;
+}</div>
+<p><b>#include &lt;iostream&gt;</b> — подключаем ввод/вывод.<br>
+<b>int main()</b> — «главная» функция: выполнение начинается отсюда.<br>
+<b>return 0;</b> — нормальное завершение программы.</p>
+<h4>Вывод</h4>
+<div class="mg-cpp-code">cout &lt;&lt; "Текст";
+cout &lt;&lt; 5 + 3;
+cout &lt;&lt; "Сумма = " &lt;&lt; 5 + 3 &lt;&lt; endl;</div>
+<p><code>endl</code> — новая строка. Операторы <code>&lt;&lt;</code> можно «цепочкой».</p>
+</div>` },
+    { id:'vars', title:'Переменные', html: `
+<div class="mg-cpp-card"><h3>Переменные и типы</h3>
+<p>Переменная — имя для значения в памяти. Сначала <b>тип</b>, потом имя:</p>
+<div class="mg-cpp-code">int n = 10;          // целое
+double x = 3.5;      // дробное
+char c = 'A';        // символ
+bool flag = true;    // логическое
+string s = "hi";     // строка (нужен #include &lt;string&gt;)</div>
+<h4>Зачем тип?</h4>
+<p>От типа зависит, сколько памяти займёт значение и какие операции разрешены. <code>int / int</code> — целочисленное деление (7/2 = 3). Для дроби используй <code>double</code>.</p>
+<h4>Ввод</h4>
+<div class="mg-cpp-code">int a, b;
+cin &gt;&gt; a &gt;&gt; b;</div>
+</div>` },
+    { id:'if', title:'if', html: `
+<div class="mg-cpp-card"><h3>Условный оператор if</h3>
+<p>Иногда команду нужно выполнить <b>только если</b> условие истинно.</p>
+<div class="mg-cpp-code">if (условие) {
+    // если условие true
+} else {
+    // иначе
+}</div>
+<h4>Сравнения</h4>
+<div class="mg-cpp-code">==  равно          !=  не равно
+&lt;   меньше         &gt;   больше
+&lt;=  ≤              &gt;=  ≥</div>
+<div class="mg-cpp-code">int x;
+cin &gt;&gt; x;
+if (x &gt; 0) {
+    cout &lt;&lt; "положительное";
+} else if (x &lt; 0) {
+    cout &lt;&lt; "отрицательное";
+} else {
+    cout &lt;&lt; "ноль";
+}</div>
+<h4>Логика</h4>
+<div class="mg-cpp-code">&amp;&amp;  и (оба true)
+||  или (хотя бы одно true)
+!   не</div>
+<p>Пример: <code>if (x &gt;= 1 &amp;&amp; x &lt;= 10)</code> — число от 1 до 10.</p>
+<p><b>Частая ошибка:</b> написать <code>if (x = 5)</code> вместо <code>if (x == 5)</code>. Одно «равно» — присваивание, два — сравнение.</p>
+</div>` },
+    { id:'while', title:'while', html: `
+<div class="mg-cpp-card"><h3>Цикл while</h3>
+<p>Пока условие истинно — повторяй блок:</p>
+<div class="mg-cpp-code">while (условие) {
+    // тело цикла
+}</div>
+<div class="mg-cpp-code">int i = 1;
+while (i &lt;= 5) {
+    cout &lt;&lt; i &lt;&lt; " ";
+    i++;
+}
+// 1 2 3 4 5</div>
+<h4>Важно</h4>
+<ul>
+<li>Внутри цикла условие должно <b>когда-нибудь стать false</b>, иначе бесконечный цикл.</li>
+<li>Счётчик (<code>i++</code>) обычно меняют в теле.</li>
+<li><code>while</code> удобен, когда число повторений заранее неизвестно (читать, пока не ноль).</li>
+</ul>
+<div class="mg-cpp-code">int x;
+cin &gt;&gt; x;
+while (x != 0) {
+    cout &lt;&lt; x * x &lt;&lt; endl;
+    cin &gt;&gt; x;
+}</div>
+</div>` },
+    { id:'for', title:'for', html: `
+<div class="mg-cpp-card"><h3>Цикл for</h3>
+<p>Когда число повторений известно, удобнее <code>for</code>:</p>
+<div class="mg-cpp-code">for (инициализация; условие; шаг) {
+    // тело
+}</div>
+<div class="mg-cpp-code">for (int i = 1; i &lt;= 10; i++) {
+    cout &lt;&lt; i &lt;&lt; " ";
+}</div>
+<p>Это значит: начни с <code>i = 1</code>; пока <code>i &lt;= 10</code>; после каждого круга <code>i++</code>.</p>
+<h4>Типовые приёмы</h4>
+<div class="mg-cpp-code">// сумма 1..n
+int n, s = 0;
+cin &gt;&gt; n;
+for (int i = 1; i &lt;= n; i++) s += i;
+cout &lt;&lt; s;</div>
+<div class="mg-cpp-code">// факториал n!
+long long f = 1;
+for (int i = 2; i &lt;= n; i++) f *= i;</div>
+<p><code>break</code> — выйти из цикла сразу. <code>continue</code> — перейти к следующей итерации.</p>
+</div>` },
+    { id:'arr', title:'Массивы', html: `
+<div class="mg-cpp-card"><h3>Одномерные массивы</h3>
+<p>Массив — несколько значений одного типа под одним именем. Индексы с <b>0</b>.</p>
+<div class="mg-cpp-code">int a[5];           // 5 элементов: a[0]..a[4]
+int b[5] = {1,2,3,4,5};
+cin &gt;&gt; a[0];</div>
+<div class="mg-cpp-code">int n;
+cin &gt;&gt; n;
+int a[1000];
+for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
+
+int mx = a[0];
+for (int i = 1; i &lt; n; i++)
+    if (a[i] &gt; mx) mx = a[i];
+cout &lt;&lt; mx;</div>
+<h4>Олимпиадные идеи</h4>
+<ul>
+<li>Найти минимум / максимум / сумму за один проход.</li>
+<li>Подсчёт: сколько элементов равны x.</li>
+<li>Два указателя, префикс-суммы (позже).</li>
+</ul>
+<p>Размер массива в учебной задаче часто фиксируют с запасом: <code>int a[100100];</code></p>
+</div>` },
+    { id:'arr2', title:'2D массивы', html: `
+<div class="mg-cpp-card"><h3>Двумерные массивы</h3>
+<p>Таблица: строки и столбцы. <code>a[i][j]</code> — строка i, столбец j.</p>
+<div class="mg-cpp-code">int a[3][4]; // 3 строки, 4 столбца
+int b[2][2] = {{1,2},{3,4}};</div>
+<div class="mg-cpp-code">int n, m;
+cin &gt;&gt; n &gt;&gt; m;
+int a[100][100];
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; m; j++)
+        cin &gt;&gt; a[i][j];</div>
+<h4>Примеры</h4>
+<ul>
+<li>Сумма всех элементов матрицы</li>
+<li>Сумма строки / столбца</li>
+<li>Главная диагональ: <code>a[i][i]</code></li>
+<li>Поиск максимума в таблице</li>
+</ul>
+<div class="mg-cpp-code">int sum = 0;
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; m; j++)
+        sum += a[i][j];</div>
+</div>` },
+    { id:'str', title:'Строки', html: `
+<div class="mg-cpp-card"><h3>Строки string</h3>
+<div class="mg-cpp-code">#include &lt;string&gt;
+string s = "abc";
+cout &lt;&lt; s.size();   // длина
+cout &lt;&lt; s[0];      // 'a' — тоже с нуля
+s += "de";          // "abcde"</div>
+<div class="mg-cpp-code">string t;
+cin &gt;&gt; t;          // читает до пробела
+// getline(cin, t); — целая строка с пробелами</div>
+<h4>Полезные приёмы</h4>
+<ul>
+<li>Перебор символов: <code>for (int i = 0; i &lt; (int)s.size(); i++)</code></li>
+<li>Цифра из символа: <code>s[i] - '0'</code></li>
+<li>Проверка буквы: <code>s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z'</code></li>
+<li>Развернуть строку, посчитать гласные, сравнить с палиндромом</li>
+</ul>
+<div class="mg-cpp-code">// палиндром?
+string s; cin &gt;&gt; s;
+bool ok = true;
+for (int i = 0; i &lt; (int)s.size()/2; i++)
+    if (s[i] != s[s.size()-1-i]) ok = false;
+cout &lt;&lt; (ok ? "YES" : "NO");</div>
+</div>` }
+  ];
+
+  const STARTER = `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`;
+
+  const TASKS = [
+    // if
+    {id:'c_if1', topic:'if', title:'Знак числа', level:'База',
+      prompt:'Дано целое n. Выведи Positive, Negative или Zero.',
+      starter: STARTER, hints:['if (n > 0) ... else if (n < 0) ... else ...','cout << "Positive";'],
+      check:(c)=>{
+        if (!has(c,/if\s*\(/)) return fail('Нужен if');
+        if (!has(c,/Positive/)||!has(c,/Negative/)||!has(c,/Zero/)) return fail('Выведи слова Positive / Negative / Zero');
+        return ok('Условие на знак числа есть.');
+      }},
+    {id:'c_if2', topic:'if', title:'Максимум из двух', level:'База',
+      prompt:'Даны a и b. Выведи большее. Если равны — выведи любое.',
+      starter: STARTER, hints:['cin >> a >> b;','if (a > b) cout << a; else cout << b;'],
+      check:(c)=>{
+        if (!has(c,/cin\s*>>/)) return fail('Нужен ввод cin');
+        if (!has(c,/if\s*\(/)) return fail('Нужен if для сравнения');
+        if (!has(c,/cout\s*<</)) return fail('Нужен cout');
+        return ok('Сравнение через if найдено.');
+      }},
+    {id:'c_if3', topic:'if', title:'Високосный год', level:'Олимп',
+      prompt:'Год y високосный, если делится на 400, или делится на 4 но не на 100. Выведи YES/NO.',
+      starter: STARTER, hints:['y % 400 == 0','y % 4 == 0 && y % 100 != 0','if (A || B) cout << "YES"'],
+      check:(c)=>{
+        if (!has(c,/%\s*4/)||!has(c,/%/)) return fail('Нужна проверка делимости через %');
+        if (!has(c,/if\s*\(/)) return fail('Нужен if');
+        if (!has(c,/YES/)||!has(c,/NO/)) return fail('Выведи YES или NO');
+        return ok('Логика високосного года намечена.');
+      }},
+    {id:'c_if4', topic:'if', title:'Три числа по возрастанию', level:'Олимп',
+      prompt:'Даны 3 различных числа. Выведи их в порядке возрастания (можно несколькими if/swap).',
+      starter: STARTER, hints:['Можно три раза сравнить пары','if (a > b) swap(a,b); — нужен #include <algorithm> или вручную через tmp'],
+      check:(c)=>{
+        if (!has(c,/if\s*\(/)) return fail('Нужны условия if');
+        if (!has(c,/cin\s*>>/)) return fail('Нужен ввод трёх чисел');
+        return ok('Сортировка тройки через условия — ок.');
+      }},
+    // while
+    {id:'c_w1', topic:'while', title:'От 1 до n', level:'База',
+      prompt:'Дано n. Выведи числа 1..n через пробел, используя while.',
+      starter: STARTER, hints:['int i = 1; while (i <= n) { cout << i << " "; i++; }'],
+      check:(c)=>{
+        if (!has(c,/while\s*\(/)) return fail('Нужен цикл while');
+        if (!has(c,/cout\s*<</)) return fail('Нужен вывод');
+        return ok('while для перечисления есть.');
+      }},
+    {id:'c_w2', topic:'while', title:'Сумма до нуля', level:'База',
+      prompt:'Читай числа, пока не встретится 0. Выведи сумму прочитанных (0 не включать).',
+      starter: STARTER, hints:['cin >> x; while (x != 0) { sum += x; cin >> x; }'],
+      check:(c)=>{
+        if (!has(c,/while\s*\(/)) return fail('Нужен while');
+        if (!has(c,/!=\s*0|==\s*0/)) return fail('Условие про ноль');
+        return ok('Схема «пока не ноль» верная.');
+      }},
+    {id:'c_w3', topic:'while', title:'Число цифр', level:'Олимп',
+      prompt:'Дано n > 0. Выведи количество цифр (while: n /= 10).',
+      starter: STARTER, hints:['int cnt = 0; while (n > 0) { cnt++; n /= 10; }'],
+      check:(c)=>{
+        if (!has(c,/while\s*\(/)) return fail('Нужен while');
+        if (!has(c,/\/\s*=\s*10|\/\s*10/)) return fail('Дели n на 10 в цикле');
+        return ok('Подсчёт цифр через деление на 10 — ок.');
+      }},
+    {id:'c_w4', topic:'while', title:'Степень двойки?', level:'Олимп',
+      prompt:'Дано n ≥ 1. YES если n — степень двойки (1,2,4,8,…), иначе NO. Идея: while делить на 2.',
+      starter: STARTER, hints:['while (n % 2 == 0) n /= 2;','потом if (n == 1) YES'],
+      check:(c)=>{
+        if (!has(c,/while\s*\(/)) return fail('Нужен while');
+        if (!has(c,/%\s*2/)) return fail('Проверяй чётность % 2');
+        if (!has(c,/YES/)||!has(c,/NO/)) return fail('YES/NO');
+        return ok('Проверка степени двойки намечена.');
+      }},
+    // for
+    {id:'c_f1', topic:'for', title:'Сумма 1..n', level:'База',
+      prompt:'Дано n. Выведи 1+2+…+n через for.',
+      starter: STARTER, hints:['long long s = 0; for (int i = 1; i <= n; i++) s += i;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/\+=|s\s*=\s*s\s*\+/)) return fail('Накапливай сумму');
+        return ok('Сумма через for есть.');
+      }},
+    {id:'c_f2', topic:'for', title:'Факториал', level:'База',
+      prompt:'Дано n (0≤n≤12). Выведи n!.',
+      starter: STARTER, hints:['long long f = 1; for (int i = 2; i <= n; i++) f *= i;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/\*=|\*\s*i/)) return fail('Умножай в цикле');
+        return ok('Факториал через цикл — ок.');
+      }},
+    {id:'c_f3', topic:'for', title:'Степень a^b', level:'Олимп',
+      prompt:'Даны a и b (b≥0). Выведи a^b через цикл (не pow).',
+      starter: STARTER, hints:['long long r = 1; for (int i = 0; i < b; i++) r *= a;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/\*=|\*\s*a/)) return fail('Умножай a в цикле');
+        return ok('Возведение в степень циклом — ок.');
+      }},
+    {id:'c_f4', topic:'for', title:'Количество делителей', level:'Олимп',
+      prompt:'Дано n. Сколько у него делителей? (for i=1..n if n%i==0 cnt++)',
+      starter: STARTER, hints:['Можно до i*i <= n для ускорения, но для учёбы хватит до n'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/%/)) return fail('Проверка делимости %');
+        return ok('Подсчёт делителей намечен.');
+      }},
+    {id:'c_f5', topic:'for', title:'Простое число', level:'Олимп',
+      prompt:'Дано n ≥ 2. YES если простое, иначе NO.',
+      starter: STARTER, hints:['bool p = true; for (int i = 2; i*i <= n; i++) if (n % i == 0) p = false;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/%/)) return fail('Нужен %');
+        if (!has(c,/YES/)||!has(c,/NO/)) return fail('YES/NO');
+        return ok('Проверка простоты намечена.');
+      }},
+    // arrays
+    {id:'c_a1', topic:'arr', title:'Сумма массива', level:'База',
+      prompt:'Сначала n, затем n чисел. Выведи сумму. Используй массив или сразу суммируй при вводе.',
+      starter: STARTER, hints:['for (int i = 0; i < n; i++) { cin >> x; s += x; }'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен цикл по элементам');
+        if (!has(c,/cin\s*>>/)) return fail('Нужен ввод');
+        return ok('Суммирование последовательности — ок.');
+      }},
+    {id:'c_a2', topic:'arr', title:'Максимум массива', level:'База',
+      prompt:'n и массив a[i]. Выведи максимум.',
+      starter: STARTER, hints:['int mx = a[0]; for (int i = 1; i < n; i++) if (a[i] > mx) mx = a[i];'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/if\s*\(/)) return fail('Сравнивай с текущим максимумом через if');
+        return ok('Поиск максимума намечен.');
+      }},
+    {id:'c_a3', topic:'arr', title:'Индекс минимума', level:'Олимп',
+      prompt:'n и массив. Выведи индекс (с 0) минимального элемента. Если несколько — любой.',
+      starter: STARTER, hints:['int idx = 0; for (int i = 1; i < n; i++) if (a[i] < a[idx]) idx = i;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/if\s*\(/)) return fail('Нужен if');
+        return ok('Индекс минимума — схема верная.');
+      }},
+    {id:'c_a4', topic:'arr', title:'Подсчёт равных x', level:'Олимп',
+      prompt:'n, массив, затем число x. Сколько элементов равны x?',
+      starter: STARTER, hints:['int cnt = 0; for (...) if (a[i] == x) cnt++;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/==/)) return fail('Сравнивай с x через ==');
+        return ok('Подсчёт вхождений — ок.');
+      }},
+    {id:'c_a5', topic:'arr', title:'Реверс массива', level:'Олимп',
+      prompt:'n и массив. Выведи элементы в обратном порядке.',
+      starter: STARTER, hints:['for (int i = n - 1; i >= 0; i--) cout << a[i] << " ";'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/n\s*-\s*1|i--|--i/)) return fail('Иди с конца массива');
+        return ok('Реверс через цикл с конца — ок.');
+      }},
+    // 2d
+    {id:'c_m1', topic:'arr2', title:'Сумма матрицы', level:'База',
+      prompt:'n m, затем матрица n×m. Выведи сумму всех элементов. Двойной for.',
+      starter: STARTER, hints:['for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) { cin >> a[i][j]; s += a[i][j]; }'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if ((c.match(/for\s*\(/g)||[]).length < 2) return fail('Нужен двойной цикл (строки и столбцы)');
+        return ok('Двойной обход матрицы есть.');
+      }},
+    {id:'c_m2', topic:'arr2', title:'Главная диагональ', level:'Олимп',
+      prompt:'Дана квадратная n×n. Выведи сумму a[i][i].',
+      starter: STARTER, hints:['for (int i = 0; i < n; i++) s += a[i][i];'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/\[\s*i\s*\]\s*\[\s*i\s*\]/)) return fail('Используй a[i][i]');
+        return ok('Главная диагональ — ок.');
+      }},
+    {id:'c_m3', topic:'arr2', title:'Максимум в таблице', level:'Олимп',
+      prompt:'n m и матрица. Выведи максимальный элемент.',
+      starter: STARTER, hints:['Вложи два for и обновляй mx'],
+      check:(c)=>{
+        if ((c.match(/for\s*\(/g)||[]).length < 2) return fail('Двойной for');
+        if (!has(c,/if\s*\(/)) return fail('Сравнивай через if');
+        return ok('Максимум в матрице намечен.');
+      }},
+    {id:'c_m4', topic:'arr2', title:'Сумма строки k', level:'Олимп',
+      prompt:'n m, матрица, затем номер строки k (0-based). Выведи сумму этой строки.',
+      starter: STARTER, hints:['for (int j = 0; j < m; j++) s += a[k][j];'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for по столбцам');
+        return ok('Сумма строки — схема есть.');
+      }},
+    // strings
+    {id:'c_s1', topic:'str', title:'Длина строки', level:'База',
+      prompt:'Дана строка s (без пробелов). Выведи s.size().',
+      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
+      hints:['string s; cin >> s; cout << s.size();'],
+      check:(c)=>{
+        if (!has(c,/#include\s*<string>/)) return fail('Подключи #include <string>');
+        if (!has(c,/string\s+/)) return fail('Объяви string');
+        if (!has(c,/\.size\s*\(|\.length\s*\(/)) return fail('Используй s.size()');
+        return ok('Длина строки — ок.');
+      }},
+    {id:'c_s2', topic:'str', title:'Подсчёт буквы a', level:'База',
+      prompt:'Строка s. Сколько раз встречается символ a (латинская)?',
+      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
+      hints:['for (int i = 0; i < (int)s.size(); i++) if (s[i] == \\'a\\') cnt++;'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for по символам');
+        if (!has(c,/==\s*'a'|==\s*"a"/)) return fail("Сравнивай с 'a'");
+        return ok('Подсчёт символа — ок.');
+      }},
+    {id:'c_s3', topic:'str', title:'Палиндром', level:'Олимп',
+      prompt:'Строка s. YES если читается одинаково слева направо и справа налево.',
+      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
+      hints:['Сравнивай s[i] и s[n-1-i]'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/YES/)||!has(c,/NO/)) return fail('YES/NO');
+        return ok('Проверка палиндрома намечена.');
+      }},
+    {id:'c_s4', topic:'str', title:'Цифры в строке', level:'Олимп',
+      prompt:'Строка из букв и цифр. Выведи сумму всех цифр в ней.',
+      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
+      hints:["if (s[i] >= '0' && s[i] <= '9') sum += s[i] - '0';"],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/'0'|>=\s*'0'/)) return fail('Проверяй цифры относительно \\'0\\'');
+        return ok('Сумма цифр строки — ок.');
+      }},
+    {id:'c_s5', topic:'str', title:'Слова наоборот (символы)', level:'Олимп',
+      prompt:'Дана строка без пробелов. Выведи её символы в обратном порядке.',
+      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
+      hints:['for (int i = (int)s.size()-1; i >= 0; i--) cout << s[i];'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/i--|size\s*\(\s*\)\s*-/)) return fail('Иди с конца строки');
+        return ok('Реверс строки — ок.');
+      }},
+    // mixed olympiad
+    {id:'c_o1', topic:'for', title:'FizzBuzz упрощённый', level:'Олимп',
+      prompt:'Для i=1..n: если i делится на 15 — FizzBuzz, на 3 — Fizz, на 5 — Buzz, иначе число. Каждое с новой строки.',
+      starter: STARTER, hints:['Сначала проверяй % 15, потом % 3 и % 5'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/Fizz/)||!has(c,/Buzz/)) return fail('Нужны строки Fizz/Buzz');
+        return ok('FizzBuzz намечен.');
+      }},
+    {id:'c_o2', topic:'arr', title:'Второе максимальное', level:'Олимп',
+      prompt:'n ≥ 2, массив различных чисел. Выведи второй максимум.',
+      starter: STARTER, hints:['Храни mx1 и mx2, обновляй при обходе'],
+      check:(c)=>{
+        if (!has(c,/for\s*\(/)) return fail('Нужен for');
+        if (!has(c,/if\s*\(/)) return fail('Нужен if');
+        return ok('Идея второго максимума есть.');
+      }},
+    {id:'c_o3', topic:'while', title:'НОД (Евклид)', level:'Олимп',
+      prompt:'Даны a,b > 0. Выведи НОД (алгоритм Евклида while).',
+      starter: STARTER, hints:['while (b != 0) { int t = a % b; a = b; b = t; } cout << a;'],
+      check:(c)=>{
+        if (!has(c,/while\s*\(/)) return fail('Нужен while');
+        if (!has(c,/%/)) return fail('Нужен % в алгоритме Евклида');
+        return ok('Алгоритм Евклида намечен.');
+      }}
+  ];
 
   let tab = 'theory';
   let theoryId = 'intro';
+  let filter = 'all';
 
   function progressKey(){ return 'math_cpp_progress_v1_' + (current || 'guest'); }
-  function loadProgress(){
-    try { return JSON.parse(localStorage.getItem(progressKey()) || '{}'); } catch(e){ return {}; }
-  }
-  function saveProgress(p){ localStorage.setItem(progressKey(), JSON.stringify(p || {})); }
+  function loadProgress(){ try { return JSON.parse(localStorage.getItem(progressKey())||'{}'); } catch(e){ return {}; } }
+  function saveProgress(p){ localStorage.setItem(progressKey(), JSON.stringify(p||{})); }
 
   function render(){
     const c = document.getElementById('content');
     if (!c) return;
     const prog = loadProgress();
-    const doneN = TASKS.filter(t => prog[t.id] === 'ok').length;
-
+    const doneN = TASKS.filter(t => prog[t.id]==='ok').length;
     let body = '';
+
     if (tab === 'theory') {
       const t = THEORY.find(x => x.id === theoryId) || THEORY[0];
-      body = `
-        <div class="mg-cpp-tabs">
-          ${THEORY.map(x => `<button type="button" class="${x.id===theoryId?'active':''}" data-th="${x.id}">${x.title}</button>`).join('')}
-        </div>
-        ${t.html}`;
+      body = `<div class="mg-cpp-tabs">${THEORY.map(x=>`<button type="button" class="${x.id===theoryId?'active':''}" data-th="${x.id}">${x.title}</button>`).join('')}</div>${t.html}`;
     } else {
-      body = TASKS.map(t => {
+      const topics = [
+        {id:'all',name:'Все'},
+        {id:'if',name:'if'},
+        {id:'while',name:'while'},
+        {id:'for',name:'for'},
+        {id:'arr',name:'Массивы'},
+        {id:'arr2',name:'2D'},
+        {id:'str',name:'Строки'}
+      ];
+      const list = TASKS.filter(t => filter==='all' || t.topic===filter);
+      body = `<div class="mg-cpp-tabs">${topics.map(t=>`<button type="button" class="${filter===t.id?'active':''}" data-filter="${t.id}">${t.name}</button>`).join('')}</div>`;
+      body += list.map(t => {
         const st = prog[t.id];
-        const badge = st === 'ok' ? '✓ верно' : (st === 'bad' ? '✗ пока неверно' : 'не решено');
+        const badge = st==='ok'?'✓ верно':(st==='bad'?'✗ пока неверно':'не решено');
         return `<div class="mg-cpp-task" data-task="${t.id}">
-          <h3>${t.title} <span class="muted" style="font-size:12px;font-weight:600">· ${badge}</span></h3>
+          <h3><span class="mg-cpp-tag">${t.topic}</span>${t.title}
+            <span class="muted" style="font-size:12px;font-weight:600">· ${t.level} · ${badge}</span></h3>
           <p class="prompt">${t.prompt}</p>
           <textarea class="mg-cpp-editor" spellcheck="false">${t.starter}</textarea>
           <div class="mg-cpp-actions">
             <button type="button" data-check="${t.id}">Проверить код</button>
+            <button type="button" class="hintbtn" data-hint="${t.id}">Подсказка</button>
             <button type="button" class="secondary" data-reset="${t.id}">Сбросить</button>
           </div>
+          <div class="mg-cpp-hintbox" id="hint-${t.id}">${(t.hints||[]).map((h,i)=>(i+1)+') '+h).join('\\n')}</div>
           <div class="mg-cpp-feedback" id="fb-${t.id}"></div>
         </div>`;
       }).join('');
@@ -15230,60 +15401,62 @@ int main() {
 
     c.innerHTML = `<div class="mg-cpp-shell"><div class="mg-cpp-wrap">
       <div class="mg-cpp-hero">
-        <div class="mg-cpp-kicker">Раздел · C++</div>
+        <div class="mg-cpp-kicker">Курс · C++ с нуля</div>
         <h1>Программирование C++</h1>
-        <p>Теория для старта и задачи, где ты пишешь код. Автопроверка смотрит структуру программы (объявления, cin/cout, нужные конструкции) — как тренажёр введения в язык.</p>
-        <p style="margin-top:8px;color:#7dd3fc;font-size:13px">Решено задач: <b>${doneN}/${TASKS.length}</b></p>
+        <p>Подробная теория: переменные, if, while, for, массивы, двумерные массивы, строки. Задачи — от базы до олимпиадных. Кнопка «Подсказка» открывает идеи по коду. Проверка — по структуре решения в браузере.</p>
+        <p style="margin-top:8px;color:#7dd3fc;font-size:13px">Решено: <b>${doneN}/${TASKS.length}</b></p>
       </div>
       <div class="mg-cpp-tabs">
         <button type="button" class="${tab==='theory'?'active':''}" data-tab="theory">Теория</button>
-        <button type="button" class="${tab==='tasks'?'active':''}" data-tab="tasks">Задачи</button>
+        <button type="button" class="${tab==='tasks'?'active':''}" data-tab="tasks">Задачи (${TASKS.length})</button>
       </div>
       <div id="mgCppBody">${body}</div>
     </div></div>`;
 
-    // binds
     c.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.getAttribute('data-tab'); render(); });
-    c.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { theoryId = b.getAttribute('data-th'); tab = 'theory'; render(); });
+    c.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { theoryId = b.getAttribute('data-th'); tab='theory'; render(); });
+    c.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { filter = b.getAttribute('data-filter'); tab='tasks'; render(); });
+    c.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => {
+      const id = b.getAttribute('data-hint');
+      const box = document.getElementById('hint-'+id);
+      if (box) box.classList.toggle('show');
+    });
     c.querySelectorAll('[data-check]').forEach(b => b.onclick = () => {
       const id = b.getAttribute('data-check');
       const task = TASKS.find(t => t.id === id);
       const box = c.querySelector(`.mg-cpp-task[data-task="${id}"] .mg-cpp-editor`);
-      const fb = document.getElementById('fb-' + id);
-      if (!task || !box || !fb) return;
-      const result = task.check(box.value || '');
-      const prog2 = loadProgress();
-      prog2[id] = result.ok ? 'ok' : 'bad';
-      saveProgress(prog2);
-      fb.className = 'mg-cpp-feedback ' + (result.ok ? 'ok' : 'bad');
+      const fb = document.getElementById('fb-'+id);
+      if (!task||!box||!fb) return;
+      const result = task.check(box.value||'');
+      const p = loadProgress();
+      p[id] = result.ok ? 'ok' : 'bad';
+      saveProgress(p);
+      fb.className = 'mg-cpp-feedback '+(result.ok?'ok':'bad');
       fb.textContent = result.msg;
       if (result.ok) {
-        try { if (typeof markStrikeActivity === 'function') markStrikeActivity(); } catch(e) {}
-        // soft refresh badge
-        const h = b.closest('.mg-cpp-task').querySelector('h3');
-        if (h) h.innerHTML = task.title + ' <span class="muted" style="font-size:12px;font-weight:600">· ✓ верно</span>';
+        try { if (typeof markStrikeActivity==='function') markStrikeActivity(); } catch(e){}
       }
     });
     c.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => {
       const id = b.getAttribute('data-reset');
       const task = TASKS.find(t => t.id === id);
       const box = c.querySelector(`.mg-cpp-task[data-task="${id}"] .mg-cpp-editor`);
-      if (task && box) box.value = task.starter;
-      const fb = document.getElementById('fb-' + id);
-      if (fb) { fb.className = 'mg-cpp-feedback'; fb.textContent = ''; }
+      if (task&&box) box.value = task.starter;
+      const fb = document.getElementById('fb-'+id);
+      if (fb){ fb.className='mg-cpp-feedback'; fb.textContent=''; }
+      const hb = document.getElementById('hint-'+id);
+      if (hb) hb.classList.remove('show');
     });
   }
 
   const _page = window.page;
   window.page = async function(name, btn){
     const res = await _page.apply(this, arguments);
-    try {
-      if (name === 'cpp') render();
-    } catch(e) { console.warn(e); }
+    try { if (name === 'cpp') render(); } catch(e) { console.warn(e); }
     return res;
   };
 
-  console.log('C++ section ready:', TASKS.length, 'tasks');
+  console.log('C++ course expanded:', THEORY.length, 'theory chapters,', TASKS.length, 'tasks');
 })();
 </script>
 </body></html>
