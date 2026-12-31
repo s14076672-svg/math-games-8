@@ -723,6 +723,100 @@ function getTeamsStore() {
 function saveTeamsStore(st) {
   localStorage.setItem('math_teams_v2', JSON.stringify(st));
 }
+
+/** Rebuild team.members from every saved profile (fixes "0 участников" when people joined on other sessions/devices locally). */
+function rebuildTeamsFromProfiles() {
+  const st = getTeamsStore();
+  const ensure = (bucket, teamName) => {
+    if (!bucket || !teamName) return null;
+    if (!st[bucket]) st[bucket] = {};
+    if (!st[bucket][teamName]) {
+      st[bucket][teamName] = {
+        name: teamName,
+        createdBy: '',
+        createdAt: new Date().toISOString(),
+        members: []
+      };
+    }
+    if (!Array.isArray(st[bucket][teamName].members)) st[bucket][teamName].members = [];
+    return st[bucket][teamName];
+  };
+  const upsertMember = (teamObj, login, displayName) => {
+    if (!teamObj || !login || login === 'Mopsik') return;
+    const members = teamObj.members;
+    const idx = members.findIndex(m => m && m.login === login);
+    if (idx >= 0) {
+      const prev = members[idx];
+      members[idx] = {
+        ...prev,
+        removed: false,
+        displayName: displayName || prev.displayName || login,
+        joinedAt: prev.joinedAt || new Date().toISOString()
+      };
+    } else {
+      members.push({
+        login,
+        displayName: displayName || login,
+        joinedAt: new Date().toISOString(),
+        removed: false
+      });
+    }
+  };
+
+  // math_profile2_* keys
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('math_profile2_')) continue;
+      let p = null;
+      try { p = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { p = null; }
+      if (!p || !p.team || p.team === 'Без команды' || p.team === 'Администратор') continue;
+      const login = p.login || k.slice('math_profile2_'.length);
+      const bucket = p.teamBucket || p.classGroup || 'unknown';
+      const teamObj = ensure(bucket, p.team);
+      upsertMember(teamObj, login, p.displayName || login);
+      // also mirror under classGroup if different from teamBucket
+      if (p.classGroup && p.classGroup !== bucket && !String(bucket).startsWith('ext-')) {
+        const t2 = ensure(p.classGroup, p.team);
+        upsertMember(t2, login, p.displayName || login);
+      }
+    }
+  } catch (e) { console.warn('rebuild profiles', e); }
+
+  // math_profiles map (avatars etc.)
+  try {
+    const map = JSON.parse(localStorage.getItem('math_profiles') || '{}');
+    Object.keys(map || {}).forEach(login => {
+      const p = map[login];
+      if (!p) return;
+      // try dedicated profile
+      let full = null;
+      try { full = JSON.parse(localStorage.getItem('math_profile2_' + login) || 'null'); } catch (e) {}
+      const team = (full && full.team) || p.team;
+      if (!team || team === 'Без команды' || team === 'Администратор') return;
+      const bucket = (full && (full.teamBucket || full.classGroup)) || p.teamBucket || p.classGroup;
+      if (!bucket) return;
+      const teamObj = ensure(bucket, team);
+      upsertMember(teamObj, login, (full && full.displayName) || p.displayName || login);
+    });
+  } catch (e) {}
+
+  // current session profile
+  try {
+    if (typeof currentProfile === 'object' && currentProfile && currentProfile.team) {
+      const p = currentProfile;
+      if (p.team !== 'Без команды' && p.team !== 'Администратор') {
+        const bucket = p.teamBucket || p.classGroup;
+        const teamObj = ensure(bucket, p.team);
+        upsertMember(teamObj, p.login || current, p.displayName || p.login);
+      }
+    }
+  } catch (e) {}
+
+  saveTeamsStore(st);
+  return st;
+}
+
 function teamsForClass(cg) {
   const st = getTeamsStore();
   return st[cg] || {};
@@ -789,11 +883,16 @@ async function cloudLoadTeamsForClass(cg) {
       try { members = JSON.parse(members); } catch(e) { members = []; }
     }
     const prev = st[cg][name] || { members: [] };
+    const mergedMembers = mergeTeamMembers(prev.members, members);
+    // Protect against empty cloud row wiping known local members
+    const finalMembers = (mergedMembers && mergedMembers.length)
+      ? mergedMembers
+      : (prev.members || []);
     st[cg][name] = {
       name,
       createdBy: row.created_by || prev.createdBy || '',
       createdAt: row.created_at || prev.createdAt || new Date().toISOString(),
-      members: mergeTeamMembers(prev.members, members)
+      members: finalMembers
     };
   }
   // fold pure-local teams into response too
@@ -1117,6 +1216,7 @@ async function finishOnboarding() {
   else members.push(member);
   st[tb][_pendingTeam].members = members.filter(m => !m.removed);
   saveTeamsStore(st);
+  try { rebuildTeamsFromProfiles(); } catch (e) {}
   try {
     await cloudSaveTeam({
       class_group: tb,
@@ -2589,6 +2689,7 @@ async function page(name, btn) {
   }
   if (name === 'rating') {
     // Fast rating: pre-index data once (old version froze the tab)
+    try { rebuildTeamsFromProfiles(); } catch (e) { console.warn(e); }
     const g = currentGrade();
     const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 
@@ -2770,12 +2871,31 @@ async function page(name, btn) {
     }).join('');
 
     // Teams — use precomputed pointsByUser / doneByUser
+    try { rebuildTeamsFromProfiles(); } catch (e) {}
     const st = getTeamsStore();
     const teamRows = [];
     Object.keys(st || {}).forEach(cg => {
       Object.keys(st[cg] || {}).forEach(teamName => {
         const t = st[cg][teamName];
-        const members = (t.members || []).filter(m => m && !m.removed);
+        // members from team record + any profile that claims this team in this bucket
+        const byLogin = Object.create(null);
+        (t.members || []).forEach(m => {
+          if (m && m.login && !m.removed) byLogin[m.login] = { login: m.login, displayName: m.displayName || m.login };
+        });
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k || !k.startsWith('math_profile2_')) continue;
+            let p = null;
+            try { p = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { p = null; }
+            if (!p || !p.team || p.team !== teamName) continue;
+            const pb = p.teamBucket || p.classGroup;
+            if (pb && pb !== cg) continue;
+            const login = p.login || k.slice(14);
+            byLogin[login] = { login, displayName: p.displayName || login };
+          }
+        } catch (e) {}
+        const members = Object.keys(byLogin).map(k => byLogin[k]);
         let points = 0, done = 0, sent = 0;
         members.forEach(m => {
           const login = m.login;
