@@ -2588,42 +2588,165 @@ async function page(name, btn) {
     return;
   }
   if (name === 'rating') {
+    // Fast rating: pre-index data once (old version froze the tab)
     const g = currentGrade();
-    const topicCols = ratingTopics().filter(tc => {
-      if (tc.id === '__daily__') return true;
-      const tp = topics.find(t => t.id === tc.id);
-      return !tp || tp.grade === g || (g === 8 && (tp.grade == null));
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+
+    let subsList = [];
+    try {
+      const raw = (typeof getSubs === 'function') ? getSubs() : {};
+      subsList = Array.isArray(raw) ? raw : Object.values(raw || {});
+    } catch (e) { subsList = []; }
+
+    // points & counts by user
+    const pointsByUser = Object.create(null);
+    const sentByUser = Object.create(null);
+    const statusByUserTask = Object.create(null); // user -> taskId -> best status weight
+    const STATUS_W = { correct: 3, done: 3, partial: 2, wrong: 1, not_done: 1, pending: 0 };
+
+    for (let i = 0; i < subsList.length; i++) {
+      const x = subsList[i];
+      if (!x || !x.user) continue;
+      const u = x.user;
+      sentByUser[u] = (sentByUser[u] || 0) + 1;
+      pointsByUser[u] = (pointsByUser[u] || 0) + (Number(x.points) || 0);
+      const tid = String(x.taskId != null ? x.taskId : '');
+      if (!tid) continue;
+      if (!statusByUserTask[u]) statusByUserTask[u] = Object.create(null);
+      const st = x.status || 'pending';
+      const prev = statusByUserTask[u][tid];
+      if (!prev || (STATUS_W[st] || 0) > (STATUS_W[prev] || 0)) statusByUserTask[u][tid] = st;
+    }
+
+    // progress map once
+    let prog = {};
+    try { prog = (typeof getTaskProgress === 'function') ? (getTaskProgress() || {}) : {}; } catch (e) { prog = {}; }
+    const doneByUser = Object.create(null);
+    const wrongByUser = Object.create(null);
+    const partialByUser = Object.create(null);
+    Object.keys(prog).forEach(k => {
+      const p = prog[k];
+      if (!p || !p.state) return;
+      const bar = k.indexOf('|');
+      if (bar < 0) return;
+      const u = k.slice(0, bar);
+      const tid = k.slice(bar + 1);
+      if (!statusByUserTask[u]) statusByUserTask[u] = Object.create(null);
+      const st = p.state === 'done' ? 'correct' : p.state === 'not_done' ? 'wrong' : p.state;
+      const prev = statusByUserTask[u][tid];
+      if (!prev || (STATUS_W[st] || 0) > (STATUS_W[prev] || 0)) statusByUserTask[u][tid] = st;
     });
-    const userSet = new Set(users);
+    Object.keys(statusByUserTask).forEach(u => {
+      let d = 0, w = 0, p = 0;
+      const map = statusByUserTask[u];
+      Object.keys(map).forEach(tid => {
+        const st = map[tid];
+        if (st === 'correct' || st === 'done') d++;
+        else if (st === 'wrong' || st === 'not_done') w++;
+        else if (st === 'partial') p++;
+      });
+      doneByUser[u] = d; wrongByUser[u] = w; partialByUser[u] = p;
+    });
+
+    // users in this grade — limited set
+    const userSet = new Set();
+    try {
+      (users || []).forEach(u => userSet.add(u));
+    } catch (e) {}
     try {
       const st0 = getTeamsStore();
-      Object.values(st0).forEach(bucket => {
-        Object.values(bucket || {}).forEach(t => {
-          (t.members || []).forEach(m => { if (m && m.login && !m.removed) userSet.add(m.login); });
+      Object.keys(st0 || {}).forEach(cg => {
+        const bucket = st0[cg] || {};
+        Object.keys(bucket).forEach(tn => {
+          (bucket[tn].members || []).forEach(m => {
+            if (m && m.login && !m.removed) userSet.add(m.login);
+          });
         });
       });
-      // profiles in localStorage
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('math_profile2_')) userSet.add(k.slice('math_profile2_'.length));
+    } catch (e) {}
+    // only scan profiles if set is small; avoid full localStorage scan freeze
+    if (userSet.size < 30) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('math_profile2_')) userSet.add(k.slice(14));
+        }
+      } catch (e) {}
+    }
+    Object.keys(pointsByUser).forEach(u => userSet.add(u));
+    Object.keys(statusByUserTask).forEach(u => userSet.add(u));
+
+    const profileCache = Object.create(null);
+    function prof(u) {
+      if (profileCache[u] !== undefined) return profileCache[u];
+      let p = null;
+      try { p = loadProfile(u); } catch (e) { p = null; }
+      profileCache[u] = p;
+      return p;
+    }
+
+    const gradeUsers = [];
+    userSet.forEach(u => {
+      if (!u || u === 'Mopsik') return;
+      const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
+      const p = prof(u);
+      const ug = (p && p.grade) || (meta && meta.grade) || 8;
+      if (ug === g) gradeUsers.push(u);
+    });
+
+    // Lightweight topic columns: max 12 to keep table usable
+    let topicCols = [];
+    try {
+      topicCols = (typeof ratingTopics === 'function' ? ratingTopics() : []).filter(tc => {
+        if (tc.id === '__daily__') return true;
+        const tp = topics.find(t => t.id === tc.id);
+        return !tp || tp.grade === g || (g === 8 && (tp.grade == null));
+      }).slice(0, 12);
+    } catch (e) { topicCols = []; }
+
+    // taskId -> topicId index once
+    const taskTopic = Object.create(null);
+    try {
+      for (let i = 0; i < (tasks || []).length; i++) {
+        const t = tasks[i];
+        if (t && t.id != null) taskTopic[String(t.id)] = t.topicId;
       }
     } catch (e) {}
-    const gradeUsers = [...userSet].filter(u => {
-      if (u === 'Mopsik') return false;
-      const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
-      const p = loadProfile(u);
-      const ug = (p && p.grade) || (meta && meta.grade) || 8;
-      return ug === g;
-    });
+
     const ranking = gradeUsers.map(u => {
-      const arr = subs.filter(x => x.user === u);
-      const points = arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
-      const perTopic = topicCols.map(tc => countUserTopicStats(u, tc));
-      const done = perTopic.reduce((s, x) => s + x.done, 0);
-      const wrong = perTopic.reduce((s, x) => s + x.wrong, 0);
-      const partial = perTopic.reduce((s, x) => s + x.partial, 0);
-      const disp = (loadProfile(u) && loadProfile(u).displayName) || u;
-      return { user: u, display: disp, points, done, wrong, partial, sent: arr.length, perTopic };
+      const map = statusByUserTask[u] || {};
+      const perTopic = topicCols.map(tc => {
+        let done = 0, wrong = 0, partial = 0;
+        Object.keys(map).forEach(tid => {
+          const topicId = taskTopic[tid];
+          let match = false;
+          if (tc.id === '__daily__') {
+            try {
+              const tp = typeof getTopicById === 'function' ? getTopicById(topicId) : null;
+              match = !!(tp && tp.daily);
+            } catch (e) { match = false; }
+          } else {
+            match = topicId === tc.id;
+          }
+          if (!match) return;
+          const st = map[tid];
+          if (st === 'correct' || st === 'done') done++;
+          else if (st === 'wrong' || st === 'not_done') wrong++;
+          else if (st === 'partial') partial++;
+        });
+        return { done, wrong, partial };
+      });
+      const p = prof(u);
+      return {
+        user: u,
+        display: (p && p.displayName) || u,
+        points: pointsByUser[u] || 0,
+        done: doneByUser[u] || 0,
+        wrong: wrongByUser[u] || 0,
+        partial: partialByUser[u] || 0,
+        sent: sentByUser[u] || 0,
+        perTopic
+      };
     }).sort((a, b) => b.points - a.points || b.done - a.done || b.sent - a.sent);
 
     const cell = (n, cls) => n ? `<span class="${cls}">${n}</span>` : `<span class="zero">0</span>`;
@@ -2635,9 +2758,10 @@ async function page(name, btn) {
         const part = st.partial ? ` <span class="part">(${st.partial}◐)</span>` : '';
         return `<td>${ok}&nbsp;/&nbsp;${bad}${part}</td>`;
       }).join('');
+      // no avatarHtml here — was expensive and blocked paint
       return `<tr class="${x.user === current ? 'me-row' : ''}">
         <td>${i + 1}</td>
-        <td class="name-cell"><div class="rank-main">${avatarHtml(x.user)}<b>${esc(x.display || x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div><small class="muted">${esc(x.user)}</small></td>
+        <td class="name-cell"><div class="rank-main"><b>${esc(x.display || x.user)}</b>${x.user === current ? '<span class="tag">Это ты</span>' : ''}</div><small class="muted">${esc(x.user)}</small></td>
         <td><b>${x.points}</b></td>
         <td class="ok">${x.done}</td>
         <td class="bad">${x.wrong}</td>
@@ -2645,38 +2769,31 @@ async function page(name, btn) {
       </tr>`;
     }).join('');
 
-    // === Рейтинг команд (все параллели / школы) ===
+    // Teams — use precomputed pointsByUser / doneByUser
     const st = getTeamsStore();
     const teamRows = [];
-    Object.keys(st).forEach(cg => {
+    Object.keys(st || {}).forEach(cg => {
       Object.keys(st[cg] || {}).forEach(teamName => {
         const t = st[cg][teamName];
-        const members = (t.members || []).filter(m => !m.removed);
+        const members = (t.members || []).filter(m => m && !m.removed);
         let points = 0, done = 0, sent = 0;
         members.forEach(m => {
-          const arr = subs.filter(x => x.user === m.login);
-          sent += arr.length;
-          points += arr.reduce((n, x) => n + (Number(x.points) || 0), 0);
-          // solved tasks by progress + correct subs
-          const ids = new Set();
-          arr.filter(x => x.status === 'correct').forEach(x => ids.add(String(x.taskId)));
-          const prog = getTaskProgress();
-          Object.keys(prog).forEach(k => {
-            if (k.startsWith(m.login + '|') && prog[k].state === 'done') ids.add(k.split('|')[1]);
-          });
-          done += ids.size;
+          const login = m.login;
+          if (!login) return;
+          points += pointsByUser[login] || 0;
+          done += doneByUser[login] || 0;
+          sent += sentByUser[login] || 0;
         });
-        // School label: Omaviat for regular logins; specified school for other-school teams
         let schoolLabel = 'Omaviat';
         if (String(cg).startsWith('ext-')) {
           schoolLabel = 'Школа ' + String(cg).slice(4);
         } else {
-          // if any member is other-school / has schoolNumber in profile
-          for (const m of members) {
-            const p = (typeof loadProfile === 'function') ? loadProfile(m.login) : null;
+          for (let i = 0; i < members.length; i++) {
+            const m = members[i];
+            const p = prof(m.login);
             const other = (typeof isOtherSchoolLogin === 'function' && isOtherSchoolLogin(m.login)) || (p && p.otherSchool);
             if (other) {
-              const sn = (p && p.schoolNumber) || (String(cg).startsWith('ext-') ? String(cg).slice(4) : '');
+              const sn = (p && p.schoolNumber) || '';
               schoolLabel = sn ? ('Школа ' + sn) : 'Другая школа';
               break;
             }
@@ -2684,8 +2801,7 @@ async function page(name, btn) {
         }
         teamRows.push({
           cg, team: teamName, members: members.length,
-          points, done, sent,
-          schoolLabel,
+          points, done, sent, schoolLabel,
           memberNames: members.map(m => m.displayName || m.login)
         });
       });
@@ -2705,29 +2821,30 @@ async function page(name, btn) {
       </tr>`;
     }).join('');
 
+    const ms = Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0);
+    const emptyPerson = '<tr><td colspan="' + (5 + topicCols.length) + '">Пока нет данных</td></tr>';
     c.innerHTML = `<h2 class="section-title">Рейтинг · ${g === 7 ? '7 класс' : '8 класс'}</h2>
-      <p class="muted">Баллы и отметки появляются после проверки. В ячейках тем: <b class="ok">верно</b> / <b class="bad">неверно</b> (в скобках — частично).</p>
+      <p class="muted">Баллы после проверки Mopsik. Собрано за ${ms} мс.</p>
 
       <h3 style="margin-top:18px">Рейтинг команд</h3>
-      <p class="muted">Все созданные команды. Баллы и решённые задачи — сумма по участникам команды. Всего команд: <b>${teamRows.length}</b>.</p>
+      <p class="muted">Сумма по участникам. Всего команд: <b>${teamRows.length}</b>.</p>
       <div class="rating-table"><table>
         <thead><tr>
-          <th>#</th><th>Команда</th><th>Баллы</th><th>Решено задач</th><th>Отправок</th><th>Участники</th>
+          <th>#</th><th>Команда</th><th>Баллы</th><th>Решено</th><th>Отправок</th><th>Участники</th>
         </tr></thead>
-        <tbody>${teamBody || '<tr><td colspan="6">Команд пока нет — создайте при входе</td></tr>'}</tbody>
+        <tbody>${teamBody || '<tr><td colspan="6">Команд пока нет</td></tr>'}</tbody>
       </table></div>
 
       <h3 style="margin-top:22px">Рейтинг учеников</h3>
       <div class="rating-table"><table>
         <thead><tr>
-          <th>#</th><th>Ученик</th><th>Баллы</th><th>Всего ✓</th><th>Всего ✗</th>${head}
+          <th>#</th><th>Ученик</th><th>Баллы</th><th>✓</th><th>✗</th>${head}
         </tr></thead>
-        <tbody>${body || '<tr><td colspan="20">Пока нет данных</td></tr>'}</tbody>
-      </table></div>
-      `;
+        <tbody>${body || emptyPerson}</tbody>
+      </table></div>`;
     return;
   }
-  
+
   if (name === 'notifadmin') {
     if (current !== 'Mopsik') { c.innerHTML = '<p class="muted">Только для администратора.</p>'; return; }
     renderNotifAdmin(c);
@@ -13527,8 +13644,9 @@ button.secondary{
 
   const _page = window.page;
   window.page = async function(name, btn){
+    // Never block UI on cloud — sync in background
     if (name === 'rating' || name === 'tourtable' || name === 'battles') {
-      try { await pullAllTeamBuckets(); } catch(e) {}
+      try { Promise.resolve().then(() => pullAllTeamBuckets()); } catch(e) {}
     }
     const res = await _page.apply(this, arguments);
     return res;
