@@ -398,6 +398,7 @@ button:active:not(:disabled){transform:scale(.97)}
    <button class="active" data-page="home" onclick="page('home',this)">⌂ Главная</button>
    <button data-page="theory" onclick="page('theory',this)">▤ Теория</button>
    <button data-page="extra-geometry" onclick="page('extra-geometry',this)">✦ Доп. геометрия</button>
+   <button data-page="extra-combo" onclick="page('extra-combo',this)">✦ Доп. комбинаторика</button>
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
@@ -13791,6 +13792,351 @@ button.secondary{
   }, 60000);
 
   console.log('Teams cloud sync + rating refresh ready');
+})();
+</script>
+
+<style id="mg-extra-combo-css">
+.nav button[data-page="extra-combo"]{
+  font-weight:800;color:#d4c1ff;
+  border:1px solid rgba(167,139,250,.28);
+  background:linear-gradient(110deg,rgba(124,58,237,.16),rgba(66,99,235,.10));
+}
+.mg-combo-shell{
+  margin:-6px -6px 0;border-radius:22px;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 12% 0%,#2a1d4b 0,transparent 40%),
+    radial-gradient(ellipse at 90% 20%,#1d2a4b 0,transparent 36%),
+    #0b1020;
+  color:#eef3ff;padding:0 0 28px;
+}
+.mg-combo-wrap{max-width:1100px;margin:0 auto;padding:28px 20px 10px}
+.mg-combo-hero{
+  position:relative;overflow:hidden;padding:clamp(24px,4vw,48px);
+  border:1px solid #3a3358;border-radius:28px;
+  background:linear-gradient(125deg,#1a1740 0%,#17243b 50%,#241a44 100%);
+  box-shadow:0 18px 55px #02061766;margin-bottom:22px;
+}
+.mg-combo-hero:after{
+  content:"C(n,k)";position:absolute;right:4%;bottom:-18px;
+  font:800 clamp(40px,8vw,90px)/1 Georgia,serif;color:#ffffff08;pointer-events:none;
+}
+.mg-combo-kicker{color:#c4b5fd;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.mg-combo-hero h1{margin:10px 0 8px;font-size:clamp(28px,5vw,48px);line-height:1.1;letter-spacing:-.03em}
+.mg-combo-hero p{margin:0;max-width:720px;color:#b8c5e0;font-size:15px;line-height:1.55}
+.mg-combo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:18px 0}
+.mg-combo-card{
+  background:#121a2d;border:1px solid #2b3854;border-radius:18px;padding:16px 16px 14px;
+  box-shadow:0 10px 28px #00000033;
+}
+.mg-combo-card h3{margin:0 0 8px;font-size:17px;color:#f0e9ff}
+.mg-combo-card p,.mg-combo-card li{color:#b9c6df;font-size:14px;line-height:1.55}
+.mg-combo-card ul{margin:8px 0 0;padding-left:18px}
+.mg-combo-formula{
+  margin:10px 0;padding:12px 14px;border-radius:14px;
+  background:linear-gradient(135deg,#2a2150,#1a2744);
+  border:1px solid #4c3f7a;color:#e8e0ff;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.5;overflow-x:auto;
+}
+.mg-combo-section{margin:22px 0}
+.mg-combo-section > h2{margin:0 0 10px;font-size:22px;color:#f5f0ff}
+.mg-combo-section > .lead{color:#a8b5cf;margin:0 0 12px;font-size:14px}
+.mg-combo-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  background:#7c3aed33;color:#ddd6fe;border:1px solid #a78bfa44;margin-bottom:8px;
+}
+.mg-combo-tasks{margin-top:28px;padding-top:8px}
+.mg-combo-task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mg-combo-task{
+  background:#121a2d;border:1px solid #2b3854;border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.mg-combo-task h3{margin:0;font-size:15px;color:#eef3ff}
+.mg-combo-task p{margin:0;font-size:13px;color:#a8b5cf;line-height:1.45;flex:1}
+.mg-combo-task .tags{display:flex;flex-wrap:wrap;gap:6px}
+.mg-combo-task .tag{
+  font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;
+  background:#243047;color:#c7d5ee;
+}
+.mg-combo-task button{
+  width:100%;border:0;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:800;
+  color:#fff;background:linear-gradient(100deg,#6d28d9,#3659ba);
+}
+.mg-combo-note{
+  margin-top:14px;padding:12px 14px;border-radius:0 12px 12px 0;
+  border-left:3px solid #a78bfa;background:#a78bfa14;color:#d6ccff;font-size:13px;
+}
+</style>
+<script id="mg-extra-combo-v1">
+(function(){
+  'use strict';
+  if (window.__mgExtraComboV1) return;
+  window.__mgExtraComboV1 = true;
+
+  const TOPIC_ID = 'mg-extra-combo-tasks';
+
+  const comboTasks = [
+    ['Бином · коэффициент','Найди коэффициент при x^3 в разложении (1+x)^7.','35','Базовый',12,'C(n,k)=n!/(k!(n-k)!)',['C(7,3)=35']],
+    ['Бином · член','В разложении (2+x)^5 найди член, содержащий x^2.','40x^2','Средний',15,'T_{k+1}=C(n,k)a^{n-k}b^k',['C(5,2)·2^3·x^2=10·8·x^2']],
+    ['Бином · сумма коэффициентов','Чему равна сумма всех коэффициентов многочлена (3−2x)^4?','1','Средний',15,'Подставь x=1',['(3-2)^4=1']],
+    ['Множества · объединение','|A|=12, |B|=9, |A∩B|=4. Найди |A∪B|.','17','Базовый',12,'|A∪B|=|A|+|B|−|A∩B|',['12+9-4=17']],
+    ['Множества · три множества','|A|=20, |B|=18, |C|=15, |A∩B|=6, |A∩C|=5, |B∩C|=4, |A∩B∩C|=2. Найди |A∪B∪C|.','40','Продвинутый',22,'Формула включений-исключений для трёх множеств',['20+18+15-6-5-4+2=40']],
+    ['Дополнение','В классе 30 человек. 18 умеют плавать. Сколько не умеют?','12','Базовый',10,'|A′|=|U|−|A|',['30-18=12']],
+    ['Включения-исключения · задачи','Из 40 учеников 25 сдали алгебру, 22 — геометрию, 10 — обе. Сколько сдали хотя бы один предмет?','37','Средний',16,'|A∪B|=|A|+|B|−|A∩B|',['25+22-10=37']],
+    ['Ни один предмет','В условии предыдущей задачи: сколько не сдали ни алгебру, ни геометрию (из 40)?','3','Средний',14,'Всего − |A∪B|',['40-37=3']],
+    ['Размещения','Сколько существует 3-значных чисел с различными цифрами из набора {1,2,3,4,5}?','60','Средний',15,'A_n^k=n!/(n-k)!',['5·4·3=60']],
+    ['Перестановки','Сколькими способами можно расставить 6 различных книг на полке?','720','Базовый',12,'P_n=n!',['6!=720']],
+    ['Сочетания','Сколькими способами выбрать 3 фрукта из 8 разных?','56','Базовый',12,'C(8,3)',['56']],
+    ['Сочетания с повторением','Сколькими способами купить 3 пирожных, если видов 5 (виды можно повторять, порядок не важен)?','35','Продвинутый',20,'C(n+k-1,k)',['C(5+3-1,3)=C(7,3)=35']],
+    ['Числа Каталана · введение','Чему равно C_3 (3-е число Каталана)? C_n=(1/(n+1))C(2n,n).','5','Продвинутый',20,'C_3=(1/4)C(6,3)',['C(6,3)=20, 20/4=5']],
+    ['Пути на клетчатой сетке','Сколькими кратчайшими путями можно пройти из (0,0) в (4,3), шагая только вправо и вверх?','35','Средний',18,'C(7,3) или C(7,4)',['4 вправо + 3 вверх = 7 шагов']],
+    ['Диагонали многоугольника','Сколько диагоналей у выпуклого 10-угольника?','35','Средний',15,'n(n-3)/2',['10·7/2=35']],
+    ['Рукопожатия','В комнате 9 человек, каждые двое пожали руки. Сколько рукопожатий?','36','Базовый',12,'C(9,2)',['36']],
+    ['Бином · средний член','В разложении (x+1/x)^{6} найди член, не содержащий x (свободный относительно x).','20','Продвинутый',22,'C(6,k)x^{6-k}(1/x)^k=C(6,k)x^{6-2k}, 6-2k=0',['k=3, C(6,3)=20']],
+    ['Принцип Дирихле','9 точек в квадрате 3×3 см. Докажи/ответь: обязательно ли найдутся две на расстоянии ≤√2 см? Ответ: да или нет.','да','Средний',16,'Разбей на 4 клетки 1.5×1.5',['9 точек в 4 клетки']],
+    ['Разбиение множества','Сколькими способами разбить 4 различных объекта на 2 непустых неподписанных группы?','7','Продвинутый',22,'Числа Белла / аккуратный перебор',['2^4=16, вычесть пустые и поделить пары']],
+    ['Комбинаторная сумма','Вычисли C(10,0)+C(10,1)+…+C(10,10).','1024','Средний',14,'Сумма C(n,k)=2^n',['2^10=1024']]
+  ];
+
+  function ensureComboPack(){
+    if (typeof topics === 'undefined' || typeof tasks === 'undefined') return;
+    if (!topics.some(t => t.id === TOPIC_ID)) {
+      topics.push({
+        id: TOPIC_ID,
+        grade: 8,
+        title: 'Доп. комбинаторика · задачи',
+        date: 'Дополнительно',
+        description: 'Бином Ньютона, множества, включения-исключения и олимпиадные сюжеты.',
+        theoryHtml: '<p>Теория в разделе «Доп. комбинаторика». Решения проверяет Mopsik.</p>',
+        hiddenFromMenu: true
+      });
+    }
+    if (tasks.some(t => t.topicId === TOPIC_ID)) return;
+    let nextId = 981500;
+    const uniqueId = () => {
+      while (tasks.some(x => Number(x.id) === nextId)) nextId++;
+      return nextId++;
+    };
+    comboTasks.forEach((q) => {
+      const [titleQ, prompt, answer, level, points, theory, hints] = q;
+      tasks.push({
+        id: uniqueId(),
+        topicId: TOPIC_ID,
+        grade: 8,
+        title: titleQ,
+        level,
+        points,
+        text: '<p>' + prompt + '</p><p class="mg-focus-muted">Запиши ход решения и ответ. Проверит Mopsik.</p>',
+        theory: theory || '',
+        hints: hints || [],
+        expectedAnswer: answer,
+        subject: 'Доп. комбинаторика'
+      });
+    });
+  }
+
+  function theoryHtml(){
+    return `
+<div class="mg-combo-shell"><div class="mg-combo-wrap">
+  <div class="mg-combo-hero">
+    <div class="mg-combo-kicker">Дополнительный курс · 8 класс</div>
+    <h1>Доп. комбинаторика</h1>
+    <p>Бином Ньютона, множества и включения-исключения, размещения и сочетания «с изюминкой», идеи, которых обычно нет в базовой теории. Ниже — 20 задач с режимом фокуса.</p>
+  </div>
+
+  <div class="mg-combo-section">
+    <span class="mg-combo-pill">Множества</span>
+    <h2>Множества для 8 класса — подробно</h2>
+    <p class="lead">Множество — это набор объектов (элементов). Записывают A = {1, 2, 3}. Важно: порядок не важен, повторы в записи множества не создают «лишних» элементов.</p>
+    <div class="mg-combo-grid">
+      <div class="mg-combo-card">
+        <h3>Основные понятия</h3>
+        <ul>
+          <li><b>∈</b> — «принадлежит», <b>∉</b> — «не принадлежит»</li>
+          <li>Пустое множество ∅ — множество без элементов</li>
+          <li>Универсальное множество U — «все объекты задачи»</li>
+          <li>Подмножество A ⊆ B — каждый элемент A лежит в B</li>
+        </ul>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Операции</h3>
+        <ul>
+          <li><b>Объединение</b> A ∪ B — элементы из A или из B (или из обоих)</li>
+          <li><b>Пересечение</b> A ∩ B — только общие элементы</li>
+          <li><b>Разность</b> A \\ B — из A, но не из B</li>
+          <li><b>Дополнение</b> A′ = U \\ A — всё, чего нет в A</li>
+        </ul>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Мощность</h3>
+        <p>|A| — число элементов. Для конечных множеств это обычный «счёт». Диаграммы Венна помогают не потерять пересечения.</p>
+        <div class="mg-combo-formula">|A ∪ B| = |A| + |B| − |A ∩ B|</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mg-combo-section">
+    <span class="mg-combo-pill">Включения-исключения</span>
+    <h2>Принцип включения-исключения</h2>
+    <p class="lead">Если просто сложить мощности, общие элементы посчитаются дважды — их нужно вычесть. Для трёх множеств появляется «плюс обратно» для тройного пересечения.</p>
+    <div class="mg-combo-formula">|A ∪ B ∪ C| = |A|+|B|+|C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|</div>
+    <div class="mg-combo-grid">
+      <div class="mg-combo-card">
+        <h3>Зачем это нужно</h3>
+        <p>Типичные сюжеты: «сколько человек сдали хотя бы один предмет», «сколько чисел делятся на 2 или 3», «сколько строк кода покрыто тестами A или B».</p>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Дополнение — быстрый ход</h3>
+        <p>Иногда легче найти «плохие» варианты и вычесть из общего: |A′| = |U| − |A|. Для «ни одного из свойств» используют |U| − |A ∪ B ∪ …|.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mg-combo-section">
+    <span class="mg-combo-pill">Бином Ньютона</span>
+    <h2>Бином Ньютона</h2>
+    <p class="lead">Формула раскрывает (a+b)^n без утомительного умножения скобок. Коэффициенты — биномиальные C(n,k).</p>
+    <div class="mg-combo-formula">(a+b)^n = Σ<sub>k=0..n</sub> C(n,k) · a<sup>n−k</sup> · b<sup>k</sup>
+C(n,k) = n! / (k! · (n−k)!)</div>
+    <div class="mg-combo-grid">
+      <div class="mg-combo-card">
+        <h3>Свойства коэффициентов</h3>
+        <ul>
+          <li>C(n,k) = C(n, n−k) — симметрия</li>
+          <li>C(n,0)+C(n,1)+…+C(n,n) = 2^n</li>
+          <li>C(n,k)+C(n,k−1)=C(n+1,k) — треугольник Паскаля</li>
+          <li>Сумма коэффициентов (a+b)^n при a=b=1 даёт 2^n</li>
+        </ul>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Практические приёмы</h3>
+        <ul>
+          <li>Член с b^k: T<sub>k+1</sub> = C(n,k) a^{n−k} b^k</li>
+          <li>Сумма всех коэффициентов: подставь x=1</li>
+          <li>Сумма с чередованием: подставь x=−1</li>
+          <li>Свободный член: показатель степени переменной = 0</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="mg-combo-section">
+    <span class="mg-combo-pill">Формулы «сверх базы»</span>
+    <h2>То, чего часто нет в обычной теории</h2>
+    <div class="mg-combo-grid">
+      <div class="mg-combo-card">
+        <h3>Размещения и перестановки</h3>
+        <div class="mg-combo-formula">A_n^k = n! / (n−k)!
+P_n = n!
+P(n; n1,n2,…) = n! / (n1! n2! …)</div>
+        <p>Последняя — перестановки с повторениями (одинаковые буквы в слове).</p>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Сочетания с повторением</h3>
+        <div class="mg-combo-formula">C(n+k−1, k)</div>
+        <p>«Купить k пирожных n видов» — порядок не важен, виды можно повторять. Метод «звёзд и палок».</p>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Кратчайшие пути на сетке</h3>
+        <p>Из (0,0) в (a,b) только вправо/вверх: нужно a+b шагов, из них a вправо → C(a+b, a).</p>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Числа Каталана</h3>
+        <div class="mg-combo-formula">C_n = (1/(n+1)) · C(2n, n)</div>
+        <p>Правильные скобочные последовательности, пути над диагональю, триангуляции многоугольника — одна и та же последовательность 1, 2, 5, 14, …</p>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Принцип Дирихле</h3>
+        <p>Если n клеток и n+1 объектов, в какой-то клетке ≥ 2. Усиление: при n·k+1 объектах есть клетка с ≥ k+1 объектами. Геометрические версии — про расстояния и площади.</p>
+      </div>
+      <div class="mg-combo-card">
+        <h3>Диагонали и рукопожатия</h3>
+        <div class="mg-combo-formula">Диагонали n-угольника: n(n−3)/2
+Рукопожатия n людей: C(n,2)</div>
+        <p>Один и тот же комбинаторный смысл — «пары вершин/людей без соседних ограничений».</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mg-combo-section">
+    <span class="mg-combo-pill">Стратегия</span>
+    <h2>Как думать на олимпиадной комбинаторике</h2>
+    <div class="mg-combo-grid">
+      <div class="mg-combo-card"><h3>1. Что считаем?</h3><p>Порядок важен? Элементы различимы? Можно ли повторять? От ответов зависят A, P или C.</p></div>
+      <div class="mg-combo-card"><h3>2. Дополнение</h3><p>Часто «все минус плохие» короче прямого перечисления.</p></div>
+      <div class="mg-combo-card"><h3>3. Двойной счёт</h3><p>Одно и то же множество пар считаем двумя способами — получаем тождество (как для C(n,k)).</p></div>
+      <div class="mg-combo-card"><h3>4. Маленькие n</h3><p>Проверь формулу на n=2,3 вручную — отсекает половину ошибок.</p></div>
+    </div>
+  </div>
+
+  <div class="mg-combo-tasks" id="mg-combo-task-section">
+    <div class="mg-combo-kicker">Практика с проверкой</div>
+    <h2 style="margin:8px 0 6px;color:#f5f0ff">20 задач · режим фокуса</h2>
+    <p style="color:#a8b5cf;margin:0 0 14px;font-size:14px">Отправка уходит Mopsik. Верно — полные баллы, частично — половина, неверно — 0.</p>
+    <div class="mg-combo-task-grid" id="mgComboTaskGrid"></div>
+    <div class="mg-combo-note">Открой задачу кнопкой «Решать» — включится то же окно фокусировки, что и в остальных разделах (таймер, текст/фото, помощник).</div>
+  </div>
+</div></div>`;
+  }
+
+  function taskCardsHtml(){
+    const rows = (tasks || []).filter(t => t.topicId === TOPIC_ID);
+    if (!rows.length) return '<p style="color:#a8b5cf">Задачи загружаются…</p>';
+    return rows.map(t => {
+      const st = (typeof getUserTaskState === 'function' && current) ? getUserTaskState(current, t.id) : 'unset';
+      const badge = (typeof taskStatusBadge === 'function') ? taskStatusBadge(st) : '';
+      const plain = String(t.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      return `<article class="mg-combo-task">
+        <div class="tags"><span class="tag">${esc(t.level || '')}</span><span class="tag">до ${Number(t.points)||0} б.</span></div>
+        <h3>${esc(t.title)}</h3>
+        <p>${esc(plain.slice(0, 160))}${plain.length > 160 ? '…' : ''}</p>
+        ${badge || ''}
+        <button type="button" onclick="openTask(${Number(t.id)})">Решать · 25 минут</button>
+      </article>`;
+    }).join('');
+  }
+
+  function renderComboPage(){
+    ensureComboPack();
+    const c = document.getElementById('content');
+    if (!c) return;
+    c.innerHTML = theoryHtml();
+    const grid = document.getElementById('mgComboTaskGrid');
+    if (grid) grid.innerHTML = taskCardsHtml();
+  }
+
+  function syncComboNav(){
+    const b = document.querySelector('.nav [data-page="extra-combo"]');
+    if (!b) return;
+    const allowed = Number(typeof currentGrade === 'function' ? currentGrade() : 8) === 8;
+    b.style.display = allowed ? '' : 'none';
+    b.setAttribute('aria-hidden', allowed ? 'false' : 'true');
+  }
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    if (name === 'extra-combo' && Number(typeof currentGrade === 'function' ? currentGrade() : 8) !== 8) {
+      toast('Раздел «Доп. комбинаторика» доступен с 8 класса.');
+      return _page.call(this, 'home', document.querySelector('[data-page="home"]'));
+    }
+    const res = await _page.apply(this, arguments);
+    try {
+      syncComboNav();
+      if (name === 'extra-combo') renderComboPage();
+    } catch (e) { console.warn(e); }
+    return res;
+  };
+
+  // If core page() doesn't know extra-combo, still paint content after
+  const _page2 = window.page;
+  // ensure core doesn't blank unknown pages: hook after
+  document.addEventListener('DOMContentLoaded', function(){
+    ensureComboPack();
+    syncComboNav();
+  });
+  setTimeout(function(){ ensureComboPack(); syncComboNav(); }, 0);
+
+  console.log('Extra combinatorics section ready');
 })();
 </script>
 </body></html>
