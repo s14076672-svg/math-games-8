@@ -399,7 +399,7 @@ button:active:not(:disabled){transform:scale(.97)}
    <button data-page="theory" onclick="page('theory',this)">▤ Теория</button>
    <button data-page="extra-geometry" onclick="page('extra-geometry',this)">✦ Доп. геометрия</button>
    <button data-page="extra-combo" onclick="page('extra-combo',this)">✦ Доп. комбинаторика</button>
-   <button data-page="cpp" onclick="page('cpp',this)">{ } Программирование C++</button>
+   <button data-page="chumaz" onclick="page('chumaz',this)">🔥 Режим чумазой</button>
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
@@ -14815,648 +14815,449 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
 })();
 </script>
 
-<style id="mg-cpp-css">
-.nav button[data-page="cpp"]{
-  font-weight:800;color:#7dd3fc;
-  border:1px solid rgba(56,189,248,.3);
-  background:linear-gradient(110deg,rgba(14,165,233,.14),rgba(66,99,235,.10));
+<style id="mg-chumaz-css">
+.nav button[data-page="chumaz"]{
+  font-weight:800;color:#fde68a;border:1px solid rgba(251,191,36,.3);
+  background:linear-gradient(110deg,rgba(217,119,6,.20),rgba(120,53,15,.14));
 }
-.mg-cpp-shell{
-  margin:-6px -6px 0;border-radius:22px;overflow:hidden;
-  background:
-    radial-gradient(ellipse at 10% 0%,#0c4a6e55 0,transparent 42%),
-    radial-gradient(ellipse at 95% 15%,#1e1b4b55 0,transparent 40%),
-    #0b1220;
-  color:#e8eefc;padding-bottom:28px;
+.mg-cz-wrap{max-width:980px;margin:0 auto;padding:6px 2px 8px}
+.mg-cz-hero{
+  border:1px solid rgba(251,191,36,.28);border-radius:20px;padding:22px 22px 18px;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(120,53,15,.35),rgba(30,41,59,.55));
 }
-.mg-cpp-wrap{max-width:980px;margin:0 auto;padding:24px 18px 8px}
-.mg-cpp-hero{
-  position:relative;overflow:hidden;padding:clamp(22px,4vw,40px);
-  border:1px solid #1e3a5f;border-radius:24px;
-  background:linear-gradient(125deg,#0f172a 0%,#0c4a6e44 55%,#1e1b4b55 100%);
-  margin-bottom:18px;
-}
-.mg-cpp-hero:after{
-  content:"C++";position:absolute;right:6%;bottom:-20px;
-  font:800 clamp(48px,10vw,96px)/1 ui-monospace,Menlo,monospace;color:#ffffff08;pointer-events:none;
-}
-.mg-cpp-kicker{color:#7dd3fc;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.mg-cpp-hero h1{margin:8px 0;font-size:clamp(26px,4.5vw,40px)}
-.mg-cpp-hero p{margin:0;color:#94a3b8;max-width:720px;line-height:1.5;font-size:14px}
-.mg-cpp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
-.mg-cpp-tabs button{
+.mg-cz-kicker{color:#fbbf24;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.mg-cz-hero h1{margin:6px 0 6px;font-size:clamp(24px,4.2vw,36px)}
+.mg-cz-hero p{margin:0;color:#cbd5e1;max-width:720px;line-height:1.55;font-size:14px}
+.mg-cz-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.mg-cz-bar button{
   border:1px solid #334155;background:#1e293b;color:#e2e8f0;border-radius:999px;
-  padding:8px 14px;font-weight:700;cursor:pointer;
+  padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;
 }
-.mg-cpp-tabs button.active{background:linear-gradient(90deg,#0284c7,#4263eb);border-color:transparent;color:#fff}
-.mg-cpp-card{
-  background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin:0 0 12px;
+.mg-cz-bar button.active{background:linear-gradient(90deg,#d97706,#b45309);border-color:transparent;color:#fff}
+.mg-cz-bar .grow{flex:1}
+.mg-cz-prog{font-size:12px;color:#94a3b8}
+.mg-cz-ch{
+  border:1px solid var(--line,#334155);border-radius:16px;margin:10px 0;padding:0 18px;
+  background:var(--card,#0f172a);
 }
-.mg-cpp-card h3{margin:0 0 8px;color:#f1f5f9;font-size:17px}
-.mg-cpp-card h4{margin:12px 0 6px;color:#cbd5e1;font-size:15px}
-.mg-cpp-card p,.mg-cpp-card li{color:#94a3b8;font-size:14px;line-height:1.55}
-.mg-cpp-card ul,.mg-cpp-card ol{margin:8px 0;padding-left:20px}
-.mg-cpp-code{
-  margin:10px 0;padding:12px 14px;border-radius:12px;background:#020617;
-  border:1px solid #1e293b;color:#7dd3fc;font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-size:13px;line-height:1.45;overflow-x:auto;white-space:pre;
+.mg-cz-ch[open]{box-shadow:0 8px 26px rgba(217,119,6,.14)}
+.mg-cz-ch summary{cursor:pointer;font-weight:800;padding:15px 0;font-size:16px}
+.mg-cz-ch summary .mg-cz-done{color:#4ade80;margin-left:8px;font-size:13px;font-weight:700}
+.mg-cz-ch h4{margin:18px 0 6px;color:#fbbf24;font-size:14px;letter-spacing:.02em}
+.mg-cz-ch p,.mg-cz-ch li{line-height:1.7;font-size:14px}
+.mg-cz-ch ul,.mg-cz-ch ol{margin:6px 0 6px;padding-left:22px}
+.mg-cz-f{
+  margin:8px 0;padding:10px 14px;border-radius:12px;background:rgba(217,119,6,.10);
+  border:1px solid rgba(251,191,36,.25);font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-x:auto;
 }
-.mg-cpp-task{
-  background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px;
+.mg-cz-ex{
+  margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(56,189,248,.07);
+  border:1px solid rgba(56,189,248,.25);
 }
-.mg-cpp-task h3{margin:0 0 6px;font-size:16px;color:#f8fafc}
-.mg-cpp-task .prompt{color:#94a3b8;font-size:14px;margin:0 0 10px;line-height:1.5}
-.mg-cpp-editor{
-  width:100%;min-height:180px;border-radius:12px;border:1px solid #334155;
-  background:#020617;color:#e2e8f0;font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-size:13px;line-height:1.45;padding:12px;resize:vertical;box-sizing:border-box;
+.mg-cz-ex b.t{color:#7dd3fc}
+.mg-cz-warn{
+  margin:10px 0;padding:10px 14px;border-radius:12px;background:rgba(239,68,68,.08);
+  border:1px solid rgba(239,68,68,.35);
 }
-.mg-cpp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.mg-cpp-actions button{
-  border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;color:#fff;
-  background:linear-gradient(90deg,#0284c7,#4263eb);
-}
-.mg-cpp-actions button.secondary{background:#1e293b;border:1px solid #334155}
-.mg-cpp-actions button.hintbtn{background:#422006;border:1px solid #b45309;color:#fdba74}
-.mg-cpp-feedback{
-  margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;display:none;
-}
-.mg-cpp-feedback.ok{display:block;background:#052e16;border:1px solid #16a34a;color:#86efac}
-.mg-cpp-feedback.bad{display:block;background:#450a0a;border:1px solid #dc2626;color:#fca5a5}
-.mg-cpp-feedback.info{display:block;background:#0c4a6e;border:1px solid #0284c7;color:#7dd3fc}
-.mg-cpp-hintbox{
-  display:none;margin-top:8px;padding:10px 12px;border-radius:10px;
-  background:#1c1917;border:1px dashed #b45309;color:#fdba74;font-size:13px;line-height:1.45;
-  font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;
-}
-.mg-cpp-hintbox.show{display:block}
-.mg-cpp-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#1e293b;color:#7dd3fc;margin-right:6px}
+.mg-cz-warn b.t{color:#fca5a5}
+.mg-cz-chk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
+.mg-cz-chk .q{flex-basis:100%;font-size:14px}
+.mg-cz-chk input{flex:1;min-width:130px}
+.mg-cz-fb{font-size:13px;font-weight:700}
+.mg-cz-fb.ok{color:#4ade80}.mg-cz-fb.bad{color:#f87171}
 </style>
-<script id="mg-cpp-section-v1">
+<script id="mg-chumaz-v1">
 (function(){
-  'use strict';
-  if (window.__mgCppSectionV1) return;
-  window.__mgCppSectionV1 = true;
+  if (window.__mgChumazV1) return;
+  window.__mgChumazV1 = true;
 
-  function ok(msg){ return { ok: true, msg: msg }; }
-  function fail(msg){ return { ok: false, msg: msg }; }
-  function has(code, re){ return re.test(code); }
-  function need(code, re, msg){ if (!has(code, re)) return fail(msg); return null; }
+  var MODE_TITLE = 'Режим чумазой';
 
-  const THEORY = [
-    { id:'intro', title:'С нуля', html: `
-<div class="mg-cpp-card"><h3>С чего начать</h3>
-<p>Программа на C++ — это текст из команд. Компьютер выполняет их сверху вниз. Почти каждая учебная программа выглядит так:</p>
-<div class="mg-cpp-code">#include &lt;iostream&gt;
-using namespace std;
+  // ---------- маленькие помощники для вёрстки ----------
+  function F(x){ return '<div class="mg-cz-f">'+x+'</div>'; }
+  function EX(title, body){ return '<div class="mg-cz-ex"><b class="t">Пример. '+title+'</b><br>'+body+'</div>'; }
+  function WARN(body){ return '<div class="mg-cz-warn"><b class="t">Ловушка.</b> '+body+'</div>'; }
+  var chkSeq = 0;
+  function CHK(q, a){
+    chkSeq++;
+    return '<div class="mg-cz-chk" data-a="'+String(a).replace(/"/g,'&quot;')+'">'
+      + '<div class="q"><b>Проверь себя:</b> '+q+'</div>'
+      + '<input type="text" placeholder="Твой ответ" autocomplete="off">'
+      + '<button type="button" class="secondary" data-czcheck="1">Проверить</button>'
+      + '<span class="mg-cz-fb"></span></div>';
+  }
+  function H(t){ return '<h4>'+t+'</h4>'; }
 
-int main() {
-    // здесь команды
-    return 0;
-}</div>
-<p><b>#include &lt;iostream&gt;</b> — подключаем ввод/вывод.<br>
-<b>int main()</b> — «главная» функция: выполнение начинается отсюда.<br>
-<b>return 0;</b> — нормальное завершение программы.</p>
-<h4>Вывод</h4>
-<div class="mg-cpp-code">cout &lt;&lt; "Текст";
-cout &lt;&lt; 5 + 3;
-cout &lt;&lt; "Сумма = " &lt;&lt; 5 + 3 &lt;&lt; endl;</div>
-<p><code>endl</code> — новая строка. Операторы <code>&lt;&lt;</code> можно «цепочкой».</p>
-</div>` },
-    { id:'vars', title:'Переменные', html: `
-<div class="mg-cpp-card"><h3>Переменные и типы</h3>
-<p>Переменная — имя для значения в памяти. Сначала <b>тип</b>, потом имя:</p>
-<div class="mg-cpp-code">int n = 10;          // целое
-double x = 3.5;      // дробное
-char c = 'A';        // символ
-bool flag = true;    // логическое
-string s = "hi";     // строка (нужен #include &lt;string&gt;)</div>
-<h4>Зачем тип?</h4>
-<p>От типа зависит, сколько памяти займёт значение и какие операции разрешены. <code>int / int</code> — целочисленное деление (7/2 = 3). Для дроби используй <code>double</code>.</p>
-<h4>Ввод</h4>
-<div class="mg-cpp-code">int a, b;
-cin &gt;&gt; a &gt;&gt; b;</div>
-</div>` },
-    { id:'if', title:'if', html: `
-<div class="mg-cpp-card"><h3>Условный оператор if</h3>
-<p>Иногда команду нужно выполнить <b>только если</b> условие истинно.</p>
-<div class="mg-cpp-code">if (условие) {
-    // если условие true
-} else {
-    // иначе
-}</div>
-<h4>Сравнения</h4>
-<div class="mg-cpp-code">==  равно          !=  не равно
-&lt;   меньше         &gt;   больше
-&lt;=  ≤              &gt;=  ≥</div>
-<div class="mg-cpp-code">int x;
-cin &gt;&gt; x;
-if (x &gt; 0) {
-    cout &lt;&lt; "положительное";
-} else if (x &lt; 0) {
-    cout &lt;&lt; "отрицательное";
-} else {
-    cout &lt;&lt; "ноль";
-}</div>
-<h4>Логика</h4>
-<div class="mg-cpp-code">&amp;&amp;  и (оба true)
-||  или (хотя бы одно true)
-!   не</div>
-<p>Пример: <code>if (x &gt;= 1 &amp;&amp; x &lt;= 10)</code> — число от 1 до 10.</p>
-<p><b>Частая ошибка:</b> написать <code>if (x = 5)</code> вместо <code>if (x == 5)</code>. Одно «равно» — присваивание, два — сравнение.</p>
-</div>` },
-    { id:'while', title:'while', html: `
-<div class="mg-cpp-card"><h3>Цикл while</h3>
-<p>Пока условие истинно — повторяй блок:</p>
-<div class="mg-cpp-code">while (условие) {
-    // тело цикла
-}</div>
-<div class="mg-cpp-code">int i = 1;
-while (i &lt;= 5) {
-    cout &lt;&lt; i &lt;&lt; " ";
-    i++;
-}
-// 1 2 3 4 5</div>
-<h4>Важно</h4>
-<ul>
-<li>Внутри цикла условие должно <b>когда-нибудь стать false</b>, иначе бесконечный цикл.</li>
-<li>Счётчик (<code>i++</code>) обычно меняют в теле.</li>
-<li><code>while</code> удобен, когда число повторений заранее неизвестно (читать, пока не ноль).</li>
-</ul>
-<div class="mg-cpp-code">int x;
-cin &gt;&gt; x;
-while (x != 0) {
-    cout &lt;&lt; x * x &lt;&lt; endl;
-    cin &gt;&gt; x;
-}</div>
-</div>` },
-    { id:'for', title:'for', html: `
-<div class="mg-cpp-card"><h3>Цикл for</h3>
-<p>Когда число повторений известно, удобнее <code>for</code>:</p>
-<div class="mg-cpp-code">for (инициализация; условие; шаг) {
-    // тело
-}</div>
-<div class="mg-cpp-code">for (int i = 1; i &lt;= 10; i++) {
-    cout &lt;&lt; i &lt;&lt; " ";
-}</div>
-<p>Это значит: начни с <code>i = 1</code>; пока <code>i &lt;= 10</code>; после каждого круга <code>i++</code>.</p>
-<h4>Типовые приёмы</h4>
-<div class="mg-cpp-code">// сумма 1..n
-int n, s = 0;
-cin &gt;&gt; n;
-for (int i = 1; i &lt;= n; i++) s += i;
-cout &lt;&lt; s;</div>
-<div class="mg-cpp-code">// факториал n!
-long long f = 1;
-for (int i = 2; i &lt;= n; i++) f *= i;</div>
-<p><code>break</code> — выйти из цикла сразу. <code>continue</code> — перейти к следующей итерации.</p>
-</div>` },
-    { id:'arr', title:'Массивы', html: `
-<div class="mg-cpp-card"><h3>Одномерные массивы</h3>
-<p>Массив — несколько значений одного типа под одним именем. Индексы с <b>0</b>.</p>
-<div class="mg-cpp-code">int a[5];           // 5 элементов: a[0]..a[4]
-int b[5] = {1,2,3,4,5};
-cin &gt;&gt; a[0];</div>
-<div class="mg-cpp-code">int n;
-cin &gt;&gt; n;
-int a[1000];
-for (int i = 0; i &lt; n; i++) cin &gt;&gt; a[i];
-
-int mx = a[0];
-for (int i = 1; i &lt; n; i++)
-    if (a[i] &gt; mx) mx = a[i];
-cout &lt;&lt; mx;</div>
-<h4>Олимпиадные идеи</h4>
-<ul>
-<li>Найти минимум / максимум / сумму за один проход.</li>
-<li>Подсчёт: сколько элементов равны x.</li>
-<li>Два указателя, префикс-суммы (позже).</li>
-</ul>
-<p>Размер массива в учебной задаче часто фиксируют с запасом: <code>int a[100100];</code></p>
-</div>` },
-    { id:'arr2', title:'2D массивы', html: `
-<div class="mg-cpp-card"><h3>Двумерные массивы</h3>
-<p>Таблица: строки и столбцы. <code>a[i][j]</code> — строка i, столбец j.</p>
-<div class="mg-cpp-code">int a[3][4]; // 3 строки, 4 столбца
-int b[2][2] = {{1,2},{3,4}};</div>
-<div class="mg-cpp-code">int n, m;
-cin &gt;&gt; n &gt;&gt; m;
-int a[100][100];
-for (int i = 0; i &lt; n; i++)
-    for (int j = 0; j &lt; m; j++)
-        cin &gt;&gt; a[i][j];</div>
-<h4>Примеры</h4>
-<ul>
-<li>Сумма всех элементов матрицы</li>
-<li>Сумма строки / столбца</li>
-<li>Главная диагональ: <code>a[i][i]</code></li>
-<li>Поиск максимума в таблице</li>
-</ul>
-<div class="mg-cpp-code">int sum = 0;
-for (int i = 0; i &lt; n; i++)
-    for (int j = 0; j &lt; m; j++)
-        sum += a[i][j];</div>
-</div>` },
-    { id:'str', title:'Строки', html: `
-<div class="mg-cpp-card"><h3>Строки string</h3>
-<div class="mg-cpp-code">#include &lt;string&gt;
-string s = "abc";
-cout &lt;&lt; s.size();   // длина
-cout &lt;&lt; s[0];      // 'a' — тоже с нуля
-s += "de";          // "abcde"</div>
-<div class="mg-cpp-code">string t;
-cin &gt;&gt; t;          // читает до пробела
-// getline(cin, t); — целая строка с пробелами</div>
-<h4>Полезные приёмы</h4>
-<ul>
-<li>Перебор символов: <code>for (int i = 0; i &lt; (int)s.size(); i++)</code></li>
-<li>Цифра из символа: <code>s[i] - '0'</code></li>
-<li>Проверка буквы: <code>s[i] &gt;= 'a' &amp;&amp; s[i] &lt;= 'z'</code></li>
-<li>Развернуть строку, посчитать гласные, сравнить с палиндромом</li>
-</ul>
-<div class="mg-cpp-code">// палиндром?
-string s; cin &gt;&gt; s;
-bool ok = true;
-for (int i = 0; i &lt; (int)s.size()/2; i++)
-    if (s[i] != s[s.size()-1-i]) ok = false;
-cout &lt;&lt; (ok ? "YES" : "NO");</div>
-</div>` }
+  // ---------- 7 класс ----------
+  var T7 = [
+  {id:'7-1', title:'1. Дроби', html:
+    H('Что это такое')+
+    '<p>Дробь a/b показывает, что целое разделили на b равных частей и взяли a из них. Число a — <b>числитель</b>, b — <b>знаменатель</b>, и b никогда не равно нулю.</p>'+
+    H('Основное свойство дроби')+
+    '<p>Если числитель и знаменатель умножить или разделить на одно и то же число (не ноль), дробь не изменится. На этом держится и сокращение, и приведение к общему знаменателю.</p>'+
+    F('a/b = (a·k)/(b·k) = (a:k)/(b:k)')+
+    H('Четыре действия')+
+    '<ul><li><b>Сложение и вычитание:</b> сначала общий знаменатель, потом действия с числителями.</li>'+
+    '<li><b>Умножение:</b> числитель на числитель, знаменатель на знаменатель.</li>'+
+    '<li><b>Деление:</b> умножь на перевёрнутую вторую дробь.</li></ul>'+
+    F('a/b + c/d = (ad + bc)/(bd)<br>a/b · c/d = (ac)/(bd)<br>a/b : c/d = (ad)/(bc)')+
+    EX('сложение', '1/2 + 1/3. Общий знаменатель 6: 1/2 = 3/6, 1/3 = 2/6. Складываем числители: 3/6 + 2/6 = <b>5/6</b>.')+
+    EX('деление', '3/4 : 3/8 = 3/4 · 8/3. Сократим тройки: 1/4 · 8/1 = 8/4 = <b>2</b>.')+
+    H('Смешанные числа')+
+    '<p>Чтобы считать, переводи смешанное число в неправильную дробь: 2 1/3 = (2·3+1)/3 = 7/3. Ответ при желании переводи обратно: целая часть — это частное, остаток — числитель.</p>'+
+    WARN('Знаменатели при сложении <b>не складывают</b>: 1/2 + 1/3 ≠ 2/5. И сокращать можно только множители, а не слагаемые: (2+3)/(2+5) нельзя «сократить» на 2.')+
+    CHK('Вычисли 1/2 + 1/3 (ответ дробью, например 5/6)', '5/6')+
+    CHK('Вычисли 2/3 : 4/9 (ответ числом или дробью)', '3/2')
+  },
+  {id:'7-2', title:'2. Проценты', html:
+    H('Определение')+
+    '<p>Один процент — это одна сотая часть: 1% = 0,01. Поэтому p% — это число p/100.</p>'+
+    H('Три базовых типа задач')+
+    '<ol><li><b>Найти часть от числа:</b> a · p/100.</li>'+
+    '<li><b>Найти число по его части:</b> если p% числа равны b, то число равно b : p · 100.</li>'+
+    '<li><b>Сколько процентов одно число составляет от другого:</b> (часть : целое) · 100%.</li></ol>'+
+    F('p% от a = a · p / 100')+
+    EX('часть от числа', '15% от 200 = 200 · 15 / 100 = <b>30</b>.')+
+    EX('число по части', '30 — это 12% числа. Число = 30 : 12 · 100 = <b>250</b>.')+
+    H('Множители роста и скидки')+
+    '<p>Увеличить на p% — значит умножить на (1 + p/100). Уменьшить на p% — умножить на (1 − p/100). Так цепочки процентов считаются одним умножением.</p>'+
+    F('+20% → ·1,2 &nbsp;&nbsp; −20% → ·0,8 &nbsp;&nbsp; +5% → ·1,05')+
+    EX('цепочка', 'Число увеличили на 20%, потом уменьшили на 20%. Итог: x · 1,2 · 0,8 = 0,96x — то есть стало <b>меньше на 4%</b>, а не равно исходному.')+
+    WARN('Проценты подряд <b>не складываются и не вычитаются</b>: каждый следующий процент берётся уже от нового числа.')+
+    CHK('Сколько будет 15% от 200?', '30')+
+    CHK('Цену подняли на 50%, получилось 90. Какой была цена?', '60')
+  },
+  {id:'7-3', title:'3. Степени', html:
+    H('Определение')+
+    '<p>aⁿ — это произведение n одинаковых множителей a. Число a — основание, n — показатель.</p>'+
+    H('Свойства (для одинаковых оснований)')+
+    F('aᵐ · aⁿ = aᵐ⁺ⁿ<br>aᵐ : aⁿ = aᵐ⁻ⁿ<br>(aᵐ)ⁿ = aᵐⁿ<br>(ab)ⁿ = aⁿ·bⁿ<br>(a/b)ⁿ = aⁿ/bⁿ')+
+    '<p>Нулевая степень: a⁰ = 1 при a ≠ 0. Отрицательная: a⁻ⁿ = 1/aⁿ.</p>'+
+    EX('свойства', '2³ · 2² = 2⁵ = 32; &nbsp; (3²)³ = 3⁶ = 729; &nbsp; 10⁵ : 10³ = 10² = 100.')+
+    H('Знак результата')+
+    '<ul><li>Чётная степень отрицательного числа положительна: (−2)⁴ = 16.</li><li>Нечётная — отрицательна: (−2)³ = −8.</li></ul>'+
+    WARN('(−2)² = 4, но −2² = −4: во втором случае возводится в степень только двойка, минус остаётся снаружи. Ещё: 2³ · 3² нельзя объединить в 6⁵ — основания разные.')+
+    H('Последняя цифра степени')+
+    '<p>Последние цифры степеней повторяются циклом. У 7: 7, 9, 3, 1, затем снова 7… Период 4. Значит 7¹⁰⁰ оканчивается как 7⁴ — то есть на <b>1</b>.</p>'+
+    CHK('Чему равно 2³ · 2²?', '32')+
+    CHK('Какой цифрой оканчивается 3¹⁰¹?', '3')
+  },
+  {id:'7-4', title:'4. Линейные уравнения', html:
+    H('Идея')+
+    '<p>Уравнение — это весы. Любое действие допустимо, если делать его с обеими чашами: прибавить, вычесть, умножить или разделить на число, не равное нулю.</p>'+
+    H('Алгоритм')+
+    '<ol><li>Раскрой скобки.</li><li>Перенеси слагаемые с x влево, числа вправо (знак меняется).</li><li>Приведи подобные.</li><li>Раздели на коэффициент при x.</li><li>Сделай проверку подстановкой.</li></ol>'+
+    EX('пошагово', '3x + 5 = 20 → 3x = 15 → x = <b>5</b>. Проверка: 3·5 + 5 = 20 ✓.')+
+    EX('со скобками', '2(x − 3) = x + 4 → 2x − 6 = x + 4 → 2x − x = 4 + 6 → x = <b>10</b>.')+
+    H('Особые случаи')+
+    '<ul><li>Получилось 0 = 5 — решений нет.</li><li>Получилось 0 = 0 — подходит любое число.</li></ul>'+
+    H('Текстовые задачи')+
+    '<p>Выбери неизвестное за x, выпиши в виде выражений всё, что про него сказано, и найди два способа записать одну и ту же величину — это и есть уравнение.</p>'+
+    WARN('Деля обе части на выражение с x, можно потерять корень. Лучше переносить всё в одну сторону и раскладывать на множители.')+
+    CHK('Реши 4x − 7 = 13', '5')+
+    CHK('Реши 5(x − 1) = 2x + 7', '4')
+  },
+  {id:'7-5', title:'5. Формулы сокращённого умножения', html:
+    H('Главные формулы')+
+    F('(a + b)² = a² + 2ab + b²<br>(a − b)² = a² − 2ab + b²<br>a² − b² = (a − b)(a + b)')+
+    '<p>Удобно помнить картинкой: квадрат со стороной (a+b) состоит из квадрата a², квадрата b² и двух прямоугольников ab. Отсюда и удвоенное произведение.</p>'+
+    H('Куда они применяются')+
+    '<ul><li>Устный счёт: 99 · 101 = (100−1)(100+1) = 10000 − 1 = 9999.</li><li>Разложение на множители: x² − 25 = (x − 5)(x + 5).</li><li>Сокращение дробей и упрощение выражений.</li><li>Полный квадрат: x² + 6x + 9 = (x + 3)².</li></ul>'+
+    EX('устно', '51 · 49 = (50+1)(50−1) = 2500 − 1 = <b>2499</b>.')+
+    EX('квадрат числа', '102² = (100+2)² = 10000 + 400 + 4 = <b>10404</b>.')+
+    WARN('(a + b)² ≠ a² + b²: средний член 2ab пропускать нельзя. Проверка: (1+2)² = 9, а 1² + 2² = 5.')+
+    CHK('Вычисли 51 · 49', '2499')+
+    CHK('Вычисли 98²', '9604')
+  },
+  {id:'7-6', title:'6. Делимость и остатки', html:
+    H('Деление с остатком')+
+    F('a = b·q + r, &nbsp; 0 ≤ r < b')+
+    '<p>Остаток всегда меньше делителя. Число делится на b ровно тогда, когда остаток равен нулю.</p>'+
+    H('Признаки делимости')+
+    '<ul><li>На 2 — последняя цифра чётная; на 5 — оканчивается на 0 или 5; на 10 — на 0.</li>'+
+    '<li>На 3 и на 9 — сумма цифр делится на 3 (на 9).</li>'+
+    '<li>На 4 — две последние цифры образуют число, делящееся на 4.</li>'+
+    '<li>На 11 — разность суммы цифр на нечётных местах и суммы на чётных делится на 11.</li></ul>'+
+    H('Арифметика остатков')+
+    '<p>Остатки можно складывать и умножать вместо самих чисел. Это сильно упрощает задачи про огромные числа.</p>'+
+    EX('остатки', 'Остаток 17 · 23 при делении на 5: 17 даёт 2, 23 даёт 3, 2·3 = 6, а 6 даёт 1. Ответ <b>1</b> (проверка: 391 = 5·78 + 1).')+
+    H('НОД и НОК')+
+    '<p>НОД — наибольшее число, на которое делятся оба. НОК — наименьшее, которое делится на оба. Связь: НОД(a,b) · НОК(a,b) = a · b.</p>'+
+    EX('НОД и НОК', 'Для 12 и 18: НОД = 6, НОК = 12·18/6 = <b>36</b>.')+
+    WARN('Из «делится на 2 и на 4» не следует «делится на 8». Нужны взаимно простые делители: на 12 делится то, что делится на 3 и на 4 (а не на 2 и на 6).')+
+    CHK('Остаток от деления 100 на 7?', '2')+
+    CHK('НОК(12, 18)?', '36')
+  },
+  {id:'7-7', title:'7. Линейная функция y = kx + b', html:
+    H('Что показывают числа')+
+    '<ul><li><b>b</b> — где график пересекает ось y (при x = 0 получаем y = b).</li><li><b>k</b> — наклон: на сколько меняется y, когда x растёт на 1.</li></ul>'+
+    F('k = (y₂ − y₁)/(x₂ − x₁)')+
+    '<p>При k &gt; 0 функция возрастает, при k &lt; 0 убывает, при k = 0 график — горизонтальная прямая.</p>'+
+    H('Как построить прямую')+
+    '<p>Достаточно двух точек. Удобно взять x = 0 и ещё одно значение, например x = 1 или нуль функции.</p>'+
+    H('Взаимное расположение')+
+    '<ul><li>Параллельны, если k равны, а b разные.</li><li>Совпадают, если равны и k, и b.</li><li>Пересекаются, если k разные; точку пересечения находят из уравнения k₁x + b₁ = k₂x + b₂.</li></ul>'+
+    EX('прямая по двум точкам', 'Через (1; 5) и (3; 9): k = (9−5)/(3−1) = 2. Подставим точку: 5 = 2·1 + b, значит b = 3. Прямая <b>y = 2x + 3</b>.')+
+    WARN('Не путай: k — это отношение приращений, а не «первая точка». И точка принадлежит графику, только если её координаты <b>обращают равенство в верное</b>.')+
+    CHK('y = 2x + 3. Найди y при x = 4', '11')+
+    CHK('Прямая проходит через (0; 1) и (2; 7). Чему равно k?', '3')
+  },
+  {id:'7-8', title:'8. Комбинаторика', html:
+    H('Правило суммы и произведения')+
+    '<ul><li>Если выбор делается «или это, или то» (взаимоисключающие варианты) — <b>складываем</b>.</li><li>Если выбор делается «и это, и то» (шаги один за другим) — <b>умножаем</b>.</li></ul>'+
+    EX('произведение', '3 футболки и 4 пары шорт дают 3·4 = <b>12</b> комплектов.')+
+    H('Перестановки')+
+    '<p>n разных предметов можно расставить в ряд n! способами, где n! = 1·2·…·n. При этом 0! = 1.</p>'+
+    F('P(n) = n! &nbsp;&nbsp; 4! = 24, &nbsp; 5! = 120, &nbsp; 6! = 720')+
+    H('Сочетания')+
+    '<p>Если порядок не важен, а нужно выбрать k из n:</p>'+
+    F('C(n,k) = n! / (k!·(n−k)!) &nbsp;&nbsp; C(5,2) = 10')+
+    EX('сочетания', 'Сколькими способами выбрать 2 дежурных из 6? C(6,2) = 6·5/2 = <b>15</b>.')+
+    H('Повторяющиеся буквы')+
+    '<p>Если в слове есть одинаковые буквы, делим n! на факториалы количеств повторов: слово «ЛОЛА» — 4!/2! = 12 перестановок.</p>'+
+    WARN('Главный вопрос: <b>важен ли порядок</b>? Выбор старосты и его заместителя — порядок важен (6·5). Выбор двух дежурных — нет (делим на 2).')+
+    CHK('Сколькими способами посадить 4 человек в ряд?', '24')+
+    CHK('Сколько существует способов выбрать 2 из 5? (C(5,2))', '10')
+  },
+  {id:'7-9', title:'9. Принцип Дирихле', html:
+    H('Формулировка')+
+    '<p>Если в n клеток посадили больше n кроликов, то в какой-то клетке окажется хотя бы два. Обобщение: если кроликов больше, чем k·n, то в какой-то клетке их хотя бы k + 1.</p>'+
+    H('Как решать')+
+    '<ol><li>Реши, <b>кто кролики</b> (объекты, о которых говорится).</li><li>Придумай, <b>что клетки</b> — признак, по которому их можно разложить.</li><li>Посчитай, сколько нужно кроликов, чтобы гарантированно получить нужное.</li></ol>'+
+    '<p>Чаще всего клетки — это остатки при делении, цвета, месяцы, последние цифры, пары чисел.</p>'+
+    EX('месяцы', 'В классе 13 человек. Месяцев 12 — значит, у двоих день рождения в одном месяце. Для гарантии нужно <b>13</b> человек.')+
+    EX('носки', 'В ящике носки двух цветов. Чтобы точно вытащить пару, нужно взять <b>3</b> носка (клеток 2 цвета, кроликов 3).')+
+    WARN('Принцип говорит о «хотя бы», а не о «ровно». Для худшего случая считай по схеме «максимум без успеха плюс один».')+
+    CHK('Сколько людей нужно, чтобы у двоих точно совпал месяц рождения?', '13')+
+    CHK('Сколько карт надо взять из колоды, чтобы точно были две одной масти (4 масти)?', '5')
+  },
+  {id:'7-10', title:'10. Геометрия', html:
+    H('Углы')+
+    '<ul><li>Смежные углы дают в сумме 180°.</li><li>Вертикальные углы равны.</li><li>При параллельных прямых и секущей накрест лежащие и соответственные углы равны, а односторонние в сумме дают 180°.</li></ul>'+
+    H('Треугольник')+
+    F('сумма углов = 180°<br>внешний угол = сумма двух внутренних, не смежных с ним')+
+    '<ul><li>Равнобедренный: углы при основании равны.</li><li>Против большей стороны лежит больший угол.</li><li>Неравенство треугольника: каждая сторона меньше суммы двух других.</li></ul>'+
+    H('Признаки равенства')+
+    '<ol><li>По двум сторонам и углу между ними.</li><li>По стороне и двум прилежащим углам.</li><li>По трём сторонам.</li></ol>'+
+    H('Площади')+
+    F('S(треугольник) = (a·h)/2<br>S(прямоугольник) = a·b<br>S(параллелограмм) = a·h<br>S(трапеция) = (a+b)/2 · h')+
+    EX('угол', 'Два угла треугольника 50° и 60°. Третий равен 180 − 50 − 60 = <b>70°</b>.')+
+    WARN('Высота — это перпендикуляр к стороне (может лежать вне треугольника). Не бери вместо неё боковую сторону.')+
+    CHK('Два угла треугольника 50° и 60°. Найди третий (только число)', '70')+
+    CHK('Площадь треугольника с основанием 10 и высотой 7?', '35')
+  }
   ];
 
-  const STARTER = `#include <iostream>
-using namespace std;
-
-int main() {
-    
-    return 0;
-}`;
-
-  const TASKS = [
-    // if
-    {id:'c_if1', topic:'if', title:'Знак числа', level:'База',
-      prompt:'Дано целое n. Выведи Positive, Negative или Zero.',
-      starter: STARTER, hints:['if (n > 0) ... else if (n < 0) ... else ...','cout << "Positive";'],
-      check:(c)=>{
-        if (!has(c,/if\s*\(/)) return fail('Нужен if');
-        if (!has(c,/Positive/)||!has(c,/Negative/)||!has(c,/Zero/)) return fail('Выведи слова Positive / Negative / Zero');
-        return ok('Условие на знак числа есть.');
-      }},
-    {id:'c_if2', topic:'if', title:'Максимум из двух', level:'База',
-      prompt:'Даны a и b. Выведи большее. Если равны — выведи любое.',
-      starter: STARTER, hints:['cin >> a >> b;','if (a > b) cout << a; else cout << b;'],
-      check:(c)=>{
-        if (!has(c,/cin\s*>>/)) return fail('Нужен ввод cin');
-        if (!has(c,/if\s*\(/)) return fail('Нужен if для сравнения');
-        if (!has(c,/cout\s*<</)) return fail('Нужен cout');
-        return ok('Сравнение через if найдено.');
-      }},
-    {id:'c_if3', topic:'if', title:'Високосный год', level:'Олимп',
-      prompt:'Год y високосный, если делится на 400, или делится на 4 но не на 100. Выведи YES/NO.',
-      starter: STARTER, hints:['y % 400 == 0','y % 4 == 0 && y % 100 != 0','if (A || B) cout << "YES"'],
-      check:(c)=>{
-        if (!has(c,/%\s*4/)||!has(c,/%/)) return fail('Нужна проверка делимости через %');
-        if (!has(c,/if\s*\(/)) return fail('Нужен if');
-        if (!has(c,/YES/)||!has(c,/NO/)) return fail('Выведи YES или NO');
-        return ok('Логика високосного года намечена.');
-      }},
-    {id:'c_if4', topic:'if', title:'Три числа по возрастанию', level:'Олимп',
-      prompt:'Даны 3 различных числа. Выведи их в порядке возрастания (можно несколькими if/swap).',
-      starter: STARTER, hints:['Можно три раза сравнить пары','if (a > b) swap(a,b); — нужен #include <algorithm> или вручную через tmp'],
-      check:(c)=>{
-        if (!has(c,/if\s*\(/)) return fail('Нужны условия if');
-        if (!has(c,/cin\s*>>/)) return fail('Нужен ввод трёх чисел');
-        return ok('Сортировка тройки через условия — ок.');
-      }},
-    // while
-    {id:'c_w1', topic:'while', title:'От 1 до n', level:'База',
-      prompt:'Дано n. Выведи числа 1..n через пробел, используя while.',
-      starter: STARTER, hints:['int i = 1; while (i <= n) { cout << i << " "; i++; }'],
-      check:(c)=>{
-        if (!has(c,/while\s*\(/)) return fail('Нужен цикл while');
-        if (!has(c,/cout\s*<</)) return fail('Нужен вывод');
-        return ok('while для перечисления есть.');
-      }},
-    {id:'c_w2', topic:'while', title:'Сумма до нуля', level:'База',
-      prompt:'Читай числа, пока не встретится 0. Выведи сумму прочитанных (0 не включать).',
-      starter: STARTER, hints:['cin >> x; while (x != 0) { sum += x; cin >> x; }'],
-      check:(c)=>{
-        if (!has(c,/while\s*\(/)) return fail('Нужен while');
-        if (!has(c,/!=\s*0|==\s*0/)) return fail('Условие про ноль');
-        return ok('Схема «пока не ноль» верная.');
-      }},
-    {id:'c_w3', topic:'while', title:'Число цифр', level:'Олимп',
-      prompt:'Дано n > 0. Выведи количество цифр (while: n /= 10).',
-      starter: STARTER, hints:['int cnt = 0; while (n > 0) { cnt++; n /= 10; }'],
-      check:(c)=>{
-        if (!has(c,/while\s*\(/)) return fail('Нужен while');
-        if (!has(c,/\/\s*=\s*10|\/\s*10/)) return fail('Дели n на 10 в цикле');
-        return ok('Подсчёт цифр через деление на 10 — ок.');
-      }},
-    {id:'c_w4', topic:'while', title:'Степень двойки?', level:'Олимп',
-      prompt:'Дано n ≥ 1. YES если n — степень двойки (1,2,4,8,…), иначе NO. Идея: while делить на 2.',
-      starter: STARTER, hints:['while (n % 2 == 0) n /= 2;','потом if (n == 1) YES'],
-      check:(c)=>{
-        if (!has(c,/while\s*\(/)) return fail('Нужен while');
-        if (!has(c,/%\s*2/)) return fail('Проверяй чётность % 2');
-        if (!has(c,/YES/)||!has(c,/NO/)) return fail('YES/NO');
-        return ok('Проверка степени двойки намечена.');
-      }},
-    // for
-    {id:'c_f1', topic:'for', title:'Сумма 1..n', level:'База',
-      prompt:'Дано n. Выведи 1+2+…+n через for.',
-      starter: STARTER, hints:['long long s = 0; for (int i = 1; i <= n; i++) s += i;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/\+=|s\s*=\s*s\s*\+/)) return fail('Накапливай сумму');
-        return ok('Сумма через for есть.');
-      }},
-    {id:'c_f2', topic:'for', title:'Факториал', level:'База',
-      prompt:'Дано n (0≤n≤12). Выведи n!.',
-      starter: STARTER, hints:['long long f = 1; for (int i = 2; i <= n; i++) f *= i;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/\*=|\*\s*i/)) return fail('Умножай в цикле');
-        return ok('Факториал через цикл — ок.');
-      }},
-    {id:'c_f3', topic:'for', title:'Степень a^b', level:'Олимп',
-      prompt:'Даны a и b (b≥0). Выведи a^b через цикл (не pow).',
-      starter: STARTER, hints:['long long r = 1; for (int i = 0; i < b; i++) r *= a;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/\*=|\*\s*a/)) return fail('Умножай a в цикле');
-        return ok('Возведение в степень циклом — ок.');
-      }},
-    {id:'c_f4', topic:'for', title:'Количество делителей', level:'Олимп',
-      prompt:'Дано n. Сколько у него делителей? (for i=1..n if n%i==0 cnt++)',
-      starter: STARTER, hints:['Можно до i*i <= n для ускорения, но для учёбы хватит до n'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/%/)) return fail('Проверка делимости %');
-        return ok('Подсчёт делителей намечен.');
-      }},
-    {id:'c_f5', topic:'for', title:'Простое число', level:'Олимп',
-      prompt:'Дано n ≥ 2. YES если простое, иначе NO.',
-      starter: STARTER, hints:['bool p = true; for (int i = 2; i*i <= n; i++) if (n % i == 0) p = false;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/%/)) return fail('Нужен %');
-        if (!has(c,/YES/)||!has(c,/NO/)) return fail('YES/NO');
-        return ok('Проверка простоты намечена.');
-      }},
-    // arrays
-    {id:'c_a1', topic:'arr', title:'Сумма массива', level:'База',
-      prompt:'Сначала n, затем n чисел. Выведи сумму. Используй массив или сразу суммируй при вводе.',
-      starter: STARTER, hints:['for (int i = 0; i < n; i++) { cin >> x; s += x; }'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен цикл по элементам');
-        if (!has(c,/cin\s*>>/)) return fail('Нужен ввод');
-        return ok('Суммирование последовательности — ок.');
-      }},
-    {id:'c_a2', topic:'arr', title:'Максимум массива', level:'База',
-      prompt:'n и массив a[i]. Выведи максимум.',
-      starter: STARTER, hints:['int mx = a[0]; for (int i = 1; i < n; i++) if (a[i] > mx) mx = a[i];'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/if\s*\(/)) return fail('Сравнивай с текущим максимумом через if');
-        return ok('Поиск максимума намечен.');
-      }},
-    {id:'c_a3', topic:'arr', title:'Индекс минимума', level:'Олимп',
-      prompt:'n и массив. Выведи индекс (с 0) минимального элемента. Если несколько — любой.',
-      starter: STARTER, hints:['int idx = 0; for (int i = 1; i < n; i++) if (a[i] < a[idx]) idx = i;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/if\s*\(/)) return fail('Нужен if');
-        return ok('Индекс минимума — схема верная.');
-      }},
-    {id:'c_a4', topic:'arr', title:'Подсчёт равных x', level:'Олимп',
-      prompt:'n, массив, затем число x. Сколько элементов равны x?',
-      starter: STARTER, hints:['int cnt = 0; for (...) if (a[i] == x) cnt++;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/==/)) return fail('Сравнивай с x через ==');
-        return ok('Подсчёт вхождений — ок.');
-      }},
-    {id:'c_a5', topic:'arr', title:'Реверс массива', level:'Олимп',
-      prompt:'n и массив. Выведи элементы в обратном порядке.',
-      starter: STARTER, hints:['for (int i = n - 1; i >= 0; i--) cout << a[i] << " ";'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/n\s*-\s*1|i--|--i/)) return fail('Иди с конца массива');
-        return ok('Реверс через цикл с конца — ок.');
-      }},
-    // 2d
-    {id:'c_m1', topic:'arr2', title:'Сумма матрицы', level:'База',
-      prompt:'n m, затем матрица n×m. Выведи сумму всех элементов. Двойной for.',
-      starter: STARTER, hints:['for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) { cin >> a[i][j]; s += a[i][j]; }'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if ((c.match(/for\s*\(/g)||[]).length < 2) return fail('Нужен двойной цикл (строки и столбцы)');
-        return ok('Двойной обход матрицы есть.');
-      }},
-    {id:'c_m2', topic:'arr2', title:'Главная диагональ', level:'Олимп',
-      prompt:'Дана квадратная n×n. Выведи сумму a[i][i].',
-      starter: STARTER, hints:['for (int i = 0; i < n; i++) s += a[i][i];'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/\[\s*i\s*\]\s*\[\s*i\s*\]/)) return fail('Используй a[i][i]');
-        return ok('Главная диагональ — ок.');
-      }},
-    {id:'c_m3', topic:'arr2', title:'Максимум в таблице', level:'Олимп',
-      prompt:'n m и матрица. Выведи максимальный элемент.',
-      starter: STARTER, hints:['Вложи два for и обновляй mx'],
-      check:(c)=>{
-        if ((c.match(/for\s*\(/g)||[]).length < 2) return fail('Двойной for');
-        if (!has(c,/if\s*\(/)) return fail('Сравнивай через if');
-        return ok('Максимум в матрице намечен.');
-      }},
-    {id:'c_m4', topic:'arr2', title:'Сумма строки k', level:'Олимп',
-      prompt:'n m, матрица, затем номер строки k (0-based). Выведи сумму этой строки.',
-      starter: STARTER, hints:['for (int j = 0; j < m; j++) s += a[k][j];'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for по столбцам');
-        return ok('Сумма строки — схема есть.');
-      }},
-    // strings
-    {id:'c_s1', topic:'str', title:'Длина строки', level:'База',
-      prompt:'Дана строка s (без пробелов). Выведи s.size().',
-      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
-      hints:['string s; cin >> s; cout << s.size();'],
-      check:(c)=>{
-        if (!has(c,/#include\s*<string>/)) return fail('Подключи #include <string>');
-        if (!has(c,/string\s+/)) return fail('Объяви string');
-        if (!has(c,/\.size\s*\(|\.length\s*\(/)) return fail('Используй s.size()');
-        return ok('Длина строки — ок.');
-      }},
-    {id:'c_s2', topic:'str', title:'Подсчёт буквы a', level:'База',
-      prompt:'Строка s. Сколько раз встречается символ a (латинская)?',
-      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
-      hints:['for (int i = 0; i < (int)s.size(); i++) if (s[i] == \\'a\\') cnt++;'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for по символам');
-        if (!has(c,/==\s*'a'|==\s*"a"/)) return fail("Сравнивай с 'a'");
-        return ok('Подсчёт символа — ок.');
-      }},
-    {id:'c_s3', topic:'str', title:'Палиндром', level:'Олимп',
-      prompt:'Строка s. YES если читается одинаково слева направо и справа налево.',
-      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
-      hints:['Сравнивай s[i] и s[n-1-i]'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/YES/)||!has(c,/NO/)) return fail('YES/NO');
-        return ok('Проверка палиндрома намечена.');
-      }},
-    {id:'c_s4', topic:'str', title:'Цифры в строке', level:'Олимп',
-      prompt:'Строка из букв и цифр. Выведи сумму всех цифр в ней.',
-      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
-      hints:["if (s[i] >= '0' && s[i] <= '9') sum += s[i] - '0';"],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/'0'|>=\s*'0'/)) return fail('Проверяй цифры относительно \\'0\\'');
-        return ok('Сумма цифр строки — ок.');
-      }},
-    {id:'c_s5', topic:'str', title:'Слова наоборот (символы)', level:'Олимп',
-      prompt:'Дана строка без пробелов. Выведи её символы в обратном порядке.',
-      starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
-      hints:['for (int i = (int)s.size()-1; i >= 0; i--) cout << s[i];'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/i--|size\s*\(\s*\)\s*-/)) return fail('Иди с конца строки');
-        return ok('Реверс строки — ок.');
-      }},
-    // mixed olympiad
-    {id:'c_o1', topic:'for', title:'FizzBuzz упрощённый', level:'Олимп',
-      prompt:'Для i=1..n: если i делится на 15 — FizzBuzz, на 3 — Fizz, на 5 — Buzz, иначе число. Каждое с новой строки.',
-      starter: STARTER, hints:['Сначала проверяй % 15, потом % 3 и % 5'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/Fizz/)||!has(c,/Buzz/)) return fail('Нужны строки Fizz/Buzz');
-        return ok('FizzBuzz намечен.');
-      }},
-    {id:'c_o2', topic:'arr', title:'Второе максимальное', level:'Олимп',
-      prompt:'n ≥ 2, массив различных чисел. Выведи второй максимум.',
-      starter: STARTER, hints:['Храни mx1 и mx2, обновляй при обходе'],
-      check:(c)=>{
-        if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/if\s*\(/)) return fail('Нужен if');
-        return ok('Идея второго максимума есть.');
-      }},
-    {id:'c_o3', topic:'while', title:'НОД (Евклид)', level:'Олимп',
-      prompt:'Даны a,b > 0. Выведи НОД (алгоритм Евклида while).',
-      starter: STARTER, hints:['while (b != 0) { int t = a % b; a = b; b = t; } cout << a;'],
-      check:(c)=>{
-        if (!has(c,/while\s*\(/)) return fail('Нужен while');
-        if (!has(c,/%/)) return fail('Нужен % в алгоритме Евклида');
-        return ok('Алгоритм Евклида намечен.');
-      }}
+  // ---------- 8 класс ----------
+  var T8 = [
+  {id:'8-1', title:'1. Квадратные корни', html:
+    H('Определение')+
+    '<p>Арифметический квадратный корень из a ≥ 0 — это неотрицательное число, квадрат которого равен a. Под корнем не может стоять отрицательное число (в рамках школьного курса).</p>'+
+    F('√(ab) = √a · √b &nbsp;(a,b ≥ 0)<br>√(a/b) = √a / √b &nbsp;(b &gt; 0)<br>√(x²) = |x|')+
+    H('Вынос множителя и иррациональность в знаменателе')+
+    EX('вынос', '√72 = √(36·2) = <b>6√2</b>.')+
+    EX('избавляемся от корня в знаменателе', '1/√2 = √2/2. А 1/(√3 − 1) = (√3 + 1)/((√3−1)(√3+1)) = (√3 + 1)/2.')+
+    WARN('√(a + b) ≠ √a + √b. Пример: √(9+16) = 5, а √9 + √16 = 7. И √(x²) равно |x|, а не просто x.')+
+    CHK('Корень из 144?', '12')+
+    CHK('Упрости √50 (ответ вида a√b, например 3√2)', '5√2')
+  },
+  {id:'8-2', title:'2. Квадратные уравнения', html:
+    H('Виды')+
+    '<p>Общий вид ax² + bx + c = 0, a ≠ 0. Если b = 0 или c = 0, решать можно проще — разложением.</p>'+
+    '<ul><li>ax² + bx = 0 → x(ax + b) = 0 → корни 0 и −b/a.</li><li>ax² + c = 0 → x² = −c/a.</li></ul>'+
+    H('Дискриминант')+
+    F('D = b² − 4ac<br>x = (−b ± √D) / (2a)')+
+    '<ul><li>D &gt; 0 — два различных корня.</li><li>D = 0 — один корень (двукратный).</li><li>D &lt; 0 — действительных корней нет.</li></ul>'+
+    EX('решаем', 'x² − 5x + 6 = 0: D = 25 − 24 = 1, x = (5 ± 1)/2, то есть <b>x = 3 и x = 2</b>.')+
+    H('Чётный второй коэффициент')+
+    '<p>Если b = 2k, удобнее D₁ = k² − ac и x = (−k ± √D₁)/a.</p>'+
+    WARN('Следи за знаками: при b = −5 в формуле будет −b = +5. И не забывай, что a в знаменателе — это 2a, а не просто a.')+
+    CHK('Найди D для x² − 5x + 6 = 0', '1')+
+    CHK('Сколько действительных корней у x² + 4x + 5 = 0?', '0')
+  },
+  {id:'8-3', title:'3. Теорема Виета', html:
+    H('Формулировка')+
+    '<p>Для приведённого уравнения x² + px + q = 0 с корнями x₁ и x₂:</p>'+
+    F('x₁ + x₂ = −p<br>x₁ · x₂ = q')+
+    '<p>Для общего уравнения ax² + bx + c = 0: x₁ + x₂ = −b/a, x₁x₂ = c/a.</p>'+
+    H('Чем полезна')+
+    '<ul><li>Подбор корней устно.</li><li>Проверка найденных корней.</li><li>Задачи с параметром и выражения вида x₁² + x₂² без вычисления корней.</li></ul>'+
+    F('x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂')+
+    EX('подбор', 'x² − 9x + 14 = 0. Нужны два числа с суммой 9 и произведением 14: это 2 и 7. Корни <b>2 и 7</b>.')+
+    EX('без корней', 'Для x² − 5x + 3 = 0: x₁² + x₂² = 5² − 2·3 = <b>19</b>.')+
+    WARN('Теорема Виета работает, только если корни существуют (D ≥ 0). И знак у суммы корней противоположен знаку p!')+
+    CHK('Сумма корней x² − 9x + 14 = 0?', '9')+
+    CHK('Произведение корней x² − 9x + 14 = 0?', '14')
+  },
+  {id:'8-4', title:'4. Алгебраические дроби', html:
+    H('Главное правило')+
+    '<p>Прежде чем что-то делать, определи <b>ОДЗ</b>: знаменатель не может быть равен нулю. Потом раскладывай числитель и знаменатель на множители и сокращай <b>множители</b>.</p>'+
+    F('(x² − 1)/(x − 1) = (x − 1)(x + 1)/(x − 1) = x + 1, &nbsp; x ≠ 1')+
+    H('Действия')+
+    '<ul><li>Сложение: привести к общему знаменателю.</li><li>Умножение: числитель на числитель, знаменатель на знаменатель.</li><li>Деление: умножение на перевёрнутую дробь.</li></ul>'+
+    EX('сложение', '1/x + 1/(x+1) = ((x+1) + x)/(x(x+1)) = <b>(2x+1)/(x(x+1))</b>, x ≠ 0, x ≠ −1.')+
+    H('Дробные уравнения')+
+    '<p>Умножь обе части на общий знаменатель, реши получившееся уравнение и обязательно отбрось корни, которые обращают знаменатель в ноль.</p>'+
+    WARN('Сокращать можно множители, а не слагаемые: (x + 2)/2 ≠ x + 1. И забытая проверка ОДЗ — частая причина лишнего корня.')+
+    CHK('Значение (x² − 4)/(x − 2) при x = 5', '7')+
+    CHK('Чему равно (x² − 9)/(x + 3) при x = 10?', '7')
+  },
+  {id:'8-5', title:'5. Неравенства', html:
+    H('Свойства')+
+    '<ul><li>К обеим частям можно прибавлять одно и то же число.</li><li>Умножение или деление на <b>положительное</b> число сохраняет знак.</li><li>Умножение или деление на <b>отрицательное</b> число меняет знак на противоположный.</li></ul>'+
+    EX('смена знака', '−2x &gt; 6 → x &lt; <b>−3</b> (знак перевернулся).')+
+    H('Метод интервалов')+
+    '<p>Для (x − a)(x − b) &gt; 0: отметь корни на числовой прямой, определи знак на правом интервале (там «+»), далее знаки чередуются.</p>'+
+    H('Полезные неравенства')+
+    F('a² + b² ≥ 2ab<br>(a + b)/2 ≥ √(ab), &nbsp; a, b ≥ 0 (среднее арифметическое ≥ среднего геометрического)')+
+    EX('наименьшее значение', 'При x &gt; 0: x + 1/x ≥ 2√(x·1/x) = 2. Минимум <b>2</b> при x = 1.')+
+    WARN('Строгое неравенство — точка не входит (круглая скобка), нестрогое — входит (квадратная). Корень знаменателя никогда не входит.')+
+    CHK('Наименьшее значение x + 1/x при x &gt; 0?', '2')+
+    CHK('Реши −3x &lt; 12. Ответ получится вида x &gt; число. Чему равно это число?', '-4')
+  },
+  {id:'8-6', title:'6. Сочетания и бином', html:
+    H('Число сочетаний')+
+    F('C(n,k) = n! / (k!(n−k)!)<br>C(n,k) = C(n,n−k)<br>C(n,k) + C(n,k+1) = C(n+1,k+1)')+
+    '<p>Последняя связь — это правило треугольника Паскаля: каждое число равно сумме двух над ним.</p>'+
+    EX('сочетания', 'C(6,2) = 6·5/(2·1) = <b>15</b>. C(10,3) = 10·9·8/6 = <b>120</b>.')+
+    H('Бином Ньютона')+
+    F('(a + b)² = a² + 2ab + b²<br>(a + b)³ = a³ + 3a²b + 3ab² + b³<br>(a + b)ⁿ = Σ C(n,k)·aⁿ⁻ᵏ·bᵏ')+
+    '<p>Коэффициенты берутся из строки треугольника Паскаля: 1; 1 1; 1 2 1; 1 3 3 1; 1 4 6 4 1.</p>'+
+    EX('сумма коэффициентов', 'Положи a = b = 1 — получишь сумму всех C(n,k) = <b>2ⁿ</b>. Число подмножеств n-элементного множества тоже 2ⁿ.')+
+    WARN('C(n,k) считается без учёта порядка. Если порядок важен — это размещения: n!/(n−k)!.')+
+    CHK('Чему равно C(6,2)?', '15')+
+    CHK('Сколько подмножеств у множества из 5 элементов?', '32')
+  },
+  {id:'8-7', title:'7. Метод математической индукции', html:
+    H('Идея домино')+
+    '<p>Если упадёт первая костяшка и каждая падающая валит следующую, упадут все. Так доказывают утверждения «для всех натуральных n».</p>'+
+    H('Схема из четырёх шагов')+
+    '<ol><li><b>База:</b> проверяем утверждение для n = 1 (или другого первого значения).</li><li><b>Предположение:</b> допустим, оно верно для n = k.</li><li><b>Переход:</b> докажем, что тогда верно и для n = k + 1 — именно здесь используется предположение.</li><li><b>Вывод:</b> по принципу индукции верно для всех n.</li></ol>'+
+    EX('сумма', 'Докажем 1 + 2 + … + n = n(n+1)/2. База: 1 = 1·2/2 ✓. Пусть верно для k. Тогда 1 + … + k + (k+1) = k(k+1)/2 + (k+1) = (k+1)(k+2)/2 — это формула для n = k+1 ✓.')+
+    F('1 + 2 + … + n = n(n+1)/2<br>1 + 3 + … + (2n−1) = n²')+
+    WARN('Без базы индукция бессильна («все костяшки стоят, но первую никто не толкнул»). И в переходе нужно <b>обязательно</b> применить предположение.')+
+    CHK('Сумма чисел от 1 до 20?', '210')+
+    CHK('Сумма первых 10 нечётных чисел (1 + 3 + … + 19)?', '100')
+  },
+  {id:'8-8', title:'8. Геометрия', html:
+    H('Теорема Пифагора')+
+    F('c² = a² + b²')+
+    '<p>В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов. Тройки: (3, 4, 5), (5, 12, 13), (8, 15, 17). Верна и обратная: если c² = a² + b², треугольник прямоугольный.</p>'+
+    EX('гипотенуза', 'Катеты 6 и 8: c² = 36 + 64 = 100, c = <b>10</b>.')+
+    H('Окружность')+
+    '<ul><li>Вписанный угол равен половине дуги, на которую опирается (то есть половине центрального).</li><li>Вписанные углы на одну дугу равны; угол, опирающийся на диаметр, — прямой.</li><li>Касательная перпендикулярна радиусу в точке касания.</li></ul>'+
+    H('Подобие')+
+    '<p>Подобные фигуры имеют равные углы и пропорциональные стороны. Если коэффициент подобия k, то периметры относятся как k, а <b>площади — как k²</b>.</p>'+
+    EX('площади', 'Стороны подобных треугольников 2 и 6 (k = 3). Площадь второго больше в 3² = <b>9</b> раз.')+
+    WARN('Площади относятся как квадрат коэффициента, а не как сам коэффициент. И теорема Пифагора только для <b>прямоугольных</b> треугольников.')+
+    CHK('Гипотенуза при катетах 6 и 8?', '10')+
+    CHK('Во сколько раз площадь больше, если стороны увеличили в 4 раза?', '16')
+  }
   ];
 
-  let tab = 'theory';
-  let theoryId = 'intro';
-  let filter = 'all';
+  // ---------- состояние и хранение ----------
+  var state = { grade: null, open: {} };
 
-  function progressKey(){ return 'math_cpp_progress_v1_' + (current || 'guest'); }
-  function loadProgress(){ try { return JSON.parse(localStorage.getItem(progressKey())||'{}'); } catch(e){ return {}; } }
-  function saveProgress(p){ localStorage.setItem(progressKey(), JSON.stringify(p||{})); }
-
-  function render(){
-    const c = document.getElementById('content');
-    if (!c) return;
-    const prog = loadProgress();
-    const doneN = TASKS.filter(t => prog[t.id]==='ok').length;
-    let body = '';
-
-    if (tab === 'theory') {
-      const t = THEORY.find(x => x.id === theoryId) || THEORY[0];
-      body = `<div class="mg-cpp-tabs">${THEORY.map(x=>`<button type="button" class="${x.id===theoryId?'active':''}" data-th="${x.id}">${x.title}</button>`).join('')}</div>${t.html}`;
-    } else {
-      const topics = [
-        {id:'all',name:'Все'},
-        {id:'if',name:'if'},
-        {id:'while',name:'while'},
-        {id:'for',name:'for'},
-        {id:'arr',name:'Массивы'},
-        {id:'arr2',name:'2D'},
-        {id:'str',name:'Строки'}
-      ];
-      const list = TASKS.filter(t => filter==='all' || t.topic===filter);
-      body = `<div class="mg-cpp-tabs">${topics.map(t=>`<button type="button" class="${filter===t.id?'active':''}" data-filter="${t.id}">${t.name}</button>`).join('')}</div>`;
-      body += list.map(t => {
-        const st = prog[t.id];
-        const badge = st==='ok'?'✓ верно':(st==='bad'?'✗ пока неверно':'не решено');
-        return `<div class="mg-cpp-task" data-task="${t.id}">
-          <h3><span class="mg-cpp-tag">${t.topic}</span>${t.title}
-            <span class="muted" style="font-size:12px;font-weight:600">· ${t.level} · ${badge}</span></h3>
-          <p class="prompt">${t.prompt}</p>
-          <textarea class="mg-cpp-editor" spellcheck="false">${t.starter}</textarea>
-          <div class="mg-cpp-actions">
-            <button type="button" data-check="${t.id}">Проверить код</button>
-            <button type="button" class="hintbtn" data-hint="${t.id}">Подсказка</button>
-            <button type="button" class="secondary" data-reset="${t.id}">Сбросить</button>
-          </div>
-          <div class="mg-cpp-hintbox" id="hint-${t.id}">${(t.hints||[]).map((h,i)=>(i+1)+') '+h).join('\\n')}</div>
-          <div class="mg-cpp-feedback" id="fb-${t.id}"></div>
-        </div>`;
-      }).join('');
-    }
-
-    c.innerHTML = `<div class="mg-cpp-shell"><div class="mg-cpp-wrap">
-      <div class="mg-cpp-hero">
-        <div class="mg-cpp-kicker">Курс · C++ с нуля</div>
-        <h1>Программирование C++</h1>
-        <p>Подробная теория: переменные, if, while, for, массивы, двумерные массивы, строки. Задачи — от базы до олимпиадных. Кнопка «Подсказка» открывает идеи по коду. Проверка — по структуре решения в браузере.</p>
-        <p style="margin-top:8px;color:#7dd3fc;font-size:13px">Решено: <b>${doneN}/${TASKS.length}</b></p>
-      </div>
-      <div class="mg-cpp-tabs">
-        <button type="button" class="${tab==='theory'?'active':''}" data-tab="theory">Теория</button>
-        <button type="button" class="${tab==='tasks'?'active':''}" data-tab="tasks">Задачи (${TASKS.length})</button>
-      </div>
-      <div id="mgCppBody">${body}</div>
-    </div></div>`;
-
-    c.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.getAttribute('data-tab'); render(); });
-    c.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { theoryId = b.getAttribute('data-th'); tab='theory'; render(); });
-    c.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { filter = b.getAttribute('data-filter'); tab='tasks'; render(); });
-    c.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => {
-      const id = b.getAttribute('data-hint');
-      const box = document.getElementById('hint-'+id);
-      if (box) box.classList.toggle('show');
-    });
-    c.querySelectorAll('[data-check]').forEach(b => b.onclick = () => {
-      const id = b.getAttribute('data-check');
-      const task = TASKS.find(t => t.id === id);
-      const box = c.querySelector(`.mg-cpp-task[data-task="${id}"] .mg-cpp-editor`);
-      const fb = document.getElementById('fb-'+id);
-      if (!task||!box||!fb) return;
-      const result = task.check(box.value||'');
-      const p = loadProgress();
-      p[id] = result.ok ? 'ok' : 'bad';
-      saveProgress(p);
-      fb.className = 'mg-cpp-feedback '+(result.ok?'ok':'bad');
-      fb.textContent = result.msg;
-      if (result.ok) {
-        try { if (typeof markStrikeActivity==='function') markStrikeActivity(); } catch(e){}
+  function userKey(){
+    try { return (typeof current !== 'undefined' && current) ? current : 'guest'; } catch(e){ return 'guest'; }
+  }
+  function key(){ return 'math_chumaz_progress_v1_' + userKey(); }
+  function loadProg(){
+    try { return JSON.parse(localStorage.getItem(key())||'{}') || {}; } catch(e){ return {}; }
+  }
+  function saveProg(p){
+    try { localStorage.setItem(key(), JSON.stringify(p)); } catch(e){}
+  }
+  function myGrade(){
+    try {
+      if (typeof currentGrade === 'function') {
+        var g = Number(currentGrade());
+        if (g === 7 || g === 8) return g;
       }
+    } catch(e){}
+    return 8;
+  }
+  function norm(v){
+    return String(v).replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-').replace(/√/g,'√').toLowerCase();
+  }
+
+  // ---------- отрисовка ----------
+  function render(){
+    var c = document.getElementById('content');
+    if (!c) return;
+    if (state.grade === null) state.grade = myGrade();
+    var list = state.grade === 7 ? T7 : T8;
+    var prog = loadProg();
+    var doneCount = list.filter(function(ch){ return prog[ch.id]; }).length;
+
+    var html = '<div class="mg-cz-wrap">'
+      + '<div class="mg-cz-hero"><div class="mg-cz-kicker">Подробная теория</div>'
+      + '<h1>'+MODE_TITLE+'</h1>'
+      + '<p>Все главы разобраны не конспектом, а по-настоящему: определения, правила, пошаговые примеры, типичные ловушки и вопросы для самопроверки. Открывай главу и читай сверху вниз.</p></div>'
+      + '<div class="mg-cz-bar">'
+      +   '<button type="button" data-czgrade="7" class="'+(state.grade===7?'active':'')+'">7 класс</button>'
+      +   '<button type="button" data-czgrade="8" class="'+(state.grade===8?'active':'')+'">8 класс</button>'
+      +   '<div class="grow"></div>'
+      +   '<span class="mg-cz-prog">Пройдено глав: '+doneCount+' из '+list.length+'</span>'
+      + '</div>';
+
+    list.forEach(function(ch){
+      html += '<details class="mg-cz-ch" data-ch="'+ch.id+'"'+(state.open[ch.id]?' open':'')+'>'
+        + '<summary>'+ch.title+(prog[ch.id]?'<span class="mg-cz-done">✓ пройдена</span>':'')+'</summary>'
+        + ch.html
+        + '</details>';
     });
-    c.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => {
-      const id = b.getAttribute('data-reset');
-      const task = TASKS.find(t => t.id === id);
-      const box = c.querySelector(`.mg-cpp-task[data-task="${id}"] .mg-cpp-editor`);
-      if (task&&box) box.value = task.starter;
-      const fb = document.getElementById('fb-'+id);
-      if (fb){ fb.className='mg-cpp-feedback'; fb.textContent=''; }
-      const hb = document.getElementById('hint-'+id);
-      if (hb) hb.classList.remove('show');
+    html += '</div>';
+    c.innerHTML = html;
+    bind(c, list);
+  }
+
+  function bind(c, list){
+    c.querySelectorAll('[data-czgrade]').forEach(function(b){
+      b.onclick = function(){ state.grade = Number(b.getAttribute('data-czgrade')); render(); };
+    });
+    c.querySelectorAll('details.mg-cz-ch').forEach(function(d){
+      d.addEventListener('toggle', function(){ state.open[d.getAttribute('data-ch')] = d.open; });
+    });
+    c.querySelectorAll('[data-czcheck]').forEach(function(b){
+      var box = b.closest('.mg-cz-chk');
+      var inp = box.querySelector('input');
+      var fb  = box.querySelector('.mg-cz-fb');
+      function go(){
+        var good = norm(inp.value) === norm(box.getAttribute('data-a'));
+        fb.className = 'mg-cz-fb ' + (good ? 'ok' : 'bad');
+        fb.textContent = good ? 'Верно ✓' : 'Пока неверно — перечитай главу и попробуй ещё раз';
+        if (!good) return;
+        var det = box.closest('details.mg-cz-ch');
+        var id = det.getAttribute('data-ch');
+        box.setAttribute('data-solved','1');
+        var all = det.querySelectorAll('.mg-cz-chk');
+        var allOk = Array.prototype.every.call(all, function(x){ return x.getAttribute('data-solved')==='1'; });
+        if (allOk) {
+          var p = loadProg();
+          if (!p[id]) {
+            p[id] = 1; saveProg(p);
+            try { if (typeof markStrikeActivity==='function') markStrikeActivity(); } catch(e){}
+            try { if (typeof toast==='function') toast('Глава пройдена! 🔥'); } catch(e){}
+            state.open[id] = true;
+            render();
+          }
+        }
+      }
+      b.onclick = go;
+      inp.addEventListener('keydown', function(e){ if (e.key==='Enter') go(); });
     });
   }
 
-  const _page = window.page;
+  // ---------- подключение к навигации ----------
+  var _page = window.page;
   window.page = async function(name, btn){
-    const res = await _page.apply(this, arguments);
-    try { if (name === 'cpp') render(); } catch(e) { console.warn(e); }
+    var res = await _page.apply(this, arguments);
+    try { if (name === 'chumaz') { state.grade = null; render(); } } catch(e) { console.warn(e); }
     return res;
   };
 
-  console.log('C++ course expanded:', THEORY.length, 'theory chapters,', TASKS.length, 'tasks');
+  console.log(MODE_TITLE + ':', T7.length, 'глав для 7 класса,', T8.length, 'глав для 8 класса');
 })();
 </script>
 </body></html>
