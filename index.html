@@ -14304,10 +14304,59 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
     return { name: 'Grandmaster', cls: 'master', color: '#ff0000' };
   }
 
+  function strikeForLogin(login){
+    try {
+      const raw = localStorage.getItem('math_strike_' + (login || 'guest'));
+      const data = raw ? JSON.parse(raw) : { days: [] };
+      const days = data.days || [];
+      if (!days.length) return 0;
+      const set = new Set(days);
+      let streak = 0;
+      let d = new Date();
+      const today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      if (!set.has(today)) d.setDate(d.getDate() - 1);
+      for (let i = 0; i < 90; i++) {
+        const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+        if (set.has(key)) { streak++; d.setDate(d.getDate() - 1); }
+        else break;
+      }
+      return streak;
+    } catch(e) { return 0; }
+  }
+  function maxStrikeForLogin(login){
+    // longest consecutive run in stored days
+    try {
+      const raw = localStorage.getItem('math_strike_' + (login || 'guest'));
+      const data = raw ? JSON.parse(raw) : { days: [] };
+      const days = (data.days || []).slice().sort();
+      if (!days.length) return 0;
+      let best = 1, cur = 1;
+      for (let i = 1; i < days.length; i++) {
+        const a = new Date(days[i-1] + 'T12:00:00');
+        const b = new Date(days[i] + 'T12:00:00');
+        const diff = Math.round((b - a) / 86400000);
+        if (diff === 1) { cur++; best = Math.max(best, cur); }
+        else cur = 1;
+      }
+      return Math.max(best, strikeForLogin(login));
+    } catch(e) { return strikeForLogin(login); }
+  }
+
   function achievementsFor(login, st){
     const timeH = getTimeSec(login) / 3600;
+    const streak = strikeForLogin(login);
+    const maxSt = maxStrikeForLogin(login);
+    st.streak = streak;
+    st.maxStreak = maxSt;
     const list = [
       { id: 'first', ico: '🌱', ttl: 'Первый шаг', sub: '1 верная задача', ok: st.correct >= 1 },
+      { id: 'str1', ico: '🔥', ttl: 'Strike · 1', sub: 'Серия 1 день', ok: (st.streak||0) >= 1 || (st.maxStreak||0) >= 1 },
+      { id: 'str3', ico: '🔥', ttl: 'Strike · 3', sub: 'Серия 3 дня', ok: (st.maxStreak||0) >= 3 },
+      { id: 'str5', ico: '🔥', ttl: 'Strike · 5', sub: 'Серия 5 дней', ok: (st.maxStreak||0) >= 5 },
+      { id: 'str7', ico: '🔥', ttl: 'Strike · неделя', sub: 'Серия 7 дней', ok: (st.maxStreak||0) >= 7 },
+      { id: 'str14', ico: '🔥', ttl: 'Strike · 2 недели', sub: 'Серия 14 дней', ok: (st.maxStreak||0) >= 14 },
+      { id: 'str30', ico: '🔥', ttl: 'Strike · месяц', sub: 'Серия 30 дней', ok: (st.maxStreak||0) >= 30 },
+      { id: 'str60', ico: '🔥', ttl: 'Strike · 60', sub: 'Серия 60 дней', ok: (st.maxStreak||0) >= 60 },
       { id: 'three', ico: '✨', ttl: 'Тройка', sub: '3 верных', ok: st.correct >= 3 },
       { id: 'five', ico: '🔥', ttl: 'Разгон', sub: '5 верных', ok: st.correct >= 5 },
       { id: 'ten', ico: '⚡', ttl: 'Десятка', sub: '10 верных', ok: st.correct >= 10 },
@@ -14492,7 +14541,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
           </div>
           <div class="mg-prof-meta" style="margin-top:10px">
             Баллы: <b>${st.points}</b> · Верно: <b>${st.correct}</b> · Частично: <b>${st.partial}</b> · Неверно: <b>${st.wrong}</b><br>
-            Время на сайте: <b>${fmtTime(getTimeSec(login))}</b> · Достижения: <b>${unlocked}/${ach.length}</b>
+            🔥 Strike: <b>${st.streak||0}</b> (рекорд <b>${st.maxStreak||0}</b>) · Время на сайте: <b>${fmtTime(getTimeSec(login))}</b> · Достижения: <b>${unlocked}/${ach.length}</b>
           </div>
         </div>
       </div>
