@@ -399,6 +399,7 @@ button:active:not(:disabled){transform:scale(.97)}
    <button data-page="theory" onclick="page('theory',this)">▤ Теория</button>
    <button data-page="extra-geometry" onclick="page('extra-geometry',this)">✦ Доп. геометрия</button>
    <button data-page="extra-combo" onclick="page('extra-combo',this)">✦ Доп. комбинаторика</button>
+   <button data-page="cpp" onclick="page('cpp',this)">{ } Программирование C++</button>
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
@@ -14192,6 +14193,28 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
 }
 [data-theme="dark"] .mg-solved-list span{background:#123528;color:#6ee7b7}
 .mg-activity{font-size:13px;color:var(--muted);line-height:1.55}
+.mg-rank-scale{margin-top:8px}
+.mg-rank-bar{
+  position:relative;display:flex;height:14px;border-radius:99px;overflow:hidden;
+  border:1px solid #00000022;box-shadow:inset 0 1px 2px #00000015;
+}
+.mg-rank-seg{height:100%;min-width:2px}
+.mg-rank-pointer{
+  position:absolute;top:-4px;width:4px;height:22px;margin-left:-2px;
+  background:#111;border-radius:2px;box-shadow:0 0 0 2px #fff;pointer-events:none;
+}
+.mg-rank-labels{position:relative;height:16px;margin-top:4px;font-size:10px;color:var(--muted)}
+.mg-rank-labels span{position:absolute;transform:translateX(-50%)}
+.mg-rank-legend{
+  display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:10px;font-size:11px;color:var(--muted)
+}
+.mg-rank-legend span{display:inline-flex;align-items:center;gap:5px}
+.mg-rank-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mg-prof-rank.specialist{background:#e6fffb;color:#03a89e}
+.mg-prof-rank.expert{background:#e8eaff;color:#0000ff}
+.mg-prof-rank.candidate{background:#f5e6ff;color:#aa00aa}
+.mg-prof-rank.master,.mg-prof-rank.im,.mg-prof-rank.implus{background:#fff3e0;color:#ff8c00}
+.mg-prof-rank.gm,.mg-prof-rank.igm,.mg-prof-rank.lgm{background:#ffe8e8;color:#ff0000}
 </style>
 <script id="mg-cf-profile-v1">
 (function(){
@@ -14282,7 +14305,8 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
     });
 
     const last = mine.slice().sort((a,b)=> new Date(b.reviewedAt||b.submittedAt||0) - new Date(a.reviewedAt||a.submittedAt||0))[0];
-    const rating = Math.max(0, Math.round(1000 + points * 2 + correct * 8 + partial * 3 - wrong * 2));
+    // Base ~1000; grows with points & solves. IM threshold is 10000.
+    const rating = Math.max(0, Math.round(1000 + points * 12 + correct * 25 + partial * 8 - wrong * 3));
 
     return {
       points, correct, partial, wrong, solvedIds, algebra, geometry, combo, numberTheory, logic, other,
@@ -14292,16 +14316,75 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
     };
   }
 
+  // Rank ladder (CF-style colors). International Master starts at 10000.
+  const RANK_LADDER = [
+    { min: 0,     max: 1199,  name: 'Newbie',                 cls: 'newbie', color: '#9aa4b2' },
+    { min: 1200,  max: 1399,  name: 'Pupil',                  cls: 'pupil', color: '#22c55e' },
+    { min: 1400,  max: 1599,  name: 'Specialist',             cls: 'specialist', color: '#03a89e' },
+    { min: 1600,  max: 1899,  name: 'Expert',                 cls: 'expert', color: '#0000ff' },
+    { min: 1900,  max: 2099,  name: 'Candidate Master',       cls: 'candidate', color: '#a0a' },
+    { min: 2100,  max: 2299,  name: 'Master',                 cls: 'master', color: '#ff8c00' },
+    { min: 2300,  max: 2399,  name: 'International Master',   cls: 'im', color: '#ff8c00' }, // visual only mid - real IM at 10000
+    { min: 2400,  max: 2599,  name: 'Grandmaster',            cls: 'gm', color: '#ff0000' },
+    { min: 2600,  max: 2999,  name: 'International Grandmaster', cls: 'igm', color: '#ff0000' },
+    { min: 3000,  max: 9999,  name: 'Legendary Grandmaster',  cls: 'lgm', color: '#ff0000' },
+    { min: 10000, max: 1e9,   name: 'International Master+',  cls: 'implus', color: '#ff8c00' }
+  ];
+  // Clean ladder used for actual thresholds (user request: IM from 10000)
+  const RANK_THRESHOLDS = [
+    { min: 0,     name: 'Newbie',                   cls: 'newbie', color: '#9aa4b2' },
+    { min: 1200,  name: 'Pupil',                    cls: 'pupil', color: '#22c55e' },
+    { min: 1400,  name: 'Specialist',               cls: 'specialist', color: '#03a89e' },
+    { min: 1600,  name: 'Expert',                   cls: 'expert', color: '#0000ff' },
+    { min: 1900,  name: 'Candidate Master',         cls: 'candidate', color: '#aa00aa' },
+    { min: 2100,  name: 'Master',                   cls: 'master', color: '#ff8c00' },
+    { min: 2400,  name: 'Grandmaster',              cls: 'gm', color: '#ff0000' },
+    { min: 2700,  name: 'International Grandmaster', cls: 'igm', color: '#ff0000' },
+    { min: 3000,  name: 'Legendary Grandmaster',    cls: 'lgm', color: '#ff0000' },
+    { min: 10000, name: 'International Master',     cls: 'im', color: '#ff8c00' }
+  ];
+
   function rankInfo(rating){
-    // Scale stretched: Master is far harder (roughly CF-like gap to top)
-    if (rating < 1200) return { name: 'Newbie', cls: 'newbie', color: '#9aa4b2' };
-    if (rating < 1400) return { name: 'Pupil', cls: 'pupil', color: '#22c55e' };
-    if (rating < 1600) return { name: 'Specialist', cls: 'specialist', color: '#0ea5e9' };
-    if (rating < 1900) return { name: 'Expert', cls: 'expert', color: '#8b5cf6' };
-    if (rating < 2400) return { name: 'Candidate Master', cls: 'candidate', color: '#f97316' };
-    if (rating < 3000) return { name: 'Master', cls: 'master', color: '#ef4444' };
-    if (rating < 3500) return { name: 'International Master', cls: 'master', color: '#ff6b6b' };
-    return { name: 'Grandmaster', cls: 'master', color: '#ff0000' };
+    rating = Number(rating) || 0;
+    let cur = RANK_THRESHOLDS[0];
+    for (const r of RANK_THRESHOLDS) {
+      if (rating >= r.min) cur = r;
+    }
+    return { name: cur.name, cls: cur.cls, color: cur.color, min: cur.min };
+  }
+
+  function rankScaleHtml(rating){
+    rating = Number(rating) || 0;
+    // Visual scale segments with CF-like colors
+    const segs = [
+      { from: 0, to: 1200, name: 'Newbie', color: '#9aa4b2' },
+      { from: 1200, to: 1400, name: 'Pupil', color: '#22c55e' },
+      { from: 1400, to: 1600, name: 'Specialist', color: '#03a89e' },
+      { from: 1600, to: 1900, name: 'Expert', color: '#0000ff' },
+      { from: 1900, to: 2100, name: 'CM', color: '#aa00aa' },
+      { from: 2100, to: 2400, name: 'Master', color: '#ff8c00' },
+      { from: 2400, to: 2700, name: 'GM', color: '#ff0000' },
+      { from: 2700, to: 3000, name: 'IGM', color: '#ff0000' },
+      { from: 3000, to: 10000, name: 'LGM', color: '#ff0000' },
+      { from: 10000, to: 12000, name: 'IM', color: '#ff8c00' }
+    ];
+    const maxShow = 12000;
+    const pos = Math.max(0, Math.min(100, (rating / maxShow) * 100));
+    const bars = segs.map(s => {
+      const w = ((s.to - s.from) / maxShow) * 100;
+      return `<div class="mg-rank-seg" style="width:${w}%;background:${s.color}" title="${s.name}: ${s.from}–${s.to - 1}"></div>`;
+    }).join('');
+    const labels = segs.map(s => {
+      const left = (s.from / maxShow) * 100;
+      return `<span style="left:${left}%" title="${s.name}">${s.from >= 1000 ? (s.from/1000)+'k' : s.from}</span>`;
+    }).join('');
+    return `<div class="mg-rank-scale">
+      <div class="mg-rank-bar">${bars}<div class="mg-rank-pointer" style="left:${pos}%"></div></div>
+      <div class="mg-rank-labels">${labels}</div>
+      <div class="mg-rank-legend">
+        ${segs.map(s => `<span><i style="background:${s.color}"></i>${s.name} <b>${s.from}+</b></span>`).join('')}
+      </div>
+    </div>`;
   }
 
   function strikeForLogin(login){
@@ -14393,12 +14476,15 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
       { id: 'time5', ico: '🕒', ttl: 'Марафонец', sub: '≥ 5 часов', ok: timeH >= 5 },
       { id: 'time20', ico: '📅', ttl: 'Ветеран', sub: '≥ 20 часов', ok: timeH >= 20 },
       { id: 'time50', ico: '🏛', ttl: 'Легенда времени', sub: '≥ 50 часов', ok: timeH >= 50 },
-      { id: 'rank1400', ico: '📘', ttl: 'Pupil+', sub: 'Rating ≥ 1400', ok: st.rating >= 1400 },
-      { id: 'rank1600', ico: '📗', ttl: 'Specialist+', sub: 'Rating ≥ 1600', ok: st.rating >= 1600 },
-      { id: 'rank1900', ico: '📕', ttl: 'Expert+', sub: 'Rating ≥ 1900', ok: st.rating >= 1900 },
-      { id: 'rank2400', ico: '📙', ttl: 'CM+', sub: 'Rating ≥ 2400', ok: st.rating >= 2400 },
-      { id: 'rank3000', ico: '👑', ttl: 'Master+', sub: 'Rating ≥ 3000', ok: st.rating >= 3000 },
-      { id: 'rank3500', ico: '🔥', ttl: 'Grandmaster', sub: 'Rating ≥ 3500', ok: st.rating >= 3500 }
+      { id: 'rank1200', ico: '📗', ttl: 'Pupil', sub: 'Rating ≥ 1200', ok: st.rating >= 1200 },
+      { id: 'rank1400', ico: '📘', ttl: 'Specialist', sub: 'Rating ≥ 1400', ok: st.rating >= 1400 },
+      { id: 'rank1600', ico: '📘', ttl: 'Expert', sub: 'Rating ≥ 1600', ok: st.rating >= 1600 },
+      { id: 'rank1900', ico: '🟣', ttl: 'Candidate Master', sub: 'Rating ≥ 1900', ok: st.rating >= 1900 },
+      { id: 'rank2100', ico: '🟠', ttl: 'Master', sub: 'Rating ≥ 2100', ok: st.rating >= 2100 },
+      { id: 'rank2400', ico: '🔴', ttl: 'Grandmaster', sub: 'Rating ≥ 2400', ok: st.rating >= 2400 },
+      { id: 'rank2700', ico: '🔴', ttl: 'International GM', sub: 'Rating ≥ 2700', ok: st.rating >= 2700 },
+      { id: 'rank3000', ico: '🔴', ttl: 'Legendary GM', sub: 'Rating ≥ 3000', ok: st.rating >= 3000 },
+      { id: 'rank10000', ico: '👑', ttl: 'International Master', sub: 'Rating ≥ 10000', ok: st.rating >= 10000 }
     ];
     return list;
   }
@@ -14550,7 +14636,8 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
         <div class="mg-prof-card">
           <h3>Решённые задачи по датам</h3>
           ${solvedSvg(series, rank.color)}
-          <p class="muted" style="margin:6px 0 0;font-size:12px">По оси X — дата, по Y — сколько задач решено <b>нарастающим итогом</b> (как график на Codeforces). Рядом — звание rating: ${st.rating}.</p>
+          <p class="muted" style="margin:6px 0 0;font-size:12px">По оси X — дата, по Y — число решённых задач <b>нарастающим итогом</b>.</p>
+          <div style="margin-top:12px">${rankScaleHtml(st.rating)}</div>
         </div>
         <div class="mg-prof-card">
           <h3>Последняя активность</h3>
@@ -14725,6 +14812,478 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   setTimeout(ensureHeaderProfileBtn, 1000);
 
   console.log('Profile entry points + harder Master ranks');
+})();
+</script>
+
+<style id="mg-cpp-css">
+.nav button[data-page="cpp"]{
+  font-weight:800;color:#7dd3fc;
+  border:1px solid rgba(56,189,248,.3);
+  background:linear-gradient(110deg,rgba(14,165,233,.14),rgba(66,99,235,.10));
+}
+.mg-cpp-shell{
+  margin:-6px -6px 0;border-radius:22px;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 10% 0%,#0c4a6e55 0,transparent 42%),
+    radial-gradient(ellipse at 95% 15%,#1e1b4b55 0,transparent 40%),
+    #0b1220;
+  color:#e8eefc;padding-bottom:28px;
+}
+.mg-cpp-wrap{max-width:980px;margin:0 auto;padding:24px 18px 8px}
+.mg-cpp-hero{
+  position:relative;overflow:hidden;padding:clamp(22px,4vw,40px);
+  border:1px solid #1e3a5f;border-radius:24px;
+  background:linear-gradient(125deg,#0f172a 0%,#0c4a6e44 55%,#1e1b4b55 100%);
+  margin-bottom:18px;
+}
+.mg-cpp-hero:after{
+  content:"C++";position:absolute;right:6%;bottom:-20px;
+  font:800 clamp(48px,10vw,96px)/1 ui-monospace,Menlo,monospace;color:#ffffff08;pointer-events:none;
+}
+.mg-cpp-kicker{color:#7dd3fc;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.mg-cpp-hero h1{margin:8px 0;font-size:clamp(26px,4.5vw,40px)}
+.mg-cpp-hero p{margin:0;color:#94a3b8;max-width:640px;line-height:1.5;font-size:14px}
+.mg-cpp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.mg-cpp-tabs button{
+  border:1px solid #334155;background:#1e293b;color:#e2e8f0;border-radius:999px;
+  padding:8px 14px;font-weight:700;cursor:pointer;
+}
+.mg-cpp-tabs button.active{background:linear-gradient(90deg,#0284c7,#4263eb);border-color:transparent;color:#fff}
+.mg-cpp-card{
+  background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;margin:0 0 12px;
+}
+.mg-cpp-card h3{margin:0 0 8px;color:#f1f5f9;font-size:17px}
+.mg-cpp-card p,.mg-cpp-card li{color:#94a3b8;font-size:14px;line-height:1.55}
+.mg-cpp-code{
+  margin:10px 0;padding:12px 14px;border-radius:12px;background:#020617;
+  border:1px solid #1e293b;color:#7dd3fc;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.45;overflow-x:auto;white-space:pre;
+}
+.mg-cpp-task{
+  background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px;
+}
+.mg-cpp-task h3{margin:0 0 6px;font-size:16px;color:#f8fafc}
+.mg-cpp-task .prompt{color:#94a3b8;font-size:14px;margin:0 0 10px;line-height:1.5}
+.mg-cpp-editor{
+  width:100%;min-height:160px;border-radius:12px;border:1px solid #334155;
+  background:#020617;color:#e2e8f0;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;line-height:1.45;padding:12px;resize:vertical;box-sizing:border-box;
+}
+.mg-cpp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mg-cpp-actions button{
+  border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;color:#fff;
+  background:linear-gradient(90deg,#0284c7,#4263eb);
+}
+.mg-cpp-actions button.secondary{background:#1e293b;border:1px solid #334155}
+.mg-cpp-feedback{
+  margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;display:none;
+}
+.mg-cpp-feedback.ok{display:block;background:#052e16;border:1px solid #16a34a;color:#86efac}
+.mg-cpp-feedback.bad{display:block;background:#450a0a;border:1px solid #dc2626;color:#fca5a5}
+.mg-cpp-feedback.info{display:block;background:#0c4a6e;border:1px solid #0284c7;color:#7dd3fc}
+</style>
+<script id="mg-cpp-section-v1">
+(function(){
+  'use strict';
+  if (window.__mgCppSectionV1) return;
+  window.__mgCppSectionV1 = true;
+
+  const THEORY = [
+    {
+      id: 'intro',
+      title: 'Введение',
+      html: `
+        <div class="mg-cpp-card"><h3>Что такое C++</h3>
+        <p>C++ — язык программирования. Программа состоит из инструкций, которые компьютер выполняет по порядку. Базовый каркас:</p>
+        <div class="mg-cpp-code">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // твой код здесь
+    return 0;
+}</div>
+        <p><b>iostream</b> — библиотека ввода/вывода. <b>main</b> — точка входа: выполнение начинается отсюда.</p></div>
+        <div class="mg-cpp-card"><h3>Вывод в консоль</h3>
+        <div class="mg-cpp-code">cout &lt;&lt; "Привет!";
+cout &lt;&lt; 42;
+cout &lt;&lt; "Сумма: " &lt;&lt; 2 + 3 &lt;&lt; endl;</div>
+        <p><b>endl</b> — перевод строки. Оператор <b>&lt;&lt;</b> «отправляет» данные в поток вывода.</p></div>`
+    },
+    {
+      id: 'vars',
+      title: 'Переменные',
+      html: `
+        <div class="mg-cpp-card"><h3>Объявление переменных</h3>
+        <p>Переменная — именованная ячейка памяти. Сначала указываем <b>тип</b>, потом имя:</p>
+        <div class="mg-cpp-code">int age = 14;
+double pi = 3.14;
+char grade = 'A';
+bool ok = true;
+string name = "Alex";  // нужен #include &lt;string&gt;</div>
+        <ul>
+          <li><b>int</b> — целые числа</li>
+          <li><b>double</b> — дробные</li>
+          <li><b>char</b> — один символ в одинарных кавычках</li>
+          <li><b>bool</b> — true / false</li>
+          <li><b>string</b> — строка текста</li>
+        </ul></div>
+        <div class="mg-cpp-card"><h3>Присваивание и изменение</h3>
+        <div class="mg-cpp-code">int x = 5;
+x = x + 1;   // 6
+x += 2;      // 8
+x++;         // 9</div></div>`
+    },
+    {
+      id: 'io',
+      title: 'Ввод и вывод',
+      html: `
+        <div class="mg-cpp-card"><h3>cin и cout</h3>
+        <div class="mg-cpp-code">int a, b;
+cin &gt;&gt; a &gt;&gt; b;
+cout &lt;&lt; a + b &lt;&lt; endl;</div>
+        <p><b>cin &gt;&gt;</b> читает из ввода. Можно читать несколько переменных подряд.</p></div>
+        <div class="mg-cpp-card"><h3>Типичная ошибка</h3>
+        <p>Забыли тип при объявлении, перепутали <code>&lt;&lt;</code> и <code>&gt;&gt;</code>, написали <code>Cout</code> с большой буквы (в C++ имена чувствительны к регистру).</p></div>`
+    },
+    {
+      id: 'ops',
+      title: 'Операции',
+      html: `
+        <div class="mg-cpp-card"><h3>Арифметика</h3>
+        <div class="mg-cpp-code">int a = 10, b = 3;
+cout &lt;&lt; a + b;  // 13
+cout &lt;&lt; a - b;  // 7
+cout &lt;&lt; a * b;  // 30
+cout &lt;&lt; a / b;  // 3  (целочисленное деление!)
+cout &lt;&lt; a % b;  // 1  (остаток)</div>
+        <p>Если нужно дробное деление — используй <b>double</b>.</p></div>
+        <div class="mg-cpp-card"><h3>Сравнение</h3>
+        <div class="mg-cpp-code">==  !=  &lt;  &gt;  &lt;=  &gt;=</div>
+        <p>Результат сравнения — bool. Пригодится позже в if.</p></div>`
+    }
+  ];
+
+  const TASKS = [
+    {
+      id: 'cpp1',
+      title: 'Каркас программы',
+      prompt: 'Напиши минимальную программу C++ с функцией main, которая ничего не делает (можно только return 0).',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        const c = code;
+        if (!/#include\s*<iostream>/.test(c)) return fail('Нужен #include <iostream>');
+        if (!/int\s+main\s*\(/.test(c)) return fail('Нужна функция int main()');
+        if (!/return\s+0\s*;/.test(c)) return fail('В конце main обычно пишут return 0;');
+        return ok('Каркас выглядит правильно.');
+      }
+    },
+    {
+      id: 'cpp2',
+      title: 'Привет, мир!',
+      prompt: 'Выведи в консоль ровно: Hello, C++! (с восклицательным знаком).',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    // cout << ...
+    return 0;
+}`,
+      check: (code) => {
+        if (!/cout\s*<<\s*"Hello, C\+\+!"/.test(code))
+          return fail('Нужен cout << "Hello, C++!";');
+        return ok('Вывод найден. Отлично!');
+      }
+    },
+    {
+      id: 'cpp3',
+      title: 'Переменная int',
+      prompt: 'Объяви переменную типа int с именем age и значением 14. Можно сразу вывести её через cout.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/int\s+age\s*=\s*14\s*;/.test(code)) return fail('Нужно: int age = 14;');
+        return ok('Переменная age объявлена верно.');
+      }
+    },
+    {
+      id: 'cpp4',
+      title: 'Две переменные',
+      prompt: 'Объяви int a = 5; и int b = 7; Выведи их сумму (12) через cout.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/int\s+a\s*=\s*5\s*;/.test(code)) return fail('Нужно int a = 5;');
+        if (!/int\s+b\s*=\s*7\s*;/.test(code)) return fail('Нужно int b = 7;');
+        if (!/cout\s*<<\s*(a\s*\+\s*b|b\s*\+\s*a)\s*;/.test(code) && !/cout\s*<<\s*12\s*;/.test(code))
+          return fail('Выведи сумму: cout << a + b;');
+        return ok('Сумма выводится. Хорошо!');
+      }
+    },
+    {
+      id: 'cpp5',
+      title: 'double',
+      prompt: 'Создай переменную double price = 19.99; и выведи её.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/double\s+price\s*=\s*19\.99\s*;/.test(code)) return fail('Нужно: double price = 19.99;');
+        if (!/cout\s*<<\s*price\s*;/.test(code)) return fail('Добавь cout << price;');
+        return ok('Всё верно.');
+      }
+    },
+    {
+      id: 'cpp6',
+      title: 'Ввод cin',
+      prompt: 'Прочитай одно целое число в переменную n через cin и выведи его через cout.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/int\s+n\s*;/.test(code) && !/int\s+n\s*=/.test(code)) return fail('Объяви int n;');
+        if (!/cin\s*>>\s*n\s*;/.test(code)) return fail('Нужен cin >> n;');
+        if (!/cout\s*<<\s*n\s*;/.test(code)) return fail('Нужен cout << n;');
+        return ok('Ввод и вывод настроены.');
+      }
+    },
+    {
+      id: 'cpp7',
+      title: 'Сумма двух чисел с ввода',
+      prompt: 'Прочитай два целых a и b (cin) и выведи a+b.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    int a, b;
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/cin\s*>>\s*a\s*>>\s*b\s*;/.test(code) && !(/cin\s*>>\s*a\s*;/.test(code) && /cin\s*>>\s*b\s*;/.test(code)))
+          return fail('Прочитай a и b через cin');
+        if (!/cout\s*<<\s*(a\s*\+\s*b|b\s*\+\s*a)\s*;/.test(code))
+          return fail('Выведи a + b через cout');
+        return ok('Программа складывает два числа с ввода.');
+      }
+    },
+    {
+      id: 'cpp8',
+      title: 'Остаток %',
+      prompt: 'Пусть int x = 17; Выведи x % 5 (должно быть 2).',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/int\s+x\s*=\s*17\s*;/.test(code)) return fail('Нужно int x = 17;');
+        if (!/cout\s*<<\s*x\s*%\s*5\s*;/.test(code) && !/cout\s*<<\s*2\s*;/.test(code))
+          return fail('Выведи x % 5');
+        return ok('Остаток от деления используется верно.');
+      }
+    },
+    {
+      id: 'cpp9',
+      title: 'Имя string',
+      prompt: 'Подключи string, создай string name = "Mopsik"; и выведи name.',
+      starter: `#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/#include\s*<string>/.test(code)) return fail('Добавь #include <string>');
+        if (!/string\s+name\s*=\s*"Mopsik"\s*;/.test(code)) return fail('Нужно string name = "Mopsik";');
+        if (!/cout\s*<<\s*name\s*;/.test(code)) return fail('Выведи name');
+        return ok('Строковая переменная объявлена и выведена.');
+      }
+    },
+    {
+      id: 'cpp10',
+      title: 'bool флаг',
+      prompt: 'Создай bool ready = true; и выведи ready (cout напечатает 1).',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/bool\s+ready\s*=\s*true\s*;/.test(code)) return fail('Нужно bool ready = true;');
+        if (!/cout\s*<<\s*ready\s*;/.test(code)) return fail('Выведи ready');
+        return ok('Логическая переменная в порядке.');
+      }
+    },
+    {
+      id: 'cpp11',
+      title: 'Инкремент',
+      prompt: 'int n = 10; увеличь n на 1 (через n++ или n = n + 1) и выведи n.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    int n = 10;
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/int\s+n\s*=\s*10\s*;/.test(code)) return fail('Нужно int n = 10;');
+        if (!/(n\s*\+\+|n\s*=\s*n\s*\+\s*1|n\s*\+=\s*1)/.test(code)) return fail('Увеличь n на 1');
+        if (!/cout\s*<<\s*n\s*;/.test(code)) return fail('Выведи n');
+        return ok('Инкремент есть.');
+      }
+    },
+    {
+      id: 'cpp12',
+      title: 'Площадь прямоугольника',
+      prompt: 'int w = 4, h = 6; Выведи площадь w*h.',
+      starter: `#include <iostream>
+using namespace std;
+
+int main() {
+    
+    return 0;
+}`,
+      check: (code) => {
+        if (!/int\s+w\s*=\s*4\s*/.test(code)) return fail('Объяви w = 4');
+        if (!/h\s*=\s*6\s*/.test(code)) return fail('Объяви h = 6');
+        if (!/cout\s*<<\s*(w\s*\*\s*h|h\s*\*\s*w)\s*;/.test(code) && !/cout\s*<<\s*24\s*;/.test(code))
+          return fail('Выведи w * h');
+        return ok('Площадь считается верно.');
+      }
+    }
+  ];
+
+  function ok(msg){ return { ok: true, msg: msg }; }
+  function fail(msg){ return { ok: false, msg: msg }; }
+
+  let tab = 'theory';
+  let theoryId = 'intro';
+
+  function progressKey(){ return 'math_cpp_progress_v1_' + (current || 'guest'); }
+  function loadProgress(){
+    try { return JSON.parse(localStorage.getItem(progressKey()) || '{}'); } catch(e){ return {}; }
+  }
+  function saveProgress(p){ localStorage.setItem(progressKey(), JSON.stringify(p || {})); }
+
+  function render(){
+    const c = document.getElementById('content');
+    if (!c) return;
+    const prog = loadProgress();
+    const doneN = TASKS.filter(t => prog[t.id] === 'ok').length;
+
+    let body = '';
+    if (tab === 'theory') {
+      const t = THEORY.find(x => x.id === theoryId) || THEORY[0];
+      body = `
+        <div class="mg-cpp-tabs">
+          ${THEORY.map(x => `<button type="button" class="${x.id===theoryId?'active':''}" data-th="${x.id}">${x.title}</button>`).join('')}
+        </div>
+        ${t.html}`;
+    } else {
+      body = TASKS.map(t => {
+        const st = prog[t.id];
+        const badge = st === 'ok' ? '✓ верно' : (st === 'bad' ? '✗ пока неверно' : 'не решено');
+        return `<div class="mg-cpp-task" data-task="${t.id}">
+          <h3>${t.title} <span class="muted" style="font-size:12px;font-weight:600">· ${badge}</span></h3>
+          <p class="prompt">${t.prompt}</p>
+          <textarea class="mg-cpp-editor" spellcheck="false">${t.starter}</textarea>
+          <div class="mg-cpp-actions">
+            <button type="button" data-check="${t.id}">Проверить код</button>
+            <button type="button" class="secondary" data-reset="${t.id}">Сбросить</button>
+          </div>
+          <div class="mg-cpp-feedback" id="fb-${t.id}"></div>
+        </div>`;
+      }).join('');
+    }
+
+    c.innerHTML = `<div class="mg-cpp-shell"><div class="mg-cpp-wrap">
+      <div class="mg-cpp-hero">
+        <div class="mg-cpp-kicker">Раздел · C++</div>
+        <h1>Программирование C++</h1>
+        <p>Теория для старта и задачи, где ты пишешь код. Автопроверка смотрит структуру программы (объявления, cin/cout, нужные конструкции) — как тренажёр введения в язык.</p>
+        <p style="margin-top:8px;color:#7dd3fc;font-size:13px">Решено задач: <b>${doneN}/${TASKS.length}</b></p>
+      </div>
+      <div class="mg-cpp-tabs">
+        <button type="button" class="${tab==='theory'?'active':''}" data-tab="theory">Теория</button>
+        <button type="button" class="${tab==='tasks'?'active':''}" data-tab="tasks">Задачи</button>
+      </div>
+      <div id="mgCppBody">${body}</div>
+    </div></div>`;
+
+    // binds
+    c.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.getAttribute('data-tab'); render(); });
+    c.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { theoryId = b.getAttribute('data-th'); tab = 'theory'; render(); });
+    c.querySelectorAll('[data-check]').forEach(b => b.onclick = () => {
+      const id = b.getAttribute('data-check');
+      const task = TASKS.find(t => t.id === id);
+      const box = c.querySelector(`.mg-cpp-task[data-task="${id}"] .mg-cpp-editor`);
+      const fb = document.getElementById('fb-' + id);
+      if (!task || !box || !fb) return;
+      const result = task.check(box.value || '');
+      const prog2 = loadProgress();
+      prog2[id] = result.ok ? 'ok' : 'bad';
+      saveProgress(prog2);
+      fb.className = 'mg-cpp-feedback ' + (result.ok ? 'ok' : 'bad');
+      fb.textContent = result.msg;
+      if (result.ok) {
+        try { if (typeof markStrikeActivity === 'function') markStrikeActivity(); } catch(e) {}
+        // soft refresh badge
+        const h = b.closest('.mg-cpp-task').querySelector('h3');
+        if (h) h.innerHTML = task.title + ' <span class="muted" style="font-size:12px;font-weight:600">· ✓ верно</span>';
+      }
+    });
+    c.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => {
+      const id = b.getAttribute('data-reset');
+      const task = TASKS.find(t => t.id === id);
+      const box = c.querySelector(`.mg-cpp-task[data-task="${id}"] .mg-cpp-editor`);
+      if (task && box) box.value = task.starter;
+      const fb = document.getElementById('fb-' + id);
+      if (fb) { fb.className = 'mg-cpp-feedback'; fb.textContent = ''; }
+    });
+  }
+
+  const _page = window.page;
+  window.page = async function(name, btn){
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'cpp') render();
+    } catch(e) { console.warn(e); }
+    return res;
+  };
+
+  console.log('C++ section ready:', TASKS.length, 'tasks');
 })();
 </script>
 </body></html>
