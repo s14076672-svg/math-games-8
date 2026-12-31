@@ -14865,6 +14865,20 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
 .mg-cz-chk input{flex:1;min-width:130px}
 .mg-cz-fb{font-size:13px;font-weight:700}
 .mg-cz-fb.ok{color:#4ade80}.mg-cz-fb.bad{color:#f87171}
+
+.mg-cz-fly{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;display:flex;align-items:center;will-change:transform;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.mg-cz-fly.rev{flex-direction:row-reverse}
+.mg-cz-fly.rev svg.mg-cz-jet{transform:scaleX(-1)}
+.mg-cz-rope{width:28px;height:3px;background:#a8a29e;border-radius:2px;flex:none}
+.mg-cz-banner{
+  flex:none;padding:9px 18px;border-radius:6px;font-weight:900;font-size:19px;white-space:nowrap;color:#7c2d12;
+  background:linear-gradient(180deg,#fef3c7,#fcd34d);border:3px solid #b45309;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);letter-spacing:.02em;
+  transform-origin:left center;animation:mgczWave .55s ease-in-out infinite alternate;
+}
+.mg-cz-fly.rev .mg-cz-banner{transform-origin:right center}
+@keyframes mgczWave{from{transform:skewY(-4deg) scaleX(1)}to{transform:skewY(4deg) scaleX(.97)}}
+@media (prefers-reduced-motion:reduce){.mg-cz-fly{display:none}}
 </style>
 <script id="mg-chumaz-v1">
 (function(){
@@ -15155,6 +15169,84 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   }
   ];
 
+
+  // ---------- пластилиновые истребители ----------
+  var JET_COLORS = [['#ef4444','#991b1b'],['#3b82f6','#1e3a8a'],['#22c55e','#166534'],['#f59e0b','#92400e'],['#a855f7','#581c87'],['#ec4899','#831843']];
+  var flyCount = 0;
+  function ensureDefs(){
+    if (document.getElementById('mgczDefs')) return;
+    var d = document.createElement('div');
+    d.id = 'mgczDefs';
+    d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML = '<svg width="0" height="0"><defs><filter id="mgczLump" x="-10%" y="-10%" width="120%" height="120%">'
+      + '<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>'
+      + '</filter></defs></svg>';
+    document.body.appendChild(d);
+  }
+  function jetSvg(c){
+    var m = c[0], dk = c[1];
+    return '<svg class="mg-cz-jet" viewBox="0 0 124 64" width="124" height="64" aria-hidden="true">'
+      + '<g filter="url(#mgczLump)" stroke="'+dk+'" stroke-width="3" stroke-linejoin="round">'
+      +   '<path d="M8,32 C20,24 60,22 100,28 C112,30 120,32 120,33 C120,35 112,37 100,38 C60,42 20,40 8,32Z" fill="'+m+'"/>'
+      +   '<path d="M48,29 L74,6 L84,6 L72,29Z" fill="'+m+'"/>'
+      +   '<path d="M48,37 L74,58 L84,58 L72,37Z" fill="'+m+'"/>'
+      +   '<path d="M10,31 L3,10 L16,10 L30,28Z" fill="'+m+'"/>'
+      +   '<ellipse cx="88" cy="28" rx="11" ry="5.5" fill="#bae6fd" stroke="'+dk+'" stroke-width="2.5"/>'
+      + '</g>'
+      + '<ellipse cx="60" cy="27" rx="26" ry="2.6" fill="#fff" opacity=".35"/>'
+      + '<circle cx="40" cy="34" r="2" fill="'+dk+'" opacity=".35"/><circle cx="55" cy="35" r="1.6" fill="'+dk+'" opacity=".35"/>'
+      + '</svg>';
+  }
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  function launchJet(delay){
+    if (flyCount > 28) return;
+    ensureDefs();
+    var W = window.innerWidth, H = window.innerHeight;
+    var dirs = ['L2R','R2L','T2B','B2T'];
+    var dir = dirs[Math.floor(Math.random()*4)];
+    var el = document.createElement('div');
+    el.className = 'mg-cz-fly' + (dir==='R2L' ? ' rev' : '');
+    el.innerHTML = '<div class="mg-cz-banner">Тащи рапортичку</div><div class="mg-cz-rope"></div>'
+      + jetSvg(JET_COLORS[Math.floor(Math.random()*JET_COLORS.length)]);
+    document.body.appendChild(el);
+    var w = el.offsetWidth || 340, h = el.offsetHeight || 64;
+    var far = w + 80, wob = rnd(25,70) * (Math.random()<.5?-1:1);
+    var a, b, c, rot = '';
+    if (dir==='L2R' || dir==='R2L') {
+      var y = rnd(0.06,0.86)*H - h/2;
+      var x0 = dir==='L2R' ? -far : W+80, x1 = dir==='L2R' ? W+80 : -far;
+      a = 'translate('+x0+'px,'+y+'px)';
+      b = 'translate('+((x0+x1)/2)+'px,'+(y+wob)+'px)';
+      c = 'translate('+x1+'px,'+y+'px)';
+    } else {
+      var x = rnd(0.08,0.88)*W - w/2;
+      var y0 = dir==='T2B' ? -far : H+far, y1 = dir==='T2B' ? H+far : -far;
+      rot = dir==='T2B' ? ' rotate(90deg)' : ' rotate(-90deg)';
+      // после поворота центр блока остаётся на месте: сдвигаем так, чтобы он пролетал по вертикали
+      var cy0 = y0 - h/2 + w/2*0, cy1 = y1 - h/2;
+      a = 'translate('+x+'px,'+cy0+'px)'+rot;
+      b = 'translate('+(x+wob)+'px,'+((cy0+cy1)/2)+'px)'+rot;
+      c = 'translate('+x+'px,'+cy1+'px)'+rot;
+    }
+    el.style.opacity = '0';
+    flyCount++;
+    var anim = el.animate(
+      [{transform:a,opacity:1},{transform:b,opacity:1},{transform:c,opacity:1}],
+      {duration: rnd(5200,8200), delay: delay||0, easing:'linear', fill:'both'}
+    );
+    var done = function(){ flyCount--; if (el.parentNode) el.parentNode.removeChild(el); };
+    anim.onfinish = done;
+    anim.oncancel = done;
+  }
+  function flyby(n){
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (var i=0;i<n;i++) launchJet(i*rnd(250,520));
+    } catch(e){ console.warn(e); }
+  }
+  window.mgChumazFlyby = flyby;
+
   // ---------- состояние и хранение ----------
   var state = { grade: null, open: {} };
 
@@ -15228,6 +15320,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
         fb.className = 'mg-cz-fb ' + (good ? 'ok' : 'bad');
         fb.textContent = good ? 'Верно ✓' : 'Пока неверно — перечитай главу и попробуй ещё раз';
         if (!good) return;
+        flyby(5);
         var det = box.closest('details.mg-cz-ch');
         var id = det.getAttribute('data-ch');
         box.setAttribute('data-solved','1');
@@ -15253,7 +15346,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
   var _page = window.page;
   window.page = async function(name, btn){
     var res = await _page.apply(this, arguments);
-    try { if (name === 'chumaz') { state.grade = null; render(); } } catch(e) { console.warn(e); }
+    try { if (name === 'chumaz') { state.grade = null; render(); flyby(10); } } catch(e) { console.warn(e); }
     return res;
   };
 
