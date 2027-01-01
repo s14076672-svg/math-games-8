@@ -412,6 +412,7 @@ button:active:not(:disabled){transform:scale(.97)}
    <button data-page="battles" onclick="page('battles',this)">⚡ Баттлы</button>
    <button data-page="mathgames" onclick="page('mathgames',this)">♟ Мат игры</button>
    <button data-page="teams" onclick="page('teams',this)">👥 Команды</button>
+   <button data-page="mgteams" onclick="page('mgteams',this)">📋 Заявки на мат-игры</button>
    <button data-page="mginfo" onclick="page('mginfo',this)">📣 Информация</button>
    <button data-page="tourtable" onclick="page('tourtable',this)">▦ Таблица</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
@@ -735,7 +736,7 @@ function saveTeamsStore(st) {
 
 const TUBLENUS_TEAM_SEED = Object.freeze({
   classGroup: '8.1',
-  teamName: 'Тубленус',
+  teamName: 'Тюлени',
   members: [
     { login: 'Tublenus', displayName: 'Тубленус' },
     { login: 'MaksimYabl', displayName: 'Макс Ябл' },
@@ -746,8 +747,23 @@ const TUBLENUS_TEAM_SEED = Object.freeze({
 function ensureTublenusTeamSeed() {
   const st = getTeamsStore();
   const cg = TUBLENUS_TEAM_SEED.classGroup;
-  const name = TUBLENUS_TEAM_SEED.teamName;
+  const name = TUBLENUS_TEAM_SEED.teamName; // Тюлени
   if (!st[cg]) st[cg] = {};
+  // миграция: старая команда «Тубленус» → «Тюлени»
+  if (st[cg]['Тубленус'] && !st[cg][name]) {
+    st[cg][name] = Object.assign({}, st[cg]['Тубленус'], { name: name });
+  }
+  if (st[cg]['Тубленус']) {
+    // переносим участников и удаляем дубликат из рейтинга
+    const oldT = st[cg]['Тубленус'];
+    const prev0 = st[cg][name] || { members: [], createdBy: 'Tublenus', createdAt: new Date().toISOString() };
+    const map0 = new Map();
+    for (const m of (prev0.members || []).concat(oldT.members || [])) {
+      if (m && m.login && !m.removed) map0.set(m.login, m);
+    }
+    st[cg][name] = { name, createdBy: prev0.createdBy || oldT.createdBy || 'Tublenus', createdAt: prev0.createdAt || oldT.createdAt || new Date().toISOString(), members: [...map0.values()] };
+    delete st[cg]['Тубленус'];
+  }
   const prev = st[cg][name] || { members: [], createdBy: 'Tublenus', createdAt: new Date().toISOString() };
   const byLogin = new Map();
   for (const m of (prev.members || [])) {
@@ -758,7 +774,7 @@ function ensureTublenusTeamSeed() {
     const old = byLogin.get(m.login) || {};
     byLogin.set(m.login, { ...old, login: m.login, displayName: m.displayName, joinedAt: old.joinedAt || now, removed: false });
   }
-  st[cg][name] = { name, createdBy: prev.createdBy || 'Tublenus', createdAt: prev.createdAt || now, members: [...byLogin.values()] };
+  st[cg][name] = { name, createdBy: prev.createdBy || 'Tublenus', createdAt: prev.createdAt || now, members: [...byLogin.values()], registeredMg: true, registeredAt: prev.registeredAt || now };
   saveTeamsStore(st);
   for (const m of TUBLENUS_TEAM_SEED.members) {
     let p = null;
@@ -3054,6 +3070,7 @@ async function page(name, btn) {
     const teamRows = [];
     Object.keys(st || {}).forEach(cg => {
       Object.keys(st[cg] || {}).forEach(teamName => {
+        if (teamName === 'Тубленус' || teamName === 'Тюбленус') return; // убрана из рейтинга, остаётся «Тюлени»
         const t = st[cg][teamName];
         // members from team record + any profile that claims this team in this bucket
         const byLogin = Object.create(null);
@@ -16570,24 +16587,68 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
       var msg = document.getElementById('mgTeamMsg');
       if (!name) { if (msg) msg.textContent = 'Введи название'; return; }
       if (name.length > 40) { if (msg) msg.textContent = 'Слишком длинное'; return; }
+      if (name === 'Тубленус' || name === 'Тюбленус') {
+        if (msg) msg.textContent = 'Используй название «Тюлени» — «Тубленус» убрана из рейтинга'; return;
+      }
       try {
         if (typeof ensureTeam === 'function') ensureTeam(bucket, name, current);
         else {
           var st = getTeamsStore();
           if (!st[bucket]) st[bucket] = {};
-          if (!st[bucket][name]) st[bucket][name] = { name:name, createdBy:current, createdAt:new Date().toISOString(), members:[] };
+          if (!st[bucket][name]) st[bucket][name] = { name:name, createdBy:current, createdAt:new Date().toISOString(), members:[], registeredMg: true };
+          else st[bucket][name].registeredMg = true;
           saveTeamsStore(st);
         }
       } catch(e) { console.warn(e); }
-      joinTeamName(name);
+      askFullNameThen(name, true);
     };
   }
 
-  function joinTeamName(teamName){
+  function askFullNameThen(teamName, isCreate){
+    var c = document.getElementById('content');
+    if (!c) return;
+    var prev = (currentProfile && currentProfile.displayName) || '';
+    var box = document.createElement('div');
+    box.className = 'review-card';
+    box.id = 'mgNameGate';
+    box.innerHTML = '<h3>Фамилия и имя</h3>'
+      + '<p class="muted">Чтобы вступить в команду «'+esc(teamName)+'», укажи <b>фамилию и имя</b> как в школе (не ник).</p>'
+      + '<label>Фамилия</label><input id="mgJoinLast" placeholder="Иванов" autocomplete="family-name">'
+      + '<label>Имя</label><input id="mgJoinFirst" placeholder="Иван" autocomplete="given-name">'
+      + '<div class="row" style="margin-top:12px"><button type="button" id="mgJoinGo">'+(isCreate?'Создать и вступить':'Вступить')+'</button>'
+      + '<button type="button" class="ghost" id="mgJoinCancel">Отмена</button></div>'
+      + '<div id="mgJoinErr" class="muted" style="margin-top:8px"></div>';
+    var host = document.getElementById('mgTeamMsg') || c;
+    var old = document.getElementById('mgNameGate');
+    if (old) old.remove();
+    c.appendChild(box);
+    box.scrollIntoView({behavior:'smooth', block:'nearest'});
+    // prefill if already "Фамилия Имя"
+    if (prev && prev.indexOf(' ') > 0) {
+      var parts = prev.trim().split(/\s+/);
+      document.getElementById('mgJoinLast').value = parts[0] || '';
+      document.getElementById('mgJoinFirst').value = parts.slice(1).join(' ') || '';
+    }
+    document.getElementById('mgJoinCancel').onclick = function(){ box.remove(); };
+    document.getElementById('mgJoinGo').onclick = function(){
+      var last = (document.getElementById('mgJoinLast').value || '').trim();
+      var first = (document.getElementById('mgJoinFirst').value || '').trim();
+      var err = document.getElementById('mgJoinErr');
+      if (!last || !first) { if (err) err.textContent = 'Нужны и фамилия, и имя'; return; }
+      if (last.length < 2 || first.length < 2) { if (err) err.textContent = 'Слишком коротко — напиши полностью'; return; }
+      if (!/^[A-Za-zА-Яа-яЁё\-\s]+$/.test(last) || !/^[A-Za-zА-Яа-яЁё\-\s]+$/.test(first)) {
+        if (err) err.textContent = 'Только буквы (можно дефис)'; return;
+      }
+      var full = last + ' ' + first;
+      doJoinTeam(teamName, full);
+    };
+  }
+
+  function doJoinTeam(teamName, fullName){
     if (!current || !currentProfile) return;
     var p = currentProfile;
     var bucket = currentBucket();
-    var member = { login: current, displayName: p.displayName || current, joinedAt: new Date().toISOString(), removed: false };
+    var member = { login: current, displayName: fullName, joinedAt: new Date().toISOString(), removed: false };
     try {
       var st = getTeamsStore();
       if (!st[bucket]) st[bucket] = {};
@@ -16595,6 +16656,9 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
       var members = (st[bucket][teamName].members || []).filter(function(m){ return m && m.login !== current; });
       members.push(member);
       st[bucket][teamName].members = members;
+      // флаг: команда участвует в мат-играх
+      st[bucket][teamName].registeredMg = true;
+      st[bucket][teamName].registeredAt = st[bucket][teamName].registeredAt || new Date().toISOString();
       saveTeamsStore(st);
       if (typeof cloudSaveTeam === 'function') {
         cloudSaveTeam({ class_group: bucket, name: teamName, created_by: st[bucket][teamName].createdBy, created_at: st[bucket][teamName].createdAt, members: members }).catch(function(){});
@@ -16602,15 +16666,75 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
     } catch(e) { console.warn(e); }
     p.team = teamName;
     p.teamBucket = bucket;
+    p.displayName = fullName;
     currentProfile = p;
     try { saveProfile(p); } catch(e) {}
     var welcome = document.getElementById('welcome');
     if (welcome) {
-      welcome.textContent = 'Привет, ' + (p.displayName || p.login) + '! · ' +
+      welcome.textContent = 'Привет, ' + fullName + '! · ' +
         (p.otherSchool ? ('шк. ' + (p.schoolNumber||'') + ' · ') : '') + (p.classGroup||'') + ' · ' + p.team;
     }
-    try { toast('Ты в команде «' + teamName + '»'); } catch(e) {}
+    try { toast('Ты в команде «' + teamName + '» как ' + fullName); } catch(e) {}
     renderTeamsPage();
+  }
+
+  function joinTeamName(teamName){
+    askFullNameThen(teamName, false);
+  }
+
+  function allTeamsFlat(){
+    var st = {};
+    try { st = (typeof getTeamsStore === 'function') ? getTeamsStore() : {}; } catch(e) { st = {}; }
+    var rows = [];
+    Object.keys(st || {}).forEach(function(cg){
+      Object.keys(st[cg] || {}).forEach(function(tn){
+        if (tn === 'Тубленус' || tn === 'Тюбленус') return;
+        var t = st[cg][tn] || {};
+        var members = (t.members || []).filter(function(m){ return m && !m.removed; });
+        rows.push({
+          classGroup: cg,
+          name: tn,
+          members: members,
+          registeredMg: !!t.registeredMg || members.length > 0,
+          createdAt: t.createdAt || '',
+          createdBy: t.createdBy || ''
+        });
+      });
+    });
+    rows.sort(function(a,b){
+      return String(a.classGroup).localeCompare(String(b.classGroup),'ru') || String(a.name).localeCompare(String(b.name),'ru');
+    });
+    return rows;
+  }
+
+  function renderMgTeamsRegistry(){
+    var c = document.getElementById('content');
+    if (!c) return;
+    try { if (typeof ensureTublenusTeamSeed === 'function') ensureTublenusTeamSeed(); } catch(e) {}
+    try { if (typeof rebuildTeamsFromProfiles === 'function') rebuildTeamsFromProfiles(); } catch(e) {}
+    var rows = allTeamsFlat().filter(function(r){ return r.registeredMg; });
+    var table = rows.map(function(r, i){
+      var mem = (r.members || []).map(function(m){
+        return '<div style="padding:2px 0">'+esc(m.displayName || m.login)
+          + ' <span class="muted" style="font-size:11px">('+esc(m.login)+')</span></div>';
+      }).join('') || '<span class="muted">нет участников</span>';
+      var school = String(r.classGroup).indexOf('ext-')===0 ? ('Школа '+String(r.classGroup).slice(4)) : ('класс '+r.classGroup);
+      return '<tr>'
+        + '<td>'+(i+1)+'</td>'
+        + '<td class="name-cell"><b>'+esc(r.name)+'</b><div class="muted">'+esc(school)+'</div></td>'
+        + '<td style="text-align:left">'+mem+'</td>'
+        + '<td>'+((r.members||[]).length)+'</td>'
+        + '</tr>';
+    }).join('') || '<tr><td colspan="4" class="muted">Пока никто не зарегистрировал команду на мат-игры. Создайте команду в разделе «Команды».</td></tr>';
+
+    c.innerHTML = '<h2 class="section-title">📋 Команды на мат-игры</h2>'
+      + '<p class="muted">Отдельный список команд, заявившихся на математические игры. Здесь — названия и полный состав (фамилия и имя).</p>'
+      + '<div class="topic-banner"><div><h3>Зарегистрировано: '+rows.length+'</h3>'
+      + '<p>Сбор капитанов — по анонсу на главной. Данные с этого устройства и из облака (если доступно).</p></div></div>'
+      + '<div class="rating-table"><table><thead><tr>'
+      + '<th>#</th><th>Команда</th><th>Участники</th><th>Состав</th>'
+      + '</tr></thead><tbody>'+table+'</tbody></table></div>'
+      + '<p class="muted" style="margin-top:12px;font-size:12px">Чтобы попасть в список: «Команды» → вступить или создать → указать фамилию и имя.</p>';
   }
 
   var _page = window.page;
@@ -16623,11 +16747,17 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
         });
         renderTeamsPage();
       }
+      if (name === 'mgteams') {
+        document.querySelectorAll('.nav button').forEach(function(x){
+          x.classList.toggle('active', x.dataset.page === 'mgteams');
+        });
+        renderMgTeamsRegistry();
+      }
     } catch(e) { console.warn(e); }
     return res;
   };
 
-  console.log('Teams menu page ready');
+  console.log('Teams menu page ready + mg registry');
 })();
 </script>
 
