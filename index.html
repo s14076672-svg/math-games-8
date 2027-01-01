@@ -313,7 +313,7 @@ button:active:not(:disabled){transform:scale(.97)}
 <div class="wrap">
 <header class="top"><div class="brand">✦ <span>MATH</span> GAMES 7–8</div><span class="pill">Подготовка к мат. играм</span></header>
 <section id="login" class="card login">
-<div class="news" role="note" aria-label="📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik."><div><span>📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik.</span><span aria-hidden="true">📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — в чате на этом сайте у администратора Mopsik.</span></div></div>
+<div class="news" role="note" aria-label="📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — создателям сайта (через чат на этом сайте)."><div><span>📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — создателям сайта (через чат на этом сайте).</span><span aria-hidden="true">📣 МАТ-ИГРЫ: сбор капитанов команд — 15 января 2027 года. До этого дня 7 и 8 классам нужно собрать команды и выбрать капитанов. Все подробности — создателям сайта (через чат на этом сайте).</span></div></div>
 <style>.news{width:100%;box-sizing:border-box;overflow:hidden;background:#000;color:#fff;border-radius:16px;padding:18px 0;margin:0 0 18px;font-weight:800;font-size:19px;white-space:nowrap;box-shadow:0 0 22px #7c3aed80}
 .news>div{display:inline-flex;animation:run 24s linear infinite}.news span{padding-right:80px}/* news hover pause removed — caused jank */
 @keyframes run{to{transform:translateX(-50%)}}</style>
@@ -417,7 +417,7 @@ button:active:not(:disabled){transform:scale(.97)}
    <button data-page="tourtable" onclick="page('tourtable',this)">▦ Таблица</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
    <button data-page="settings" onclick="page('settings',this)">⚙ Настройки</button>
-   <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка</button>
+   <button id="adminnav" data-page="admin" onclick="page('admin',this)" class="hidden">⚙ Проверка работ</button>
    <button id="toureditnav" data-page="touredit" onclick="page('touredit',this)" class="hidden">▦ Изменить таблицу</button>
    <button id="notifnav" data-page="notifadmin" onclick="page('notifadmin',this)" class="hidden">🔔 Уведомления</button>
    <button id="glavkomnav" data-page="glavkom" onclick="page('glavkom',this)" class="hidden">🛡 Главком · баги</button>
@@ -897,11 +897,13 @@ function teamsForClass(cg) {
   return st[cg] || {};
 }
 function ensureTeam(cg, teamName, creator) {
+  if (!teamName || teamName === 'Без команды') return null;
   const st = getTeamsStore();
   if (!st[cg]) st[cg] = {};
   if (!st[cg][teamName]) {
     st[cg][teamName] = { name: teamName, createdBy: creator, createdAt: new Date().toISOString(), members: [] };
   }
+  if (st[cg]['Без команды']) { delete st[cg]['Без команды']; }
   saveTeamsStore(st);
   return st[cg][teamName];
 }
@@ -1065,7 +1067,7 @@ function loadProfile(login) {
 
 
 async function restoreTeamMembership(login) {
-  if (login === 'Mopsik') return {login,grade:8,classGroup:'все классы',team:'Администратор',displayName:'Мопсик'};
+  if (login === 'Mopsik') return {login,grade:8,classGroup:'все классы',team:'',displayName:'Мопсик'};
   const local = loadProfile(login);
   if (local && local.team && local.displayName && local.classGroup) {
     return {
@@ -1114,7 +1116,7 @@ async function renderAdminTeams() {
   try {
     const groups = await Promise.all(CLASS_GROUPS.map(cloudLoadTeamsForClass));
     if (current !== 'Mopsik') return;
-    host.innerHTML = groups.flat().map(t => '<div class="review-card"><b>'+esc(t.class_group)+' · '+esc(t.name)+'</b>'+
+    host.innerHTML = groups.flat().filter(t => t && t.name && t.name !== 'Без команды' && String(t.name).trim()).map(t => '<div class="review-card"><b>'+esc(t.class_group)+' · '+esc(t.name)+'</b>'+
       (t.members || []).filter(m=>!m.removed).map(m=>'<div class="row"><span>'+esc(m.displayName || m.login)+'</span><button class="secondary team-remove">Исключить</button></div>').join('')+'</div>').join('') || 'Команд пока нет.';
     const buttons = host.querySelectorAll('.team-remove');
     const entries = groups.flat().flatMap(t=>(t.members||[]).filter(m=>!m.removed).map(m=>[t,m]));
@@ -1333,7 +1335,7 @@ function enterApp(profile) {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   const welcomeName = profile.displayName || profile.login;
-  document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + (profile.otherSchool ? ('шк. '+profile.schoolNumber+' · ') : '') + profile.classGroup + ' · ' + profile.team;
+  document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + (profile.otherSchool ? ('шк. '+profile.schoolNumber+' · ') : '') + profile.classGroup + ' · ' + ((!profile.team || profile.team === 'Без команды') ? 'нет команды' : profile.team);
   document.getElementById('rolepill').textContent = profile.grade === 7 ? '7 класс' : '8 класс';
   document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
   // Баттлы доступны всем, включая Мопсика
@@ -2570,7 +2572,7 @@ window.doLogin = async function doLogin() {
 
     if (u === 'Mopsik') {
       try { window._allowBattlesWithoutTeam = true; } catch (e) {}
-      enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик', teamBucket:''});
+      enterApp({login:u, grade:8, classGroup:'все классы', team:'', displayName:'Мопсик', teamBucket:''});
       resetBtn();
       return true;
     }
@@ -2982,7 +2984,7 @@ async function page(name, btn) {
 
     const gradeUsers = [];
     userSet.forEach(u => {
-      if (!u || u === 'Mopsik') return;
+      if (!u) return;
       const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
       const p = prof(u);
       const ug = (p && p.grade) || (meta && meta.grade) || 8;
@@ -3139,7 +3141,7 @@ async function page(name, btn) {
     const ms = Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0);
     const emptyPerson = '<tr><td colspan="' + (5 + topicCols.length) + '">Пока нет данных</td></tr>';
     c.innerHTML = `<h2 class="section-title">Рейтинг · ${g === 7 ? '7 класс' : '8 класс'}</h2>
-      <p class="muted">Баллы после проверки Mopsik. Собрано за ${ms} мс.</p>
+      <p class="muted">Баллы после проверки создателями сайта. Собрано за ${ms} мс.</p>
 
       <h3 style="margin-top:18px">Рейтинг команд</h3>
       <p class="muted">Сумма по участникам. Всего команд: <b>${teamRows.length}</b>.</p>
@@ -3161,7 +3163,7 @@ async function page(name, btn) {
   }
 
   if (name === 'notifadmin') {
-    if (current !== 'Mopsik') { c.innerHTML = '<p class="muted">Только для администратора.</p>'; return; }
+    if (current !== 'Mopsik') { c.innerHTML = '<p class="muted">Только для создателей сайта.</p>'; return; }
     renderNotifAdmin(c);
     return;
   }
@@ -3173,7 +3175,7 @@ async function page(name, btn) {
   }
   if (name === 'admin' && current === 'Mopsik') {
     c.innerHTML = `<h2 class="section-title">Проверка</h2>
-      <p class="muted">Проверка решений и отметки по задачам.</p>
+      <p class="muted">Проверка решений и отметки по задачам (для создателей сайта).</p>
       <div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap">
         <button type="button" class="secondary" id="btnRefreshSubs">🔄 Обновить из облака</button>
         <button type="button" class="ghost" id="btnSyncPending">⬆ Дослать локальные</button>
@@ -3268,7 +3270,7 @@ function renderMentorProgressTasks() {
   }).join('');
 }
 async function saveManualTaskProgress(username, taskId) {
-  if (current !== 'Mopsik') return toast('Нет прав для изменения отметок.');
+  if (current !== 'Mopsik') return toast('Нет прав. Обратитесь к создателям сайта.');
   const task = tasks.find(t => t.id === Number(taskId));
   const select = document.getElementById('manual-progress-' + taskId);
   if (!task || !select) return;
@@ -3407,7 +3409,7 @@ async function saveSub(t, text, photo, photoData) {
     console.warn('saveSub cloud', e);
     cloudAvailable = false;
     setCloudWarning(true, isCloudNetworkError(e)
-      ? 'Решение сохранено на устройстве. Облако недоступно — включите VPN и откройте сайт снова. Наставник увидит работу после синхронизации.'
+      ? 'Решение сохранено на устройстве. Облако недоступно — включите VPN и откройте сайт снова. Создатели сайта увидят работу после синхронизации.'
       : 'Решение сохранено локально. Облако: ' + (e.message || e));
     try { setTimeout(() => { try { syncPendingSubmissions(); } catch (e3) {} }, 5000); } catch (e4) {}
   }
@@ -3513,7 +3515,7 @@ function statusLabel(status) {
   return '<span class="muted">◷ Ожидает проверки</span>';
 }
 async function reviewSubmission(id) {
-  if(current!=='Mopsik') return toast('Нет прав для проверки.');
+  if(current!=='Mopsik') return toast('Нет прав. Обратитесь к создателям сайта.');
   const subs=getSubs(), item=subs[id]; if(!item) return toast('Решение не найдено.');
   const statusEl=document.getElementById('status-'+id);
   const commentEl=document.getElementById('comment-'+id);
@@ -3607,7 +3609,7 @@ async function submitTask() {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    msg.textContent = cloudAvailable ? 'Решение отправлено наставнику.' : 'Решение сохранено локально (облако недоступно — текст всё равно записан).';
+    msg.textContent = cloudAvailable ? 'Решение передано создателям сайта.' : 'Решение сохранено локально (облако недоступно — текст всё равно записан).';
     document.getElementById('solution').value = '';
     document.getElementById('photo').value = '';
   } catch (error) {
@@ -3626,7 +3628,7 @@ async function submitFromTask(id) {
   try {
     const imageData = await compressSubmissionImage(f);
     await saveSub(t, txt, f?.name, imageData);
-    toast(cloudAvailable ? 'Решение отправлено наставнику на проверку.' : 'Решение сохранено. Наставник увидит его после синхронизации (если облако недоступно — откройте сайт с того же браузера или включите VPN).');
+    toast(cloudAvailable ? 'Решение передано создателям сайта на проверку.' : 'Решение сохранено. Создатели сайта увидят его после синхронизации (если облако недоступно — откройте сайт с того же браузера или включите VPN).');
     page('home', document.querySelector('[data-page=home]'));
   } catch (error) {
     toast(error.message || 'Не удалось сохранить фотографию.');
@@ -5518,7 +5520,7 @@ function registerServiceWorker() {
 
 function renderNotifAdmin(c) {
   const cfg = getNotifConfig();
-  c.innerHTML = `<h2 class="section-title">Уведомления (админ)</h2>
+  c.innerHTML = `<h2 class="section-title">Уведомления (создатели)</h2>
     <p class="muted">Настройки для учеников, которые установили приложение / разрешили уведомления на этом устройстве. Рассылка локальная (на устройстве ученика), без Play Market.</p>
     <div class="item">
       <label><input type="checkbox" id="nfEnabled" ${cfg.enabled?'checked':''}> Включить напоминания</label>
@@ -7362,7 +7364,7 @@ setInterval(()=>{ if(!mode&&current&&sbAccessToken) sync(); },4000);
       if(name==='mginfo') return renderMgInfo(c);
       if(name==='tourtable') return renderTourTable(c, false);
       if(name==='touredit'){
-        if(current!=='Mopsik'){ c.innerHTML='<p>Только для администратора.</p>'; return; }
+        if(current!=='Mopsik'){ c.innerHTML='<p>Только для создателей сайта.</p>'; return; }
         return renderTourTable(c, true);
       }
     }
@@ -9179,7 +9181,7 @@ function indQuiz(k){
         note.id = 'noTeamBattleNote';
         note.className = 'notice';
         note.style.marginTop = '10px';
-        note.innerHTML = '<b>Без команды — не проблема.</b> Личные баттлы (1 на 1 и FFA) доступны Мопсику и всем, кто не в команде. Командные бои — только если есть команда.';
+        note.innerHTML = '<b>Нет команды — не проблема.</b> Личные баттлы (1 на 1 и FFA) доступны Мопсику и всем, кто не в команде. Командные бои — только если есть команда.';
         var hero = hub.querySelector('.battle-hero') || hub;
         hero.appendChild(note);
       }
@@ -11547,7 +11549,7 @@ function indQuiz(k){
       <div class="mg-focus-question">${t.text}</div>
       <div style="margin-top:22px"><h3 style="color:#e8fff8;margin:0 0 8px">Твоё решение</h3><div id="mgFocusToolbar"></div><textarea id="focusAnswer" placeholder="Запиши решение по шагам: формулы, вычисления, объяснение и ответ…" style="min-height:190px;background:#0d1728;color:#f1f5ff;border-color:#364865"></textarea>
       <label style="color:#d6e2f7">📷 Фото решения (необязательно)<input id="mgFocusPhoto" type="file" accept="image/*" capture="environment" style="margin-top:7px;background:#0d1728;color:#eaf1ff"></label><p id="mgFocusPhotoName" class="mg-focus-muted">Фото не выбрано</p></div>
-      <div class="mg-focus-actions"><button type="button" class="secondary" id="mgFocusPause" onclick="mgFocusPauseToggle()">Пауза</button><button type="button" onclick="submitFromFocus(${Number(t.id)})">Отправить Mopsik на проверку</button><button type="button" class="focus-exit" onclick="exitFocusMode()">Выйти из фокуса</button></div>
+      <div class="mg-focus-actions"><button type="button" class="secondary" id="mgFocusPause" onclick="mgFocusPauseToggle()">Пауза</button><button type="button" onclick="submitFromFocus(${Number(t.id)})">Отправить создателям сайта</button><button type="button" class="focus-exit" onclick="exitFocusMode()">Выйти из фокуса</button></div>
       <p class="mg-focus-muted" style="margin-top:13px">Теория не открывается поверх задачи. После отправки Mopsik проверит решение и начислит баллы по результату.</p>
     </div>`;
     const toolbar=document.getElementById('mgFocusToolbar');if(toolbar)toolbar.innerHTML=formulaToolbarHtml('focusAnswer');
@@ -11572,7 +11574,7 @@ function indQuiz(k){
       toast(cloudAvailable?'Решение отправлено Mopsik через Supabase.':'Решение сохранено на устройстве; при доступности облака будет синхронизировано.');
       window.exitFocusMode();
       await page('tasks',document.querySelector('[data-page="tasks"]'));
-    }catch(e){if(btn){btn.disabled=false;btn.textContent='Отправить Mopsik на проверку';}toast('Не удалось отправить решение: '+(e.message||e));}
+    }catch(e){if(btn){btn.disabled=false;btn.textContent='Отправить создателям сайта';}toast('Не удалось отправить решение: '+(e.message||e));}
   };
 
   // The existing task detail page no longer opens the theory panel. Every task click goes straight into focus mode.
@@ -11823,7 +11825,7 @@ button.secondary{
       return await _submitFromFocus.apply(this, arguments);
     } catch (e) {
       toast(e.message || String(e));
-      if (btn) { btn.disabled = false; btn.textContent = 'Отправить Mopsik на проверку'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Отправить создателям сайта'; }
     }
   };
 
@@ -12402,7 +12404,7 @@ button.secondary{
     <p id="mgFocusPhotoName" class="mg-solve-muted">Фото не выбрано</p>
     <div class="mg-solve-actions">
       <button type="button" class="secondary" id="mgFocusPause" onclick="mgFocusPauseToggle()">Пауза</button>
-      <button type="button" id="mgFocusSubmitBtn" onclick="submitFromFocus(${Number(t.id)})">Отправить Mopsik на проверку</button>
+      <button type="button" id="mgFocusSubmitBtn" onclick="submitFromFocus(${Number(t.id)})">Отправить создателям сайта</button>
       <button type="button" class="focus-exit" onclick="exitFocusMode()">Выйти</button>
     </div>
     <p class="mg-solve-muted" style="margin-top:12px">После отправки Mopsik проверит работу и пришлёт оценку с комментарием.</p>
@@ -12496,7 +12498,7 @@ button.secondary{
       const navBtn = document.querySelector('[data-page="' + pageName + '"]') || document.querySelector('[data-page=home]');
       if (typeof page === 'function') await page(pageName, navBtn);
     } catch (e) {
-      if (btn) { btn.disabled = false; btn.textContent = 'Отправить Mopsik на проверку'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Отправить создателям сайта'; }
       toast(e.message || String(e));
     } finally {
       setTimeout(function(){ window.__mgSubmitting = false; }, 1200);
@@ -13298,7 +13300,7 @@ button.secondary{
   }
 
   window.reviewFromHome = async function(subId){
-    if (current !== 'Mopsik') { toast('Только для Mopsik'); return; }
+    if (current !== 'Mopsik') { toast('Только для создателей сайта'); return; }
     const statusEl = document.getElementById('home-status-' + subId);
     const commentEl = document.getElementById('home-comment-' + subId);
     const btn = document.getElementById('home-review-btn-' + subId);
@@ -13531,7 +13533,7 @@ button.secondary{
 
   window.clearPendingSubsAdmin = function(){
     if (typeof current !== 'undefined' && current && current !== 'Mopsik') {
-      toast('Только Mopsik может очищать очередь');
+      toast('Только создатели сайта могут очищать очередь');
       return;
     }
     if (!confirm('Удалить все непроверенные сдачи (тестовые)? Проверенные останутся.')) return;
@@ -13988,7 +13990,7 @@ button.secondary{
     const c = document.getElementById('content');
     if (!c) return;
     if (current !== 'Mopsik') {
-      c.innerHTML = '<h2 class="section-title">Главком</h2><p class="muted">Раздел только для Mopsik.</p>';
+      c.innerHTML = '<h2 class="section-title">Главком</h2><p class="muted">Раздел только для создателей сайта.</p>';
       return;
     }
     const all = loadThreads();
@@ -16549,7 +16551,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
     }).join('') || '<p class="muted">Пока нет команд в «'+esc(bucket)+'». Создай первую ниже.</p>';
 
     c.innerHTML = '<h2 class="section-title">👥 Команды</h2>'
-      + '<p class="muted">Класс/папка: <b>'+esc(bucket)+'</b> · сейчас: <b>'+esc(p.team||'—')+'</b>. Можно вступить в любую доступную или создать новую.</p>'
+      + '<p class="muted">Класс/папка: <b>'+esc(bucket)+'</b> · сейчас: <b>'+esc((!p.team || p.team==='Без команды') ? 'нет команды' : p.team)+'</b>. Можно вступить в любую доступную или создать новую.</p>'
       + '<div class="topic-banner"><div><h3>Сменить класс (параллель)</h3><p>Для логинов школы Omaviat. У NEOMAVIAT папка = номер школы.</p></div></div>'
       + '<div class="topic-tabs" id="mgTeamClassTabs">'
       + ['7.1','7.2','7.3','7.4','7.5','8.1','8.2','8.3','8.4','8.5'].map(function(cg){
@@ -16672,7 +16674,7 @@ P(n; n1,n2,…) = n! / (n1! n2! …)</div>
     var welcome = document.getElementById('welcome');
     if (welcome) {
       welcome.textContent = 'Привет, ' + fullName + '! · ' +
-        (p.otherSchool ? ('шк. ' + (p.schoolNumber||'') + ' · ') : '') + (p.classGroup||'') + ' · ' + p.team;
+        (p.otherSchool ? ('шк. ' + (p.schoolNumber||'') + ' · ') : '') + (p.classGroup||'') + ' · ' + ((!p.team || p.team==='Без команды') ? 'нет команды' : p.team);
     }
     try { toast('Ты в команде «' + teamName + '» как ' + fullName); } catch(e) {}
     renderTeamsPage();
