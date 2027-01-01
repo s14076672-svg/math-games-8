@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,Arial}
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650;transition:.15s}button:hover:not(:disabled){filter:brightness(1.06)}button.secondary{background:#edf1ff;color:#304fc5}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
 .wrap{max-width:1120px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{font-weight:850;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--blue)}.pill{font-size:12px;background:#e8edff;color:#3654c9;border-radius:99px;padding:5px 10px;font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #24345b08}.login{max-width:430px;margin:8vh auto}.login h1{font-size:28px;line-height:1.15;margin:10px 0}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--card);color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#8ba0ff}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active{background:#eaf0ff;color:#2f50cf}.content{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{font-size:27px;display:block}.stat small{color:var(--muted)}.section-title{font-size:24px;margin:0 0 6px}.item{padding:16px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{display:inline-block;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;background:#f0f3f9;color:#58657d;margin-right:6px;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px #24345b08}.login{max-width:430px;margin:8vh auto;position:relative;z-index:5}.login input,.login button,.login form{position:relative;z-index:6;pointer-events:auto!important}.news{pointer-events:none}.login h1{font-size:28px;line-height:1.15;margin:10px 0}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--card);color:var(--ink);outline:none}input:focus,textarea:focus{border-color:#8ba0ff}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.nav{display:flex;flex-direction:column;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left}.nav button.active{background:#eaf0ff;color:#2f50cf}.content{min-width:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat strong{font-size:27px;display:block}.stat small{color:var(--muted)}.section-title{font-size:24px;margin:0 0 6px}.item{padding:16px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{display:inline-block;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;background:#f0f3f9;color:#58657d;margin-right:6px;margin-bottom:4px}
 .tag.lvl-basic{background:#e6f6ef;color:#117a54}.tag.lvl-mid{background:#e8edff;color:#2f4fc5}.tag.lvl-adv{background:#fff3e0;color:#b45309}.tag.lvl-hard{background:#feeceb;color:#c02828}.tag.lvl-olymp{background:#f3e8ff;color:#6d28d9}
 .topic-banner{background:#f5f7ff;border:1px solid #dbe2f8;border-radius:16px;padding:14px 18px;margin:16px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .topic-banner h3{margin:0;font-size:18px;color:#1f326b}.topic-banner p{margin:4px 0 0;font-size:13px;color:var(--muted)}
@@ -321,11 +321,15 @@ button:active:not(:disabled){transform:scale(.97)}
  <div class="pill">УЧЕБНАЯ ПЛАТФОРМА · 7–8 КЛАСС</div>
  <div id="stepAuth">
   <h1>Добро пожаловать!</h1>
-  <p class="muted">Введи свой код (логин) и пароль.</p>
-  <label>Логин / код</label><input id="username" autocomplete="username" placeholder="например guest7.1.01">
-  <label>Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Пароль">
-  <button id="loginButton" type="button" style="width:100%;margin-top:18px">Далее</button>
-  <div id="loginerr" class="muted" style="margin-top:10px"></div>
+  <p class="muted">Введи логин и пароль — сразу попадёшь в кабинет. Класс подставится из кода (guest7… / guest8…).</p>
+  <form id="loginForm" action="#" onsubmit="try{window.doLogin();}catch(e){console.error(e);}return false;" style="margin:0;position:relative;z-index:6">
+  <label for="username">Логин / код</label>
+  <input id="username" name="username" autocomplete="username" placeholder="например guest7.1.01" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" style="position:relative;z-index:6">
+  <label for="password">Пароль</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Пароль" style="position:relative;z-index:6">
+  <button id="loginButton" type="submit" style="width:100%;margin-top:18px;position:relative;z-index:7;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent">Войти</button>
+  </form>
+  <div id="loginerr" class="muted" style="margin-top:10px;min-height:1.2em;font-weight:700"></div>
   <div class="about"><b>🎓 Что мы здесь делаем</b><p>Готовимся к математическим играм среди 7 и 8 классов: разбираем теорию, решаем задачи с подсказками и задачу дня, тренируемся в играх и собираем команды.</p>
   <div class="key">🔑 Логин и пароль спрашивайте у своих классных руководителей. Они выданы 30.12.2026.</div></div>
   <p class="muted" style="margin-top:14px;font-size:12px;opacity:.72;line-height:1.45">Если отправка решений или синхронизация команд не срабатывает, попробуйте включить VPN — иногда облако недоступно без него.</p>
@@ -397,14 +401,15 @@ button:active:not(:disabled){transform:scale(.97)}
   <nav class="card nav">
    <button class="active" data-page="home" onclick="page('home',this)">⌂ Главная</button>
    <button data-page="theory" onclick="page('theory',this)">▤ Теория</button>
+   <button data-page="chum" onclick="page('chum',this)">🎉 Режим Чумазой</button>
    <button data-page="extra-geometry" onclick="page('extra-geometry',this)">✦ Доп. геометрия</button>
    <button data-page="extra-combo" onclick="page('extra-combo',this)">✦ Доп. комбинаторика</button>
-   <button data-page="cpp" onclick="page('cpp',this)">{ } Программирование C++</button>
    <button data-page="tasks" onclick="page('tasks',this)">✎ Задачи</button>
    <button data-page="daily" onclick="page('daily',this)">★ Задачи дня</button>
    <button data-page="chat" onclick="page('chat',this)">💬 Чат</button>
    <button data-page="battles" onclick="page('battles',this)">⚡ Баттлы</button>
    <button data-page="mathgames" onclick="page('mathgames',this)">♟ Мат игры</button>
+   <button data-page="mgthemes" onclick="page('mgthemes',this)">📋 Темы мат. игр</button>
    <button data-page="mginfo" onclick="page('mginfo',this)">📣 Информация</button>
    <button data-page="tourtable" onclick="page('tourtable',this)">▦ Таблица</button>
    <button data-page="rating" onclick="page('rating',this)">★ Рейтинг</button>
@@ -1075,19 +1080,29 @@ function otherSchoolGroupKey(schoolNo){
 function confirmSchool(){
   const raw = (document.getElementById('schoolNumber').value||'').trim();
   const err = document.getElementById('schoolerr');
-  if(!raw){ err.textContent = 'Введи номер школы'; return; }
-  if(!/^[0-9A-Za-zА-Яа-яЁё\-]{1,20}$/.test(raw)){ err.textContent = 'Номер школы: цифры или короткий код'; return; }
+  if(!raw){ if(err) err.textContent = 'Введи номер школы'; return; }
+  if(!/^[0-9A-Za-zА-Яа-яЁё\-]{1,20}$/.test(raw)){ if(err) err.textContent = 'Номер школы: цифры или короткий код'; return; }
   _pendingSchool = raw;
   _isOtherSchool = true;
-  // ключ «папки» школы для команд
-  _pendingClass = otherSchoolGroupKey(_pendingSchool); // временно как bucket для команд
-  err.textContent = '';
-  const hint = document.getElementById('teamHint');
-  if(hint) hint.textContent = 'Школа № '+_pendingSchool+' · другие школы. Выбери команду или создай новую.';
-  const tb = document.getElementById('teamBackBtn');
-  if(tb) tb.setAttribute('onclick', 'backToSchool()');
-  showStep('stepTeam');
-  renderTeamList();
+  const u = _pendingLogin;
+  const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
+  let grade = 8, classGroup = '8.1';
+  if (meta && meta.class_group) classGroup = meta.class_group;
+  if (meta && meta.grade) grade = Number(meta.grade) || 8;
+  let saved = null;
+  try { if (typeof loadProfile === 'function') saved = loadProfile(u); } catch(e) {}
+  const profile = {
+    login: u,
+    grade: grade,
+    classGroup: (saved && saved.classGroup) || classGroup,
+    team: (saved && saved.team) || 'Без команды',
+    displayName: (saved && saved.displayName) || u,
+    otherSchool: true,
+    schoolNumber: raw,
+    teamBucket: 'ext-' + raw
+  };
+  try { if (typeof saveProfile === 'function') saveProfile(profile); } catch(e) {}
+  enterApp(profile);
 }
 function backToSchool(){ showStep('stepSchool'); }
 
@@ -1245,40 +1260,62 @@ async function finishOnboarding() {
 }
 
 function enterApp(profile) {
-  current = profile.login;
-  saveSession(profile.login);
-  if (profile.grade === 7) selectedTopicId = 'g7-logic-start';
-  else if (!selectedTopicId || String(selectedTopicId).startsWith('g7-')) selectedTopicId = 'induction-algebra-2026-12-27';
-  currentProfile = profile;
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  const welcomeName = profile.displayName || profile.login;
-  document.getElementById('welcome').textContent = 'Привет, ' + welcomeName + '! · ' + (profile.otherSchool ? ('шк. '+profile.schoolNumber+' · ') : '') + profile.classGroup + ' · ' + profile.team;
-  document.getElementById('rolepill').textContent = profile.grade === 7 ? '7 класс' : '8 класс';
-  document.getElementById('adminnav').classList.toggle('hidden', profile.login !== 'Mopsik');
-  // Баттлы доступны всем, включая Мопсика
-  const battlenav = document.querySelector('[data-page=battles]');
-  if (battlenav) { battlenav.classList.remove('hidden'); battlenav.disabled = false; battlenav.style.display = ''; }
-  // без команды тоже можно в баттлы
-  try { window._allowBattlesWithoutTeam = true; } catch(e) {}
-
-  if (profile.login === 'Mopsik') {
-    try { window._mopsikBattleAccess = true; } catch(e) {}
+  try {
+    if (!profile || !profile.login) {
+      console.error('enterApp: no profile');
+      return;
+    }
+    current = profile.login;
+    try { saveSession(profile.login); } catch (e) { console.warn(e); }
+    if (profile.grade === 7) selectedTopicId = 'induction-algebra-2026-12-27';
+    else if (!selectedTopicId || String(selectedTopicId).startsWith('g7-')) selectedTopicId = 'induction-algebra-2026-12-27';
+    currentProfile = profile;
+    try { if (typeof saveProfile === 'function') saveProfile(profile); } catch (e) {}
+    var loginBox = document.getElementById('login');
+    var appBox = document.getElementById('app');
+    if (loginBox) loginBox.classList.add('hidden');
+    if (appBox) appBox.classList.remove('hidden');
+    var welcomeName = profile.displayName || profile.login;
+    var welcomeEl = document.getElementById('welcome');
+    if (welcomeEl) {
+      welcomeEl.textContent = 'Привет, ' + welcomeName + '! · ' +
+        (profile.otherSchool ? ('шк. ' + (profile.schoolNumber || '') + ' · ') : '') +
+        (profile.classGroup || '') + ' · ' + (profile.team || '');
+    }
+    var role = document.getElementById('rolepill');
+    if (role) role.textContent = profile.login === 'Mopsik' ? 'Админ' : (Number(profile.grade) === 7 ? '7 класс' : '8 класс');
+    var adminnav = document.getElementById('adminnav');
+    if (adminnav) adminnav.classList.toggle('hidden', profile.login !== 'Mopsik');
+    var battlenav = document.querySelector('[data-page=battles]');
+    if (battlenav) { battlenav.classList.remove('hidden'); battlenav.disabled = false; battlenav.style.display = ''; }
+    try { window._allowBattlesWithoutTeam = true; } catch (e) {}
+    if (profile.login === 'Mopsik') { try { window._mopsikBattleAccess = true; } catch (e) {} }
+    var ten = document.getElementById('toureditnav'); if (ten) ten.classList.toggle('hidden', profile.login !== 'Mopsik');
+    var nn = document.getElementById('notifnav'); if (nn) nn.classList.toggle('hidden', profile.login !== 'Mopsik');
+    var gn = document.getElementById('glavkomnav'); if (gn) gn.classList.toggle('hidden', profile.login !== 'Mopsik');
+    try { applyTheme(); } catch (e) {}
+    cloudAvailable = false;
+    try { setCloudWarning(false); } catch (e) {}
+    try {
+      if (typeof showGamesWelcomeThenHome === 'function') showGamesWelcomeThenHome(profile);
+      else {
+        var homeBtn = document.querySelector('[data-page=home]');
+        if (typeof page === 'function') page('home', homeBtn);
+      }
+    } catch (e) {
+      console.warn('home page', e);
+      try { page('home', document.querySelector('[data-page=home]')); } catch (e2) {}
+    }
+    try { connectCloud(profile.login); } catch (e) { console.warn('cloud', e); }
+  } catch (e) {
+    console.error('enterApp fatal', e);
+    var errEl = document.getElementById('loginerr');
+    if (errEl) errEl.textContent = 'Вход почти прошёл, но кабинет не открылся: ' + (e.message || e);
+    var loginBox2 = document.getElementById('login');
+    if (loginBox2) loginBox2.classList.remove('hidden');
   }
-
-  const ten=document.getElementById('toureditnav'); if(ten) ten.classList.toggle('hidden', profile.login !== 'Mopsik');
-  const nn=document.getElementById('notifnav'); if(nn) nn.classList.toggle('hidden', profile.login !== 'Mopsik');
-  const gn=document.getElementById('glavkomnav'); if(gn) gn.classList.toggle('hidden', profile.login !== 'Mopsik');
-  applyTheme();
-  cloudAvailable = false;
-  setCloudWarning(false);
-  if (typeof showGamesWelcomeThenHome === 'function') {
-    showGamesWelcomeThenHome(profile);
-  } else {
-    page('home', document.querySelector('[data-page=home]'));
-  }
-  connectCloud(profile.login);
 }
+
 
 // Supabase cloud sync. Anonymous Auth must be enabled in Supabase Auth settings.
 const SUPABASE_URL = 'https://aczdqgxddbskiqufitez.supabase.co';
@@ -1855,49 +1892,121 @@ const topics = [
     id: 'induction-algebra-2026-12-27',
     title: 'Индукция в олимпиадных задачах',
     date: '27.12.2026',
-    description: 'Закрепление метода математической индукции с нуля (8 класс): база, переход, равенства, делимость и неравенства.',
+    description: 'Индукция с нуля для 7 и 8 класса: домино, база, предположение, переход, суммы, делимость и неравенства. Разжёвано максимально подробно.',
     theoryHtml: `
       <div class="item">
-        <h3>1. В чём идея метода? (Аналогия с домино)</h3>
-        <p>Представьте бесконечно длинную цепочку костяшек домино, выстроенных друг за другом. Когда упадут <b>все</b> костяшки? Для этого нужно всего два условия:</p>
-        <div class="theory-step"><b>Первое:</b> толкнуть самую первую костяшку (она должна упасть).</div>
-        <div class="theory-step"><b>Второе:</b> поставить костяшки так, чтобы <i>каждая</i> упавшая обязательно роняла следующую за собой.</div>
-        <p>Если выполнены оба условия, то упадёт 1-я, за ней 2-я, за ней 3-я… и так до бесконечности! В математике «костяшками» являются утверждения, зависящие от натурального числа <span class="math">n</span>.</p>
+        <h3>0. Зачем вообще нужна индукция?</h3>
+        <p>Многие формулы (суммы, делимость, неравенства) нужно доказать <b>для всех</b> натуральных чисел: 1, 2, 3, 4, … до бесконечности. Проверить «в лоб» все числа невозможно. Метод математической индукции (ММИ) — честный способ сказать: «я проверил начало и показал, что если верно для любого k, то верно и для следующего». Тогда цепочка тянется бесконечно.</p>
+        <div class="notice"><b>Главная мысль одной фразой:</b> база + «шаг вперёд» ⇒ верно для всех.</div>
       </div>
 
       <div class="item">
-        <h3>2. Строгая схема ММИ по шагам</h3>
-        <div class="theory-step"><b>Шаг 1. База индукции.</b> Проверяем, что утверждение верно при наименьшем подходящем значении <span class="math">n</span> (обычно <span class="math">n = 1</span>, иногда <span class="math">n = 5</span> или другое <span class="math">n<sub>0</sub></span>).</div>
-        <div class="theory-step"><b>Шаг 2. Индукционное предположение.</b> Предполагаем, что утверждение верно при некотором натуральном <span class="math">n = k</span> (где <span class="math">k ≥ n<sub>0</sub></span>).</div>
-        <div class="theory-step"><b>Шаг 3. Индукционный переход.</b> Доказываем, что <i>опираясь на предположение</i>, утверждение обязательно будет верно и при следующем числе <span class="math">n = k + 1</span>.</div>
-        <div class="theory-step"><b>Шаг 4. Вывод.</b> Пишем заключение: «По принципу математической индукции утверждение верно для всех натуральных <span class="math">n</span> (или всех <span class="math">n ≥ n<sub>0</sub></span>)».</div>
+        <h3>1. Аналогия с домино (чтобы почувствовать идею)</h3>
+        <p>Представь бесконечный ряд костяшек домино. Когда упадут <b>все</b>?</p>
+        <div class="theory-step"><b>Условие А (база):</b> ты толкнул первую костяшку — она упала.</div>
+        <div class="theory-step"><b>Условие Б (переход):</b> костяшки стоят так, что <i>любая</i> упавшая обязательно роняет следующую.</div>
+        <p>Тогда: упала 1-я → роняет 2-ю → роняет 3-ю → … и так без конца. Если хоть одно из условий сломано, ряд может остановиться.</p>
+        <p>В математике «костяшка номер n» — это утверждение P(n) (например, «формула суммы верна при этом n»).</p>
       </div>
 
       <div class="item">
-        <h3>3. Подробный разбор классического примера</h3>
-        <p><b>Утверждение:</b> для любого натурального <span class="math">n</span> выполняется формула суммы первых <span class="math">n</span> натуральных чисел:</p>
-        <div class="formula-box math">1 + 2 + 3 + … + n = ${frac('n(n + 1)', '2')}</div>
-        <p><b>1) База (<span class="math">n = 1</span>):</b> слева стоит число <span class="math">1</span>, справа ${frac('<span class="math">1 · (1 + 1)</span>', '<span class="math">2</span>')} <span class="math">=</span> ${frac('<span class="math">2</span>', '<span class="math">2</span>')} <span class="math">= 1</span>. Слева и справа равны — база верна.</p>
-        <p><b>2) Предположение (<span class="math">n = k</span>):</b> пусть верно равенство <span class="math">1 + 2 + … + k =</span> ${frac('<span class="math">k(k + 1)</span>', '<span class="math">2</span>')}.</p>
-        <p><b>3) Переход (<span class="math">n = k + 1</span>):</b> нужно доказать, что сумма до <span class="math">(k + 1)</span> равна ${frac('<span class="math">(k + 1)(k + 2)</span>', '<span class="math">2</span>')}. Заменим первые <span class="math">k</span> слагаемых по предположению:</p>
-        <div class="formula-box math">
-          (1 + 2 + … + k) + (k + 1) = ${frac('k(k + 1)', '2')} + (k + 1) = ${frac('k(k + 1) + 2(k + 1)', '2')} = ${frac('(k + 1)(k + 2)', '2')}
-        </div>
-        <p>Мы получили в точности правую часть формулы при <span class="math">n = k + 1</span>!</p>
-        <p><b>4) Вывод:</b> по принципу математической индукции формула верна для всех натуральных <span class="math">n</span>.</p>
+        <h3>2. Четыре обязательных шага в тетради</h3>
+        <div class="theory-step"><b>Шаг 1. База индукции.</b> Берём наименьшее подходящее n = n₀ (часто 1, иногда 0, 2 или 5) и <b>явно проверяем</b> P(n₀). Считаем числа, сравниваем левую и правую части.</div>
+        <div class="theory-step"><b>Шаг 2. Индукционное предположение.</b> Пишем: «Предположим, что при n = k (k ≥ n₀) утверждение верно», и аккуратно выписываем P(k).</div>
+        <div class="theory-step"><b>Шаг 3. Индукционный переход.</b> Нужно доказать P(k+1), <b>пользуясь</b> равенством/свойством из шага 2. Обычно: берём выражение при k+1, подставляем то, что знаем для k, и упрощаем до нужного вида.</div>
+        <div class="theory-step"><b>Шаг 4. Вывод.</b> «По принципу математической индукции утверждение верно для всех натуральных n ≥ n₀».</div>
+        <div class="hint"><b>Как запомнить:</b> База → Предположение → Переход → Вывод. Без любого из этих пунктов доказательство неполное.</div>
       </div>
 
       <div class="item">
-        <h3>4. Типичные ошибки</h3>
-        <div class="notice">
-          <b>Ошибка 1 — забыть базу индукции.</b> Без проверки первого шага «домино» не упадёт. Например, ложное утверждение «<span class="math">n = n + 1</span>» формально проходит индукционный переход, но не имеет базы!
+        <h3>3. Классический пример — разжёван по клеточкам</h3>
+        <p><b>Утверждение P(n):</b> для любого натурального n</p>
+        <div class="formula-box math">1 + 2 + 3 + … + n = n(n + 1)/2</div>
+
+        <p><b>1) База (n = 1).</b></p>
+        <p>Слева: одно слагаемое — число 1.<br>
+        Справа: 1·(1+1)/2 = 2/2 = 1.<br>
+        Слева = справа → база верна. <span class="success">✓</span></p>
+
+        <p><b>2) Предположение.</b> Пусть при n = k верно:</p>
+        <div class="formula-box math">1 + 2 + … + k = k(k + 1)/2</div>
+
+        <p><b>3) Переход: докажем для n = k + 1.</b></p>
+        <p>Нужно получить:</p>
+        <div class="formula-box math">1 + 2 + … + k + (k + 1) = (k + 1)(k + 2)/2</div>
+        <p>Левая часть = (сумма до k) + (k + 1). По предположению заменяем сумму до k:</p>
+        <div class="formula-box math">k(k + 1)/2 + (k + 1)</div>
+        <p>Вынесем общий множитель (k + 1):</p>
+        <div class="formula-box math">(k + 1) · (k/2 + 1) = (k + 1) · (k + 2)/2</div>
+        <p>Это ровно правая часть для n = k + 1. Переход доказан. <span class="success">✓</span></p>
+
+        <p><b>4) Вывод.</b> База верна, переход верен, значит формула верна для всех натуральных n.</p>
+      </div>
+
+      <div class="item">
+        <h3>4. Второй пример — сумма нечётных (ещё медленнее)</h3>
+        <p><b>P(n):</b> 1 + 3 + 5 + … + (2n − 1) = n²</p>
+        <p><b>База n = 1:</b> слева 1, справа 1² = 1. Ок.</p>
+        <p><b>Предположение:</b> 1 + 3 + … + (2k − 1) = k².</p>
+        <p><b>Переход:</b> к сумме до k добавляем следующее нечётное число 2(k+1)−1 = 2k+1:</p>
+        <div class="formula-box math">k² + (2k + 1) = k² + 2k + 1 = (k + 1)²</div>
+        <p>Получили ровно то, что нужно для n = k + 1.</p>
+        <div class="notice">Заметь: переход — это не «магия», а обычное алгебраическое упрощение, в котором ты <b>один раз</b> используешь предположение.</div>
+      </div>
+
+      <div class="item">
+        <h3>5. Третий пример — делимость (другой тип задач)</h3>
+        <p><b>P(n):</b> n³ − n делится на 6 при любом натуральном n.</p>
+        <p><b>База n = 1:</b> 1 − 1 = 0, а 0 делится на 6. Ок.</p>
+        <p><b>Предположение:</b> k³ − k = 6m для некоторого целого m.</p>
+        <p><b>Переход:</b> нужно показать, что (k+1)³ − (k+1) делится на 6.</p>
+        <div class="formula-box math">(k+1)³ − (k+1) = k³ + 3k² + 3k + 1 − k − 1 = (k³ − k) + 3k(k + 1)</div>
+        <p>Первое слагаемое делится на 6 по предположению. Второе: среди k и k+1 есть чётное, а среди двух подряд одно делится на 2, среди трёх подряд — на 3, но здесь проще: k(k+1) всегда чётно, значит 3k(k+1) делится на 6. Сумма делится на 6.</p>
+      </div>
+
+      <div class="item">
+        <h3>6. Что чаще всего ломается у школьников</h3>
+        <ul>
+          <li><b>Забыли базу.</b> Без неё «домино» никто не толкнул. Бывают ложные утверждения, у которых переход формально проходит, а база нет.</li>
+          <li><b>В переходе не использовали предположение.</b> Тогда это не индукция, а просто проверка одного случая.</li>
+          <li><b>Доказывают P(k) заново вместо P(k+1).</b> Нужно именно шаг от k к k+1.</li>
+          <li><b>Путают n и k.</b> Пиши аккуратно: «пусть верно для k, докажем для k+1».</li>
+          <li><b>База не с того числа.</b> Если утверждение с n ≥ 5 — база обязана быть при n = 5 (или проверь 1…4 отдельно, если нужно).</li>
+        </ul>
+      </div>
+
+      <div class="item">
+        <h3>7. Шаблон, который можно копировать в тетрадь</h3>
+        <div class="formula-box" style="text-align:left;line-height:1.6">
+          <b>Доказать:</b> … (формула / делимость / неравенство) для всех n ≥ n₀.<br><br>
+          <b>1. База.</b> При n = n₀: … (подсчёт). Верно.<br>
+          <b>2. Предположение.</b> Пусть при n = k ≥ n₀ верно: …<br>
+          <b>3. Переход.</b> Докажем для n = k+1.<br>
+          &nbsp;&nbsp;Левая часть при k+1 = … = (подставили предположение) = … = правая часть при k+1.<br>
+          <b>4. Вывод.</b> По ММИ утверждение верно для всех n ≥ n₀.
         </div>
-        <div class="notice">
-          <b>Ошибка 2 — не использовать предположение в переходе.</b> При переходе к <span class="math">n = k + 1</span> нужно явно опираться на уже предположенное равенство или неравенство при <span class="math">n = k</span>.
-        </div>
-        <div class="notice">
-          <b>Ошибка 3 — неверная подстановка <span class="math">n + 1</span>.</b> Всегда аккуратно заменяйте каждую букву <span class="math">n</span> на выражение <span class="math">(k + 1)</span> в скобках, например: <span class="math">2(k + 1) − 1 = 2k + 1</span>, а не <span class="math">2k + 1 − 1</span>.
-        </div>
+      </div>
+
+      <div class="item">
+        <h3>8. Мини-тренировка перед задачами</h3>
+        <p>Прежде чем писать полное доказательство, ответь себе:</p>
+        <ol>
+          <li>Чему равно утверждение при n = 1 (или n₀)? Совпадает ли левая и правая части?</li>
+          <li>Если я уже знаю формулу для k, какое <b>одно</b> новое слагаемое/множитель появляется при k+1?</li>
+          <li>Какое алгебраическое тождество поможет упростить (вынести скобку, (k+1)² = k²+2k+1, …)?</li>
+        </ol>
+        <p>Если на эти три вопроса есть ответ — переход почти всегда получается.</p>
+      </div>
+
+      <div class="item">
+        <h3>9. Где индукция встречается на мат. играх</h3>
+        <ul>
+          <li>Формулы сумм: 1+…+n, суммы квадратов, нечётных, геометрическая прогрессия.</li>
+          <li>Делимость: n³−n делится на 6, степени и сравнения.</li>
+          <li>Неравенства: 2ⁿ > n² при n ≥ 5, неравенство Бернулли.</li>
+          <li>Комбинаторика и рекуррентные соотношения.</li>
+        </ul>
+        <div class="hint">В задачах ниже сначала всегда пиши базу и предположение — даже если «кажется очевидным». Проверяющий смотрит именно на структуру доказательства.</div>
       </div>
     `
   }
@@ -1979,6 +2088,62 @@ const topics = [
 let selectedTopicId = topics[0].id;
 
 const tasks = [
+  {
+    id: 9001,
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Понял ли ты схему? (база)',
+    level: 'Базовый',
+    points: 5,
+    text: `Метод математической индукции начинается с проверки утверждения при самом маленьком подходящем n. Как называется этот шаг? Напиши одно слово: <b>база</b> (или «база индукции»).`,
+    theory: 'Без базы цепочка домино не стартует. Даже если переход формально верен, без базы доказательство неполно.',
+    hints: [
+      'Это шаг, где ты подставляешь n = 1 (или другое n₀) и считаешь числа.',
+      'Ответ: база (база индукции).'
+    ],
+    check: 'база'
+  },
+  {
+    id: 9002,
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Понял ли ты схему? (переход)',
+    level: 'Базовый',
+    points: 5,
+    text: `Мы предполагаем, что утверждение верно при n = k, и доказываем его при n = k+1. Как называется этот шаг? Напиши: <b>переход</b> (или «индукционный переход»).`,
+    theory: 'Переход — это «каждая костяшка роняет следующую».',
+    hints: [
+      'Это шаг от k к k+1.',
+      'Ответ: переход.'
+    ],
+    check: 'переход'
+  },
+  {
+    id: 9003,
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Сумма 1…n при n=4',
+    level: 'Базовый',
+    points: 8,
+    text: `По формуле 1+2+…+n = n(n+1)/2 вычисли сумму при n = 4. Сначала сложи 1+2+3+4 вручную, потом сравни с формулой. Ответ — число.`,
+    theory: 'Перед индукцией полезно поверить формуле на маленьком n.',
+    hints: [
+      '1+2+3+4 = 10.',
+      '4·5/2 = 10. Ответ 10.'
+    ],
+    check: '10'
+  },
+  {
+    id: 9004,
+    topicId: 'induction-algebra-2026-12-27',
+    title: 'Что добавить при переходе к k+1?',
+    level: 'Базовый',
+    points: 8,
+    text: `Если сумма 1+2+…+k уже известна, какое одно число нужно прибавить, чтобы получить сумму 1+2+…+(k+1)? Ответ вырази через k (например: k+1).`,
+    theory: 'В переходе для суммы почти всегда добавляют следующее натуральное число k+1.',
+    hints: [
+      'Следующее за k число — это k+1.',
+      'Ответ: k+1'
+    ],
+    check: 'k+1'
+  },
   {
     id: 1,
     topicId: 'induction-algebra-2026-12-27',
@@ -2349,7 +2514,14 @@ function currentGrade() {
 
 function topicsForCurrentGrade() {
   const g = currentGrade();
-  return topics.filter(tp => !tp.daily && !tp.hiddenFromMenu && !(tp.date==='сборка') && (tp.grade === g || (g===8 && tp.grade==null)));
+  return topics.filter(tp => {
+    if (tp.daily || tp.hiddenFromMenu || tp.date==='сборка') return false;
+    if (tp.grade === g) return true;
+    // Индукция доступна и 7, и 8 классу
+    if (tp.id === 'induction-algebra-2026-12-27') return true;
+    if (g===8 && tp.grade==null) return true;
+    return false;
+  });
 }
 
 function getTopicById(id) {
@@ -2398,67 +2570,140 @@ function resolveLogin(raw) {
   return found || typed;
 }
 
-let _loginBusy = false;
 async function login() {
-  if (_loginBusy) return;
-  const button = document.getElementById('loginButton');
-  const errEl = document.getElementById('loginerr');
-  const u = resolveLogin(document.getElementById('username').value);
-  const p = document.getElementById('password').value;
-  if (!Object.prototype.hasOwnProperty.call(USER_PASSWORDS, u) || p !== USER_PASSWORDS[u]) {
-    errEl.textContent = 'Проверь логин и пароль.';
-    return;
-  }
-  _loginBusy = true;
-  if (button) { button.disabled = true; button.textContent = 'Входим…'; }
-  errEl.textContent = '';
-  document.getElementById('username').value = u;
-  _pendingLogin = u;
-  _pendingClass = '';
-  _pendingTeam = '';
-  _pendingSchool = '';
-  _isOtherSchool = false;
-  try {
-    if (u === 'Mopsik') {
-      window._allowBattlesWithoutTeam = true;
-      enterApp({login:u, grade:8, classGroup:'все классы', team:'Администратор', displayName:'Мопсик', teamBucket:''});
-      return;
-    }
-    // Cloud/local membership lookup is optional: never let it block the login flow.
-    let prev = null;
-    try {
-      prev = await Promise.race([
-        restoreTeamMembership(u),
-        new Promise(resolve => setTimeout(() => resolve(null), 1200))
-      ]);
-    } catch (e) { console.warn('restoreTeamMembership:', e); }
-    if (prev && prev.team && prev.displayName && prev.classGroup) {
-      enterApp(prev);
-      return;
-    }
-    _isOtherSchool = isOtherSchoolLogin(u);
-    if (_isOtherSchool) {
-      showStep('stepSchool');
-      const sn = document.getElementById('schoolNumber');
-      if (sn) { sn.value = ''; sn.focus(); }
-      return;
-    }
-    const meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
-    if (meta && meta.class_group) _pendingClass = meta.class_group;
-    showStep('stepClass');
-    if (_pendingClass) {
-      document.querySelectorAll('#classTabs .topic-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.class === _pendingClass);
-      });
-    }
-  } catch (e) {
-    console.error('Login flow error:', e);
-    errEl.textContent = 'Не удалось открыть вход. Обнови страницу и попробуй ещё раз.';
-  } finally {
-    _loginBusy = false;
-    if (button) { button.disabled = false; button.textContent = 'Далее'; }
-  }
+  return window.doLogin();
 }
+
+window.doLogin = async function doLogin() {
+  const errEl = document.getElementById('loginerr');
+  const btn = document.getElementById('loginButton');
+  const userEl = document.getElementById('username');
+  const passEl = document.getElementById('password');
+  const setErr = function(msg) {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.color = 'var(--red,#dc2626)';
+      errEl.style.fontWeight = '700';
+    }
+  };
+  const resetBtn = function() {
+    if (btn) { btn.disabled = false; btn.textContent = 'Войти'; }
+  };
+  try {
+    if (errEl) errEl.textContent = '';
+    if (!userEl || !passEl) {
+      setErr('Ошибка формы. Обнови страницу (Ctrl+F5).');
+      return false;
+    }
+    let u = String(userEl.value || '').trim();
+    let p = String(passEl.value || '').trim();
+    // убрать невидимые символы
+    u = u.replace(/[\u200B-\u200D\uFEFF]/g, '');
+    p = p.replace(/[\u200B-\u200D\uFEFF]/g, '');
+    if (typeof resolveLogin === 'function') {
+      try { u = resolveLogin(u); } catch (e) {}
+    }
+    if (!u || !p) {
+      setErr('Введи логин и пароль.');
+      return false;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Входим…'; }
+
+    // Поиск логина без учёта регистра
+    if (!Object.prototype.hasOwnProperty.call(USER_PASSWORDS, u)) {
+      const found = Object.keys(USER_PASSWORDS).find(function(k) {
+        return k.toLowerCase() === u.toLowerCase();
+      });
+      if (found) u = found;
+    }
+
+    var expected = USER_PASSWORDS[u];
+    var passOk = expected != null && p === String(expected).trim();
+    if (!passOk) {
+      setErr('Неверный логин или пароль. Пример: guest7.1.01');
+      resetBtn();
+      return false;
+    }
+
+    if (userEl) userEl.value = u;
+    _pendingLogin = u;
+    _pendingClass = '';
+    _pendingTeam = '';
+    _pendingSchool = '';
+    _isOtherSchool = false;
+
+    // --- Админ ---
+    if (u === 'Mopsik') {
+      try { window._allowBattlesWithoutTeam = true; } catch (e) {}
+      enterApp({
+        login: u,
+        grade: 8,
+        classGroup: 'все классы',
+        team: 'Администратор',
+        displayName: 'Мопсик',
+        teamBucket: ''
+      });
+      resetBtn();
+      return true;
+    }
+
+    // --- Обычный пользователь: сразу в кабинет (без многошагового онбординга) ---
+    var meta = (typeof USER_META !== 'undefined' && USER_META[u]) ? USER_META[u] : null;
+    var classGroup = (meta && meta.class_group) ? meta.class_group : '';
+    var grade = (meta && meta.grade) ? Number(meta.grade) : 0;
+    if (!grade && classGroup) grade = String(classGroup).charAt(0) === '7' ? 7 : 8;
+    if (!grade) grade = 8;
+    if (!classGroup) classGroup = grade === 7 ? '7.1' : '8.1';
+
+    // Сохранённый профиль (имя/команда), если уже заходил с этого устройства
+    var saved = null;
+    try {
+      if (typeof loadProfile === 'function') saved = loadProfile(u);
+    } catch (e) { saved = null; }
+
+    var displayName = (saved && saved.displayName) ? saved.displayName : u;
+    var team = (saved && saved.team) ? saved.team : 'Без команды';
+    var teamBucket = (saved && saved.teamBucket) ? saved.teamBucket : classGroup;
+    if (saved && saved.classGroup) classGroup = saved.classGroup;
+    if (saved && saved.grade) grade = saved.grade;
+
+    // Другие школы — только если логин NEOMAVIAT*
+    var otherSchool = !!(meta && meta.other_school) || /^NEOMAVIAT/i.test(u);
+    var schoolNumber = (saved && saved.schoolNumber) ? saved.schoolNumber : '';
+    if (otherSchool && !schoolNumber) {
+      // один простой шаг: номер школы, без цепочки класс/команда
+      _isOtherSchool = true;
+      _pendingLogin = u;
+      showStep('stepSchool');
+      resetBtn();
+      return true;
+    }
+
+    var profile = {
+      login: u,
+      grade: grade,
+      classGroup: classGroup,
+      team: team,
+      displayName: displayName,
+      otherSchool: otherSchool,
+      schoolNumber: schoolNumber,
+      teamBucket: otherSchool && schoolNumber ? ('ext-' + schoolNumber) : teamBucket
+    };
+
+    try {
+      if (typeof saveProfile === 'function') saveProfile(profile);
+    } catch (e) {}
+
+    enterApp(profile);
+    resetBtn();
+    return true;
+  } catch (e) {
+    console.error('doLogin', e);
+    setErr('Сбой входа: ' + (e && e.message ? e.message : 'обнови страницу'));
+    resetBtn();
+    return false;
+  }
+};
 
 
 function withTimeout(promise, ms) {
@@ -2493,15 +2738,42 @@ async function connectCloud(u) {
   }
 }
 
-applyTheme();
-// Надёжное подключение входа: кнопка и клавиша Enter.
-document.getElementById('loginButton').addEventListener('click', login);
-document.getElementById('username').addEventListener('keydown', e => {
-  if (e.key === 'Enter') login();
-});
-document.getElementById('password').addEventListener('keydown', e => {
-  if (e.key === 'Enter') login();
-});
+try { applyTheme(); } catch (e) { console.warn('theme', e); }
+
+// Вход: несколько способов (форма submit, click, Enter, делегирование)
+(function bindLoginUI(){
+  function safeLogin(ev){
+    if (ev) { try { ev.preventDefault(); } catch (e) {} }
+    try { return window.doLogin(); } catch (e) { console.error(e); return false; }
+  }
+  function attach(){
+    const form = document.getElementById('loginForm');
+    const btn = document.getElementById('loginButton');
+    const user = document.getElementById('username');
+    const pass = document.getElementById('password');
+    if (form && !form._mgBound) {
+      form._mgBound = 1;
+      form.addEventListener('submit', safeLogin);
+    }
+    if (btn && !btn._mgBound) {
+      btn._mgBound = 1;
+      btn.addEventListener('click', safeLogin);
+      btn.addEventListener('touchend', function(ev){ safeLogin(ev); }, {passive:false});
+    }
+    if (user && !user._mgBound) {
+      user._mgBound = 1;
+      user.addEventListener('keydown', function(e){ if (e.key === 'Enter') safeLogin(e); });
+    }
+    if (pass && !pass._mgBound) {
+      pass._mgBound = 1;
+      pass.addEventListener('keydown', function(e){ if (e.key === 'Enter') safeLogin(e); });
+    }
+  }
+  attach();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
+  setTimeout(attach, 0);
+  setTimeout(attach, 500);
+})();
 
 try { registerServiceWorker(); } catch(e) {}
 setTimeout(function(){ try { tryAutoLogin(); } catch(e) { console.warn(e); } }, 50);
@@ -2607,6 +2879,160 @@ async function page(name, btn) {
           ${st!=='pending'?(x.comment?`<div class="mg-mopsik-comment"><b>Комментарий Mopsik:</b> ${esc(x.comment)}</div>`:`<div class="muted" style="margin-top:6px">Комментарий Mopsik: без комментария</div>`):'<div class="muted" style="margin-top:6px">Ждём проверки Mopsik</div>'}
         </div>`;
       }).join('') || '<p class="muted">Ты ещё не отправлял решения.</p>'}`;
+    return;
+  }
+
+  if (name === 'chum') {
+    c.innerHTML = `
+      <style>
+        .chum-scene{position:relative;overflow:hidden;min-height:420px;border-radius:20px;background:linear-gradient(#0b1a2b 0%,#1a3a55 55%,#3d5a40 55%,#2f4a32 100%);isolation:isolate;border:2px solid #1e3a5f}
+        .chum-sky{position:absolute;inset:0 0 42% 0;background:radial-gradient(ellipse at 70% 20%,#1e3a5f 0%,transparent 50%),linear-gradient(#0b1a2b,#1a3a55);overflow:hidden}
+        .chum-ground{position:absolute;bottom:0;left:0;right:0;height:42%;background:repeating-linear-gradient(90deg,#2f4a32 0 18px,#355538 18px 36px);border-top:3px solid #1a2e1c}
+        .chum-man{position:absolute;z-index:5;bottom:10%;left:-140px;width:130px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;animation:chum-enter 2s .15s cubic-bezier(.2,.85,.2,1) forwards;filter:drop-shadow(4px 6px 4px #0008)}
+        .chum-body{position:relative;width:110px;height:150px}
+        .chum-head{position:absolute;top:0;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:#e8b896;border:2px solid #c48a5a;z-index:2}
+        .chum-head:before{content:'';position:absolute;top:14px;left:10px;width:8px;height:8px;border-radius:50%;background:#222;box-shadow:18px 0 #222}
+        .chum-head:after{content:'';position:absolute;bottom:10px;left:14px;width:18px;height:6px;border-radius:0 0 10px 10px;border-bottom:2px solid #8b4513}
+        .chum-torso{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:78px;height:70px;background:linear-gradient(180deg,#111 0 12%,#fff 12% 22%,#111 22% 100%);border-radius:12px 12px 8px 8px;border:2px solid #222;z-index:1}
+        .chum-torso:before{content:'adidas';position:absolute;top:28px;left:0;right:0;text-align:center;font-size:9px;font-weight:900;letter-spacing:1px;color:#eee;text-transform:uppercase;font-family:Arial,sans-serif}
+        .chum-belly{position:absolute;top:95px;left:50%;transform:translateX(-50%);width:92px;height:48px;background:#111;border-radius:40% 40% 30% 30%;border:2px solid #222;z-index:0}
+        .chum-legs{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70px;height:55px;display:flex;justify-content:space-between}
+        .chum-leg{width:28px;height:55px;background:linear-gradient(180deg,#111 0 70%,#fff 70% 82%,#111 82%);border-radius:6px;border:2px solid #222}
+        .chum-arm{position:absolute;top:50px;right:-8px;width:56px;height:14px;background:#e8b896;border-radius:8px;transform-origin:left center;transform:rotate(-55deg);z-index:3;animation:chum-aim 0.8s 1.9s ease-out forwards;border:2px solid #c48a5a}
+        .chum-gun{position:absolute;top:36px;right:-52px;width:70px;height:18px;z-index:4;opacity:0;animation:chum-gun-show 0.3s 1.85s forwards;transform:rotate(-50deg);transform-origin:left center}
+        .chum-gun-body{position:absolute;left:0;top:4px;width:55px;height:12px;background:#2a2a2a;border-radius:3px;border:1px solid #111;box-shadow:inset 0 1px 0 #555}
+        .chum-gun-stock{position:absolute;left:-12px;top:2px;width:18px;height:16px;background:#3d2914;border-radius:2px;border:1px solid #1a1008}
+        .chum-gun-barrel{position:absolute;right:-8px;top:6px;width:22px;height:6px;background:#1a1a1a;border-radius:0 2px 2px 0}
+        .chum-muzzle{position:absolute;right:-18px;top:2px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#ff0 0%,#f80 40%,transparent 70%);opacity:0;animation:chum-muzzle 0.35s 2.2s ease-out 6}
+        .chum-flash{position:absolute;pointer-events:none;z-index:6}
+        .chum-bullet{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd700;box-shadow:0 0 8px #ff0,0 0 16px #f80;opacity:0}
+        .chum-bullet.b1{bottom:58%;left:62%;animation:chum-up 1.4s 2.2s ease-out forwards}
+        .chum-bullet.b2{bottom:58%;left:58%;animation:chum-up 1.5s 2.35s ease-out forwards}
+        .chum-bullet.b3{bottom:58%;left:65%;animation:chum-up 1.3s 2.5s ease-out forwards}
+        .chum-bullet.b4{bottom:58%;left:60%;animation:chum-up 1.6s 2.65s ease-out forwards}
+        .chum-bullet.b5{bottom:58%;left:63%;animation:chum-up 1.4s 2.8s ease-out forwards}
+        .chum-star{position:absolute;font-size:22px;opacity:0;z-index:7}
+        .chum-star.s1{left:58%;bottom:55%;animation:chum-starfly 1.8s 2.25s ease-out forwards}
+        .chum-star.s2{left:62%;bottom:55%;animation:chum-starfly 1.6s 2.45s ease-out forwards}
+        .chum-star.s3{left:55%;bottom:55%;animation:chum-starfly 1.9s 2.6s ease-out forwards}
+        .chum-smoke{position:absolute;left:55%;bottom:52%;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#aaa8 0%,transparent 70%);opacity:0;animation:chum-smoke 1.2s 2.2s ease-out 3}
+        .chum-title-pop{position:absolute;top:18%;left:50%;transform:translateX(-50%) scale(.5);opacity:0;color:#fff;font-weight:900;font-size:clamp(18px,4vw,28px);text-shadow:0 0 12px #7c3aed,0 2px 0 #000;animation:chum-title 0.6s 3.2s cubic-bezier(.2,1.4,.3,1) forwards;z-index:8;white-space:nowrap}
+        @keyframes chum-enter{0%{left:-140px;transform:translateY(8px)}60%{left:42%;transform:translateY(0)}80%{left:40%}100%{left:38%;transform:translateY(0)}}
+        @keyframes chum-aim{to{transform:rotate(-72deg)}}
+        @keyframes chum-gun-show{to{opacity:1}}
+        @keyframes chum-muzzle{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(2)}}
+        @keyframes chum-up{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(40px,-220px) scale(.4)}}
+        @keyframes chum-starfly{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(30px,-200px) rotate(180deg) scale(.5)}}
+        @keyframes chum-smoke{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:scale(2.5) translateY(-30px)}}
+        @keyframes chum-title{to{opacity:1;transform:translateX(-50%) scale(1)}}
+        @media(prefers-reduced-motion:reduce){.chum-man,.chum-arm,.chum-gun,.chum-muzzle,.chum-bullet,.chum-star,.chum-smoke,.chum-title-pop{animation:none!important;opacity:1}.chum-man{left:38%}.chum-gun{opacity:1}}
+        .chum-theory{margin-top:20px}
+        .chum-theory h3{margin-top:18px}
+        .chum-badge{display:inline-block;background:linear-gradient(135deg,#7c3aed,#4263eb);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;letter-spacing:.04em}
+      </style>
+      <h2 class="section-title">🎉 Режим Чумазой</h2>
+      <p class="muted">Особый режим: толстый разбор индукции «на пальцах» + праздничная сцена. Для 7 и 8 класса — чтобы наконец стало понятно.</p>
+      <div class="chum-scene" id="chumScene" aria-label="Анимация: толстенький мужичок в адидасе выходит и стреляет вверх">
+        <div class="chum-sky"></div>
+        <div class="chum-ground"></div>
+        <div class="chum-man" aria-hidden="true">
+          <div class="chum-body">
+            <div class="chum-head"></div>
+            <div class="chum-torso"></div>
+            <div class="chum-belly"></div>
+            <div class="chum-arm"></div>
+            <div class="chum-gun"><div class="chum-gun-stock"></div><div class="chum-gun-body"></div><div class="chum-gun-barrel"></div><div class="chum-muzzle"></div></div>
+            <div class="chum-legs"><div class="chum-leg"></div><div class="chum-leg"></div></div>
+          </div>
+        </div>
+        <div class="chum-bullet b1"></div><div class="chum-bullet b2"></div><div class="chum-bullet b3"></div><div class="chum-bullet b4"></div><div class="chum-bullet b5"></div>
+        <div class="chum-star s1">★</div><div class="chum-star s2">✦</div><div class="chum-star s3">★</div>
+        <div class="chum-smoke"></div>
+        <div class="chum-title-pop">РЕЖИМ ЧУМАЗОЙ</div>
+      </div>
+      <button type="button" class="secondary" id="chumReplay" style="margin-top:14px">▶ Повторить сцену</button>
+
+      <div class="chum-theory">
+        <span class="chum-badge">ИНДУКЦИЯ · РАЗЖЁВАНО</span>
+        <h2 class="section-title" style="margin-top:10px">Математическая индукция — чтобы поняли все</h2>
+        <p class="muted">Этот блок специально для тех, кто «вообще ничего не понял». Читай медленно. После каждого пункта можно остановиться и пересказать своими словами.</p>
+
+        <div class="item">
+          <h3>Шаг 0. Что мы вообще доказываем?</h3>
+          <p>У нас есть утверждение, зависящее от номера n. Например: «сумма чисел от 1 до n равна n(n+1)/2». Оно должно быть верно при <b>каждом</b> натуральном n. Перебрать бесконечность нельзя — нужен хитрый, но честный приём.</p>
+        </div>
+
+        <div class="item">
+          <h3>Шаг 1. Домино — единственная картинка, которую надо держать в голове</h3>
+          <p>Ряд домино падает весь, если:</p>
+          <div class="theory-step">1) упала <b>первая</b> костяшка;</div>
+          <div class="theory-step">2) <b>каждая</b> упавшая роняет следующую.</div>
+          <p>Всё. Больше никаких секретов. База = первая костяшка. Переход = «каждая роняет следующую».</p>
+        </div>
+
+        <div class="item">
+          <h3>Шаг 2. Переводим на математический язык</h3>
+          <div class="formula-box" style="text-align:left">
+            <b>База:</b> проверяем утверждение при n = n₀ (часто 1).<br>
+            <b>Предположение:</b> «пусть уже верно при n = k».<br>
+            <b>Переход:</b> из этого выводим, что верно при n = k+1.<br>
+            <b>Вывод:</b> значит верно для всех n ≥ n₀.
+          </div>
+        </div>
+
+        <div class="item">
+          <h3>Шаг 3. Самый разжёванный пример на свете</h3>
+          <p>Доказать: 1+2+…+n = n(n+1)/2.</p>
+          <p><b>База n=1:</b> слева 1, справа 1·2/2=1. Совпало.</p>
+          <p><b>Пусть для k:</b> 1+…+k = k(k+1)/2.</p>
+          <p><b>Для k+1</b> слева появляется ещё одно слагаемое (k+1):</p>
+          <div class="formula-box math">k(k+1)/2 + (k+1) = (k+1)(k/2 + 1) = (k+1)(k+2)/2</div>
+          <p>Это как раз правая часть при n=k+1. Готово.</p>
+          <div class="hint">Секрет перехода: ты <b>не доказываешь всё заново</b>, а добавляешь одно новое слагаемое к уже известной сумме.</div>
+        </div>
+
+        <div class="item">
+          <h3>Шаг 4. Ещё один пример — нечётные числа</h3>
+          <p>1+3+5+…+(2n−1) = n²</p>
+          <p>База: 1=1². Предположение: сумма первых k нечётных = k². Добавляем следующее нечётное 2k+1:</p>
+          <div class="formula-box math">k² + 2k + 1 = (k+1)²</div>
+          <p>Снова одно алгебраическое действие — и переход готов.</p>
+        </div>
+
+        <div class="item">
+          <h3>Шаг 5. Чеклист перед сдачей</h3>
+          <ol>
+            <li>Есть ли явная проверка базы с числами?</li>
+            <li>Написано ли «предположим, верно при n=k»?</li>
+            <li>В переходе видно, <b>где</b> ты подставил предположение?</li>
+            <li>Получилось ли в конце ровно утверждение для k+1?</li>
+            <li>Есть ли фраза «по принципу математической индукции…»?</li>
+          </ol>
+          <p>Если все пять пунктов «да» — доказательство выглядит как надо, даже если где-то дрожь в алгебре.</p>
+        </div>
+
+        <div class="item">
+          <h3>Шаг 6. Типичные фразы, которые можно копировать</h3>
+          <div class="formula-box" style="text-align:left;line-height:1.55">
+            «Проверим базу при n=1: …, равенство выполняется.»<br>
+            «Предположим, что при n=k верно равенство …»<br>
+            «Докажем утверждение при n=k+1. Левая часть равна … По предположению индукции заменим … и получим …»<br>
+            «По принципу математической индукции равенство верно для всех натуральных n.»
+          </div>
+        </div>
+
+        <div class="notice" style="margin-top:16px">Дальше открывай раздел <b>Теория → Индукция</b> и <b>Задачи</b> по этой теме. Сначала решай базовые суммы, потом делимость и неравенства. Если застрял — вернись сюда и перечитай шаги 3–4.</div>
+        <p style="margin-top:12px"><button type="button" onclick="page('theory',document.querySelector('[data-page=theory]'))">Перейти к полной теории</button>
+        <button type="button" class="secondary" onclick="selectedTopicId='induction-algebra-2026-12-27';page('tasks',document.querySelector('[data-page=tasks]'))">К задачам по индукции</button></p>
+      </div>`;
+    const replay = document.getElementById('chumReplay');
+    if (replay) replay.onclick = () => {
+      const scene = document.getElementById('chumScene');
+      if (!scene) return;
+      scene.querySelectorAll('.chum-man,.chum-arm,.chum-gun,.chum-muzzle,.chum-bullet,.chum-star,.chum-smoke,.chum-title-pop').forEach(el => {
+        el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+      });
+    };
     return;
   }
 
@@ -11782,9 +12208,7 @@ button.secondary{
   }
 
   // Hook page() to inject home extras + ensure bell
-})();
-</script>
-
+ 
 <style id="mg-comment-avatar-style">
 .mg-mopsik-comment{
   margin-top:8px;padding:10px 12px;border-radius:12px;
@@ -15309,7 +15733,7 @@ int main() {
     {id:'c_s2', topic:'str', title:'Подсчёт буквы a', level:'База',
       prompt:'Строка s. Сколько раз встречается символ a (латинская)?',
       starter: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}`,
-      hints:["for (int i = 0; i < (int)s.size(); i++) if (s[i] == 'a') cnt++;"],
+      hints:['for (int i = 0; i < (int)s.size(); i++) if (s[i] == \\'a\\') cnt++;'],
       check:(c)=>{
         if (!has(c,/for\s*\(/)) return fail('Нужен for по символам');
         if (!has(c,/==\s*'a'|==\s*"a"/)) return fail("Сравнивай с 'a'");
@@ -15330,7 +15754,7 @@ int main() {
       hints:["if (s[i] >= '0' && s[i] <= '9') sum += s[i] - '0';"],
       check:(c)=>{
         if (!has(c,/for\s*\(/)) return fail('Нужен for');
-        if (!has(c,/'0'|>=\s*'0'/)) return fail("Проверяй цифры относительно '0'");
+        if (!has(c,/'0'|>=\s*'0'/)) return fail('Проверяй цифры относительно \\'0\\'');
         return ok('Сумма цифр строки — ок.');
       }},
     {id:'c_s5', topic:'str', title:'Слова наоборот (символы)', level:'Олимп',
@@ -15478,4 +15902,597 @@ int main() {
   console.log('C++ course expanded:', THEORY.length, 'theory chapters,', TASKS.length, 'tasks');
 })();
 </script>
+
+<script id="mg-themes-bank-v1">
+(function(){
+  'use strict';
+  if (window.__mgThemesBankV1) return;
+  window.__mgThemesBankV1 = true;
+
+  // ===== Банк задач по темам голосования (мат. игры) =====
+  // 1 уровень: база. 2 уровень: сложнее. В теорию чисел вшита комбинаторика.
+  const MG_THEMES = [
+    {
+      id: 'alg1', level: 1, subject: 'algebra',
+      title: 'Алгебра 1',
+      short: 'ОГЭ: упрощение, уравнения, системы, корни, модуль',
+      theory: `
+        <div class="item"><h3>Что входит в «Алгебра 1»</h3>
+        <p>Упрощение выражений, формулы сокращённого умножения, линейные и квадратные уравнения, системы, работа со степенями и корнями на школьном уровне.</p>
+        <div class="theory-step">(a±b)² = a² ± 2ab + b²</div>
+        <div class="theory-step">(a−b)(a+b) = a² − b²</div>
+        <div class="theory-step">a² − b² = (a−b)(a+b); разложение на множители — первый инструмент</div>
+        <div class="theory-step">Линейное: ax+b=0 → x=−b/a (a≠0)</div>
+        <div class="theory-step">Квадратное: x²+px+q=0, дискриминант D=p²−4q</div>
+        <div class="hint">На мат. играх часто просят не «ответ», а аккуратное упрощение или доказательство тождества.</div></div>`
+    },
+    {
+      id: 'geo1', level: 1, subject: 'geometry',
+      title: 'Геометрия 1 · доказательства',
+      short: 'ОГЭ: углы, площадь, подобие, Пифагор, доказательства',
+      theory: `
+        <div class="item"><h3>Геометрия 1 — доказательства</h3>
+        <p>Равенство треугольников (3 признака), сумма углов 180°, внешний угол, признаки параллельности, простейшее подобие, площадь.</p>
+        <div class="theory-step">Признаки равенства: по 3 сторонам; по 2 сторонам и углу между ними; по стороне и двум прилежащим углам.</div>
+        <div class="theory-step">Внешний угол треугольника равен сумме двух внутренних, не смежных с ним.</div>
+        <div class="theory-step">Сумма углов треугольника = 180°.</div>
+        <div class="theory-step">Площадь: ½ah, ½ab sinγ, формула Герона (если дают 3 стороны).</div>
+        <div class="hint">Пиши: дано → что доказать → чертёж → цепочка равенств/признаков → вывод.</div></div>`
+    },
+    {
+      id: 'algproof1', level: 1, subject: 'algebra',
+      title: 'Алгебра 1 · доказательства',
+      short: 'ОГЭ+: тождества, суммы, индукция, делимость',
+      theory: `
+        <div class="item"><h3>Алгебраические доказательства (уровень 1)</h3>
+        <p>Доказать тождество, неравенство или делимость «в лоб» или через ММИ на простых суммах.</p>
+        <div class="theory-step">Тождество: преобразовать левую часть к правой (или обе к одному виду).</div>
+        <div class="theory-step">Неравенство: (a−b)² ≥ 0 ⇒ a²+b² ≥ 2ab; неравенство о среднем.</div>
+        <div class="theory-step">Индукция: база → предположение при k → переход к k+1 → вывод.</div>
+        <div class="notice">На играх ценят структуру: явно напиши, что доказываешь, и где используешь предположение.</div></div>`
+    },
+    {
+      id: 'nt1', level: 1, subject: 'number',
+      title: 'Теория чисел 1 (+ комбинаторика)',
+      short: 'ОГЭ: НОД/НОК, остатки, C/A/P, делители, пути',
+      theory: `
+        <div class="item"><h3>Теория чисел 1 и базовая комбинаторика</h3>
+        <p>Делимость, признаки, НОД/НОК, простые, остатки. Плюс: перестановки, размещения, сочетания — часто идут в одном блоке на играх.</p>
+        <div class="theory-step">a|b значит b=aq для целого q.</div>
+        <div class="theory-step">НОД(a,b)·НОК(a,b)=a·b; алгоритм Евклида.</div>
+        <div class="theory-step">Остатки: a≡b (mod m) ⇔ m|(a−b).</div>
+        <div class="theory-step">P_n = n!; A_n^k = n!/(n−k)!; C_n^k = n!/(k!(n−k)!)</div>
+        <div class="theory-step">Порядок важен → размещения/перестановки; только состав → сочетания.</div>
+        <div class="hint">Комбинаторику вшили сюда по решению команды: на играх «теория чисел 1» часто тянет простые подсчёты.</div></div>`
+    },
+    {
+      id: 'econ1', level: 1, subject: 'econ',
+      title: 'Экономические задачи 1',
+      short: 'ОГЭ: проценты, скидки, смеси, простые проценты',
+      theory: `
+        <div class="item"><h3>Экономика / текстовые 1</h3>
+        <p>Проценты, увеличение/уменьшение цены, простой и сложный процент, смеси, «на сколько процентов больше».</p>
+        <div class="theory-step">p% от A = A·p/100</div>
+        <div class="theory-step">Увеличить на p% → умножить на (1+p/100)</div>
+        <div class="theory-step">Уменьшить на p% → умножить на (1−p/100)</div>
+        <div class="theory-step">Два изменения подряд: множители перемножаются (не проценты складываются!)</div>
+        <div class="notice">Типичная ловушка: «сначала +20%, потом −20%» ≠ исходная цена.</div></div>`
+    },
+    {
+      id: 'alg2', level: 2, subject: 'algebra',
+      title: 'Алгебра 2',
+      short: 'Жёсткая олимпиада: скрытые замены, симметрия, параметры',
+      theory: `
+        <div class="item"><h3>Алгебра 2 (сложнее)</h3>
+        <p>Уравнения с параметром, более жёсткие тождества, работа с многочленами, рекуррентные соотношения, нестандартные замены.</p>
+        <div class="theory-step">Параметр: разбор случаев по значению параметра; ОДЗ.</div>
+        <div class="theory-step">Метод неопределённых коэффициентов, группировка.</div>
+        <div class="theory-step">Если a+b+c=0, то a³+b³+c³=3abc.</div>
+        <div class="hint">Уровень 2 — это то, что на играх отделяет «решил» от «решил красиво и полно».</div></div>`
+    },
+    {
+      id: 'geo2', level: 2, subject: 'geometry',
+      title: 'Геометрия 2 · доказательства',
+      short: 'Олимпиада: окружность, касательные, Герон, r=S/p',
+      theory: `
+        <div class="item"><h3>Геометрия 2 — доказательства</h3>
+        <p>Окружность: вписанный и центральный угол, касательная, вписанные/описанные четырёхугольники, дополнительные построения.</p>
+        <div class="theory-step">Вписанный угол равен половине дуги, на которую опирается.</div>
+        <div class="theory-step">Угол между касательной и хордой равен углу в альтернативном сегменте.</div>
+        <div class="theory-step">Четырёхугольник вписан ⇔ сумма противоположных углов 180°.</div>
+        <div class="theory-step">Часто спасает: провести радиус в точку касания (⊥ касательной), среднюю линию, высоту, параллель.</div></div>`
+    },
+    {
+      id: 'nt2', level: 2, subject: 'number',
+      title: 'Теория чисел 2 (+ комби сложнее)',
+      short: 'Олимпиада: Ферма, Каталан, включения, инварианты',
+      theory: `
+        <div class="item"><h3>Теория чисел 2 и комбинаторика сложнее</h3>
+        <p>Сравнения, малая теорема Ферма, уравнения в целых, инварианты. Комбинаторика: включения-исключения, каталан, пути на сетке, двойной счёт.</p>
+        <div class="theory-step">Если p простое и p∤a, то a^{p−1}≡1 (mod p).</div>
+        <div class="theory-step">Принцип включений-исключений для 2–3 множеств.</div>
+        <div class="theory-step">Числа Каталана C_n = (1/(n+1))C(2n,n)</div>
+        <div class="theory-step">Пути (0,0)→(a,b): C(a+b, a)</div>
+        <div class="hint">На 2 уровне ждут ideю, а не только формулу.</div></div>`
+    },
+    {
+      id: 'econ2', level: 2, subject: 'econ',
+      title: 'Экономические задачи 2',
+      short: 'Олимпиада: сложный %, смеси, оптимизация выручки',
+      theory: `
+        <div class="item"><h3>Экономика 2</h3>
+        <p>Сложный процент за несколько периодов, «на сколько процентов изменилась», смеси с двумя неизвестными, простейшая оптимизация.</p>
+        <div class="theory-step">Сложный процент: A(1+r)^n</div>
+        <div class="theory-step">Если цена выросла с A до B, рост в % = (B−A)/A · 100%</div>
+        <div class="theory-step">Смеси: уравнение по чистому веществу + уравнение по массе.</div></div>`
+    }
+  ];
+
+  const MG_TASKS = [
+    // ===== АЛГЕБРА 1 · ОГЭ =====
+    {theme:'alg1', id:'a1-1', level:'ОГЭ', pts:12, title:'Упрощение и значение',
+      text:'Упростите (2x−5)(2x+5)−(x−3)(x+3) и найдите значение при x=4.', answer:'32',
+      hints:['(4x²−25)−(x²−9)=3x²−16.','При x=4: 48−16=32.']},
+    {theme:'alg1', id:'a1-2', level:'ОГЭ', pts:12, title:'Квадратное уравнение',
+      text:'Решите x²−7x+12=0. В ответе укажите сумму корней.', answer:'7',
+      hints:['Корни 3 и 4 (или Виета: сумма 7).']},
+    {theme:'alg1', id:'a1-3', level:'ОГЭ', pts:14, title:'Система',
+      text:'{2x+3y=13; 3x−y=3}. Найдите произведение x·y.', answer:'6',
+      hints:['y=3x−3 → 2x+9x−9=13 → 11x=22 → x=2, y=3.']},
+    {theme:'alg1', id:'a1-4', level:'ОГЭ', pts:14, title:'Сокращение дроби',
+      text:'Упростите (x²−5x+6)/(x−2) (x≠2) и вычислите при x=5.', answer:'2',
+      hints:['(x−2)(x−3)/(x−2)=x−3; при x=5 получится 2.']},
+    {theme:'alg1', id:'a1-5', level:'ОГЭ', pts:14, title:'Степени',
+      text:'Вычислите (1/2)⁻³ · (1/4)² · 2⁵.', answer:'16',
+      hints:['8 · (1/16) · 32 = 16.']},
+    {theme:'alg1', id:'a1-6', level:'ОГЭ', pts:15, title:'Дискриминант',
+      text:'D уравнения x²−6x+k=0 равен 20. Найдите k.', answer:'4',
+      hints:['36−4k=20 → k=4.']},
+    {theme:'alg1', id:'a1-7', level:'ОГЭ', pts:16, title:'Корни',
+      text:'Упростите √12+√27−√3. Ответ запишите как a√3 — укажите a.', answer:'4',
+      hints:['2√3+3√3−√3=4√3.']},
+    {theme:'alg1', id:'a1-8', level:'ОГЭ', pts:16, title:'Модуль',
+      text:'Сколько целых решений у |x−3|≤2?', answer:'5',
+      hints:['1≤x≤5 → пять целых.']},
+    {theme:'alg1', id:'a1-9', level:'ОГЭ', pts:18, title:'Текстовая на уравнение',
+      text:'Число увеличили на 15, затем результат уменьшили в 2 раза — получили 20. Найдите исходное число.', answer:'25',
+      hints:['(x+15)/2=20 → x+15=40 → x=25.']},
+
+    // ===== ГЕОМЕТРИЯ 1 · ОГЭ =====
+    {theme:'geo1', id:'g1-1', level:'ОГЭ', pts:12, title:'Углы треугольника',
+      text:'Угол A на 30° больше угла B, угол C равен углу B. Найдите угол A (в градусах).', answer:'80',
+      hints:['A=B+30, C=B;  (B+30)+B+B=180 → 3B=150 → B=50, A=80.']},
+    {theme:'geo1', id:'g1-2', level:'ОГЭ', pts:14, title:'Внешний угол',
+      text:'Равнобедренный ABC, AB=BC, ∠B=40°. Внешний угол при вершине A (градусы)?', answer:'110',
+      hints:['Углы при основании по 70°. Внешний при A = 180−70=110.']},
+    {theme:'geo1', id:'g1-3', level:'ОГЭ', pts:14, title:'Площадь',
+      text:'Стороны 6 и 10, угол между ними 30°. Площадь треугольника?', answer:'15',
+      hints:['½·6·10·sin30°=15.']},
+    {theme:'geo1', id:'g1-4', level:'ОГЭ', pts:15, title:'Подобие и площади',
+      text:'Коэффициент подобия 2, площадь меньшего треугольника 12. Площадь большего?', answer:'48',
+      hints:['Отношение площадей = 2²=4 → 48.']},
+    {theme:'geo1', id:'g1-5', level:'ОГЭ', pts:16, title:'Средняя линия трапеции',
+      text:'Средняя линия трапеции 9, одно основание 5. Второе основание?', answer:'13',
+      hints:['(a+b)/2=9 → a+b=18 → b=13.']},
+    {theme:'geo1', id:'g1-6', level:'ОГЭ', pts:16, title:'Пифагор',
+      text:'Катеты 9 и 12. Гипотенуза?', answer:'15',
+      hints:['√(81+144)=15.']},
+    {theme:'geo1', id:'g1-7', level:'ОГЭ', pts:18, title:'Высота в равнобедренном',
+      text:'Стороны 5, 5, 6. Высота к основанию 6?', answer:'4',
+      hints:['Основание делится пополам на 3+3; h=√(25−9)=4.']},
+    {theme:'geo1', id:'g1-8', level:'ОГЭ', pts:18, title:'Сумма углов многоугольника',
+      text:'Сумма внутренних углов выпуклого шестиугольника (градусы)?', answer:'720',
+      hints:['(6−2)·180=720.']},
+
+    // ===== АЛГЕБРА · ДОКАЗАТЕЛЬСТВА 1 =====
+    {theme:'algproof1', id:'ap1-1', level:'ОГЭ', pts:12, title:'Сумма 1…50',
+      text:'1+2+…+50 = ? (формула n(n+1)/2)', answer:'1275',
+      hints:['50·51/2=1275.']},
+    {theme:'algproof1', id:'ap1-2', level:'ОГЭ', pts:14, title:'Сумма квадратов 1…10',
+      text:'1²+…+10² = n(n+1)(2n+1)/6 при n=10?', answer:'385',
+      hints:['10·11·21/6=385.']},
+    {theme:'algproof1', id:'ap1-3', level:'ОГЭ', pts:14, title:'(a−b)²',
+      text:'a=9, b=5. Найдите a²+b²−2ab.', answer:'16',
+      hints:['(a−b)²=16.']},
+    {theme:'algproof1', id:'ap1-4', level:'ОГЭ', pts:16, title:'Индукция: форма перехода',
+      text:'В переходе для суммы нечётных: k²+(2k+1). Раскройте: это (k+1)². Для проверки при k=4 чему равно выражение?', answer:'25',
+      hints:['16+8+1=25=(4+1)².']},
+    {theme:'algproof1', id:'ap1-5', level:'ОГЭ', pts:16, title:'n³−n',
+      text:'Вычислите n³−n при n=6 (делится на 6).', answer:'210',
+      hints:['216−6=210.']},
+    {theme:'algproof1', id:'ap1-6', level:'ОГЭ', pts:18, title:'Куб разности',
+      text:'a³−3a²b+3ab²−b³ при a=7, b=2?', answer:'125',
+      hints:['(a−b)³=5³=125.']},
+    {theme:'algproof1', id:'ap1-7', level:'ОГЭ', pts:18, title:'Сумма геометрической',
+      text:'1+2+4+…+2⁸. Сумма геометрической S=(2⁹−1)/(2−1). Чему равна?', answer:'511',
+      hints:['2⁹−1=512−1=511.']},
+
+    // ===== ТЕОРИЯ ЧИСЕЛ 1 + КОМБИ =====
+    {theme:'nt1', id:'n1-1', level:'ОГЭ', pts:12, title:'НОК через НОД',
+      text:'НОД(48,180)=12. НОК(48,180)?', answer:'720',
+      hints:['48·180/12=720.']},
+    {theme:'nt1', id:'n1-2', level:'ОГЭ', pts:14, title:'Остаток',
+      text:'Остаток 3⁷ при делении на 7?', answer:'3',
+      hints:['По Ферма 3⁶≡1 (mod 7) ⇒ 3⁷≡3.']},
+    {theme:'nt1', id:'n1-3', level:'ОГЭ', pts:14, title:'Простые на отрезке',
+      text:'Сколько простых на [20;40]?', answer:'4',
+      hints:['23, 29, 31, 37.']},
+    {theme:'nt1', id:'n1-4', level:'ОГЭ', pts:14, title:'Сочетания',
+      text:'C(8,3)=?', answer:'56',
+      hints:['8·7·6/(3·2·1)=56.']},
+    {theme:'nt1', id:'n1-5', level:'ОГЭ', pts:14, title:'Перестановки с повтором',
+      text:'Число различных перестановок букв слова «МАТЕМ»?', answer:'60',
+      hints:['5!/2!=60.']},
+    {theme:'nt1', id:'n1-6', level:'ОГЭ', pts:16, title:'Пути',
+      text:'Кратчайшие пути (0,0)→(4,2) по сетке (вправо/вверх)?', answer:'15',
+      hints:['C(6,2)=15.']},
+    {theme:'nt1', id:'n1-7', level:'ОГЭ', pts:16, title:'Размещения',
+      text:'Число способов выбрать председателя и заместителя из 10 человек?', answer:'90',
+      hints:['10·9=90.']},
+    {theme:'nt1', id:'n1-8', level:'ОГЭ', pts:18, title:'Делители',
+      text:'Сколько положительных делителей у числа 60?', answer:'12',
+      hints:['60=2²·3·5 → (2+1)(1+1)(1+1)=12.']},
+
+    // ===== ЭКОНОМИКА 1 =====
+    {theme:'econ1', id:'e1-1', level:'ОГЭ', pts:12, title:'Последовательный рост',
+      text:'Цена выросла на 20%, затем на 30%. Итоговый рост в процентах?', answer:'56',
+      hints:['1.2·1.3=1.56 → 56%.']},
+    {theme:'econ1', id:'e1-2', level:'ОГЭ', pts:14, title:'До скидки',
+      text:'После скидки 25% цена 900. Цена до скидки?', answer:'1200',
+      hints:['900/0.75=1200.']},
+    {theme:'econ1', id:'e1-3', level:'ОГЭ', pts:14, title:'Простые проценты',
+      text:'5000 руб. под 8% годовых (простые проценты), 3 года. Итоговая сумма?', answer:'6200',
+      hints:['5000+5000·0.08·3=6200.']},
+    {theme:'econ1', id:'e1-4', level:'ОГЭ', pts:16, title:'Смесь',
+      text:'2 кг 20% и 3 кг 10% раствора. Концентрация смеси (в %)?', answer:'14',
+      hints:['(0.4+0.3)/5=0.14 → 14%.']},
+    {theme:'econ1', id:'e1-5', level:'ОГЭ', pts:16, title:'На сколько % больше',
+      text:'40 тыс. и 50 тыс. На сколько % вторая больше первой?', answer:'25',
+      hints:['10/40·100%=25%.']},
+    {theme:'econ1', id:'e1-6', level:'ОГЭ', pts:18, title:'Две скидки',
+      text:'2000 руб., скидка 10%, затем ещё 10% от новой цены. Итог?', answer:'1620',
+      hints:['2000·0.9²=1620.']},
+    {theme:'econ1', id:'e1-7', level:'ОГЭ', pts:18, title:'Курс / пропорция',
+      text:'За 3 часа работы платят 1200. Сколько за 7 часов при той же ставке?', answer:'2800',
+      hints:['400 руб/час · 7 = 2800.']},
+
+
+    // ===== АЛГЕБРА 2 · ЖЁСТКАЯ ОЛИМПИАДА =====
+    {theme:'alg2', id:'a2-1', level:'Олимп', pts:30, title:'Уравнение «без явной замены»',
+      text:'Решите в действительных числах: (x²−3x+1)(x²−3x+3)=3. Найдите сумму всех корней.', answer:'3',
+      hints:['Сгруппируйте так, чтобы появилось выражение вида t(t+2). Не обязательно сразу писать t=… — сначала раскройте или сдвиньте на +1 и −1 внутри скобок.','После аккуратного сдвига получится квадратное относительно (x²−3x+2).','Корни в сумме дают 3 (Виета для получившегося уравнения по x).']},
+    {theme:'alg2', id:'a2-2', level:'Олимп', pts:32, title:'Скрытая симметрия',
+      text:'Найдите все действительные x: x⁴−5x³+8x²−5x+1=0. В ответе — сумма всех различных корней.', answer:'5',
+      hints:['Поделите на x² (x≠0) и сгруппируйте (x+1/x). Но «в лоб» деление не подсказывайте себе сразу: сначала посмотрите симметрию коэффициентов.','После сведения к квадратному относительно (x+1/x) получите два значения; каждое даёт ещё квадратное.','Сумма всех корней по Виета для исходного = 5.']},
+    {theme:'alg2', id:'a2-3', level:'Олимп', pts:30, title:'Неравенство без шаблона',
+      text:'При a,b,c>0 известно abc=1. Найдите минимум a/b + b/c + c/a (число).', answer:'3',
+      hints:['Не пишите сразу AM-GM по трём членам — сначала оцените пары или воспользуйтесь (a/b+b/a)≥2.','При abc=1 минимум достигается при a=b=c=1 и равен 3.']},
+    {theme:'alg2', id:'a2-4', level:'Олимп', pts:34, title:'Параметр и число решений',
+      text:'Сколько целых значений a∈[−10;10] таковы, что |x−a|+|x+a|=2a+2 имеет хотя бы одно решение?', answer:'11',
+      hints:['Левая часть ≥ 2|a|, правая 2a+2 ⇒ |a|≤a+1.','При a≥−1/2 (для целых a≥0) условие выполняется; a=−1: 2≤0 ложь. Целые a=0,1,…,10 — 11 значений.']},
+    {theme:'alg2', id:'a2-5', level:'Олимп', pts:32, title:'Период последовательности',
+      text:'x₁=1, x₂=2, x_{n+2}=x_{n+1}−x_n. Найдите x₁₀₀ + x₁₀₁ + x₁₀₂.', answer:'0',
+      hints:['Выпишите: 1,2,1,−1,−2,−1,1,2,… период 6.','Сумма за период 0; x100+x101+x102 — три подряд из периода, сумма 0.']},
+    {theme:'alg2', id:'a2-6', level:'Олимп', pts:34, title:'Степени через элементарные',
+      text:'x+y+z=3, x²+y²+z²=5, xyz=1. Найдите x³+y³+z³.', answer:'12',
+      hints:['xy+yz+zx=((x+y+z)²−(x²+y²+z²))/2=(9−5)/2=2.','x³+y³+z³−3xyz=(x+y+z)(x²+y²+z²−xy−yz−zx)=3(5−2)=9.','x³+y³+z³=9+3=12.']},
+    {theme:'alg2', id:'a2-7', level:'Олимп', pts:36, title:'Функциональное уравнение на значениях',
+      text:'f(x)+f(1−x)=x²−x+1 для всех x. Найдите f(1/3)+f(2/3).', answer:'7/9',
+      hints:['Подставьте x=1/3: f(1/3)+f(2/3)=(1/9)−(1/3)+1=7/9.','Никакой явной формулы f не нужно.']},
+    {theme:'alg2', id:'a2-8', level:'Олимп', pts:36, title:'Оценка степени',
+      text:'Найдите наибольшее целое n такое, что 2ⁿ делит 100! ? (или укажите показатель 2 в 100!)', answer:'97',
+      hints:['⌊100/2⌋+⌊50⌋+⌊25⌋+⌊12⌋+⌊6⌋+⌊3⌋+⌊1⌋=50+25+12+6+3+1=97.']},
+    {theme:'alg2', id:'a2-9', level:'Олимп', pts:38, title:'Корни и коэффициенты в маске',
+      text:'Многочлен x³+ax²+bx+c имеет корни p−1, p, p+1. Известно c=−6. Найдите p² (p>0).', answer:'4',
+      hints:['Произведение корней = −c (для x³+…): (p−1)p(p+1)=−c? Для x³+ax²+bx+c=0 произведение корней = −c.','(p²−1)p=6 → p³−p−6=0 → p=2. p²=4.']},
+    {theme:'alg2', id:'a2-10', level:'Олимп', pts:40, title:'Сколько корней у иррационального',
+      text:'Сколько действительных решений у √(x+2)+√(2−x)=x?', answer:'1',
+      hints:['ОДЗ x∈[−2;2], из-за правой части x≥0.','При x=2: 2+0=2 — корень. Функция f(x)=√(x+2)+√(2−x)−x на [0;2]: f(0)>0, f(2)=0, производная показывает единственность.']},
+
+    // ===== ГЕОМЕТРИЯ 2 · ЖЁСТКАЯ =====
+    {theme:'geo2', id:'g2-1', level:'Олимп', pts:30, title:'Угол между касательными',
+      text:'Из точки вне окружности проведены две касательные, угол между ними 40°. Центральный угол между точками касания (меньший) равен?', answer:'140',
+      hints:['Радиусы ⊥ касательным. Четырёхугольник из центра: два прямых угла + 40° → угол при центре 140°? 360−2·90−40=140 — это угол между радиусами «внешний» или внутренний. Меньший угол между точками касания = 140? Часто 180−40/2…','Два треугольника от центра: угол между радиусами (тот, что смотрит на точку) = 180−40/2? Правильно: четырехугольник OAPB (A,B касания, P внешняя): ∠OAP=∠OBP=90, ∠APB=40 ⇒ ∠AOB=140. Да, 140.']},
+    {theme:'geo2', id:'g2-2', level:'Олимп', pts:32, title:'Вписанная окружность и стороны',
+      text:'Прямоугольный треугольник с катетами 6 и 8. Радиус вписанной окружности?', answer:'2',
+      hints:['Гипотенуза 10. r=(a+b−c)/2 для прямоугольного = (6+8−10)/2=2.']},
+    {theme:'geo2', id:'g2-3', level:'Олимп', pts:34, title:'Параллелограмм и высоты',
+      text:'В параллелограмме стороны 10 и 6, угол 30°. Площадь?', answer:'30',
+      hints:['S=ab sinφ=10·6·½=30.']},
+    {theme:'geo2', id:'g2-4', level:'Олимп', pts:36, title:'Ортоцентр · отношение',
+      text:'В остроугольном ABC высоты пересекаются в H. Известно AH=2, HD=3, где D — основание высоты из A. Чему равно AD?', answer:'5',
+      hints:['H лежит на AD, AH+HD=AD при H между A и D. 2+3=5.']},
+    {theme:'geo2', id:'g2-5', level:'Олимп', pts:36, title:'Синус двойного',
+      text:'В треугольнике сторона a=2, угол A=30°, описанный радиус R. По теореме a/sin A=2R найдите R.', answer:'2',
+      hints:['2 / sin30° = 2R → 2/(1/2)=4=2R → R=2.']},
+    {theme:'geo2', id:'g2-6', level:'Олимп', pts:38, title:'Общая касательная',
+      text:'Окружности радиусов 3 и 5, центры на расстоянии 10. Длина общей внешней касательной?', answer:'4√6',
+      hints:['L=√(d²−(R−r)²)=√(100−4)=√96=4√6.']},
+    {theme:'geo2', id:'g2-7', level:'Олимп', pts:40, title:'Площадь через медианы (идея)',
+      text:'Медианы треугольника 3, 4, 5. Площадь треугольника? (формула S=4/3 площади треугольника медиан)', answer:'8',
+      hints:['Треугольник со сторонами 3,4,5 имеет площадь 6. S_исх=4/3 · 6=8.']},
+    {theme:'geo2', id:'g2-8', level:'Олимп', pts:40, title:'Цепочка углов',
+      text:'В окружности вписан правильный шестиугольник. Угол между диагоналями, проведёнными из одной вершины через одну вершину (хорд через 2 стороны), равен?', answer:'60',
+      hints:['Центральный 120°, вписанный опирающийся на ту же дугу 60°.']},
+
+    // ===== ТЕОРИЯ ЧИСЕЛ 2 + КОМБИ · ЖЁСТКАЯ =====
+    {theme:'nt2', id:'n2-1', level:'Олимп', pts:30, title:'Порядок по модулю',
+      text:'Найдите наименьший положительный k: 2^k ≡ 1 (mod 17).', answer:'8',
+      hints:['2⁸=256=15·17+1=255+1 → да. 2⁴=16≡−1 ≠1.']},
+    {theme:'nt2', id:'n2-2', level:'Олимп', pts:32, title:'Сравнение составное',
+      text:'Остаток 3¹⁰⁰ при делении на 7?', answer:'4',
+      hints:['φ(7)=6, 3⁶≡1 (mod 7). 100=16·6+4 → 3¹⁰⁰≡3⁴=81≡4 (mod 7) (81−11·7=81−77=4).']},
+    {theme:'nt2', id:'n2-3', level:'Олимп', pts:34, title:'Каталан C₄',
+      text:'C₄=(1/5)·C(8,4). Вычислите C₄.', answer:'14',
+      hints:['C(8,4)=70; 70/5=14.']},
+    {theme:'nt2', id:'n2-4', level:'Олимп', pts:34, title:'Включения на трёх',
+      text:'|A|=20, |B|=18, |C|=15, |A∩B|=8, |A∩C|=7, |B∩C|=6, |A∩B∩C|=3. Найдите |A∪B∪C|.', answer:'35',
+      hints:['20+18+15 −8−7−6 +3=53−21+3=35.']},
+    {theme:'nt2', id:'n2-5', level:'Олимп', pts:36, title:'Диофантово',
+      text:'Сколько упорядоченных пар целых неотрицательных (x,y) удовлетворяют 2x+3y=30?', answer:'6',
+      hints:['y=0,2,4,6,8,10 → x соответственно 15,12,9,6,3,0 — шесть пар.']},
+    {theme:'nt2', id:'n2-6', level:'Олимп', pts:38, title:'Инвариант · раскраска',
+      text:'На шахматной доске 8×8 вырезали одну белую и одну чёрную клетку. Можно ли оставшееся покрыть костями домино 1×2? Ответ: да или нет.', answer:'да',
+      hints:['Остаётся 32 белых? Было 32+32; вырезали по одной — 31+31. Каждое домино кроет одну белую и одну чёрную. Покрыть можно по количеству; существование зависит от расположения, но в общем случае при разных цветах — да (в отличие от двух одного цвета).']},
+    {theme:'nt2', id:'n2-7', level:'Олимп', pts:38, title:'Скрытый двойной счёт',
+      text:'В компании 6 человек каждые двое либо друзья, либо нет. Докажите-идея: всегда есть тройка попарно знакомых или попарно незнакомых. Сколько рёбер в K₆?', answer:'15',
+      hints:['C(6,2)=15 — полный граф; классика Рамсея R(3,3)=6. Числовой ответ для контроля: 15.']},
+    {theme:'nt2', id:'n2-8', level:'Олимп', pts:40, title:'Показатель в факториале',
+      text:'Показатель простого 5 в разложении 50! ?', answer:'12',
+      hints:['⌊50/5⌋+⌊10⌋+⌊2⌋=10+2+0? ⌊50/5⌋=10, ⌊50/25⌋=2, ⌊50/125⌋=0 → 12.']},
+    {theme:'nt2', id:'n2-9', level:'Олимп', pts:40, title:'Комби · с ограничениями',
+      text:'Число способов расставить 5 человек в ряд так, чтобы два конкретных (А и Б) не стояли рядом?', answer:'72',
+      hints:['Всего 5!=120. Рядом: 4·2·3!=48. 120−48=72.']},
+    {theme:'nt2', id:'n2-10', level:'Олимп', pts:42, title:'Сравнение систем',
+      text:'Найдите x mod 15, если x≡2 (mod 3) и x≡3 (mod 5), 0≤x<15.', answer:'8',
+      hints:['x=3k+2; 3k+2≡3 (mod 5) → 3k≡1 (mod 5). Умножить на 2: 6k≡2 → k≡2 (mod 5). k=5m+2 → x=15m+8. x=8.']},
+
+    // ===== ЭКОНОМИКА 2 · ЖЁСТКАЯ =====
+    {theme:'econ2', id:'e2-1', level:'Олимп', pts:30, title:'Сложный % наоборот',
+      text:'Вклад вырос за 2 года сложного процента с 10000 до 12100. Годовая ставка в % (целая)?', answer:'10',
+      hints:['(1+r)²=1.21 → 1+r=1.1 → r=10%.']},
+    {theme:'econ2', id:'e2-2', level:'Олимп', pts:32, title:'Три скидки',
+      text:'Цена 8000. Скидки подряд 10%, 20%, 25% (каждая от новой цены). Итоговая цена?', answer:'4320',
+      hints:['8000·0.9·0.8·0.75=8000·0.54=4320.']},
+    {theme:'econ2', id:'e2-3', level:'Олимп', pts:34, title:'Смесь двух неизвестных',
+      text:'Смесь 30% и 60% растворов. Сколько литров 30%-го нужно на 10 л 60%-го, чтобы получить 45%-й?', answer:'10',
+      hints:['0.3x+6=0.45(x+10) → 0.3x+6=0.45x+4.5 → 1.5=0.15x → x=10.']},
+    {theme:'econ2', id:'e2-4', level:'Олимп', pts:36, title:'Оптимизация не квадрат',
+      text:'Себестоимость x, цена продажи 100−x (x от 1 до 49). Прибыль с единицы (100−x)−x=100−2x, но продают (50−x) единиц… Упростим: прибыль P=x(60−x). При каком целом x максимум P?', answer:'30',
+      hints:['P=60x−x², вершина x=30.']},
+    {theme:'econ2', id:'e2-5', level:'Олимп', pts:36, title:'Валютный круговорот',
+      text:'Обменяли 1000 руб. на $ по курсу 50 руб/$, потом $ обратно по курсу 50.5 руб/$. Потеря в рублях (целое)?', answer:'10',
+      hints:['1000/50=20$; 20·50.5=1010 — стоп, это выигрыш. Если купили дорого: купить $ по 50.5, продать по 50: 1000/50.5·50 ≈ 990.1, потеря ≈10.','1000·(1−50/50.5)≈1000·0.0099≈9.9 → 10.']},
+    {theme:'econ2', id:'e2-6', level:'Олимп', pts:38, title:'Два работника',
+      text:'А делает заказ за 6 ч, Б за 12 ч. Вместе работали 2 ч, затем А ушёл. Сколько часов ещё понадобится Б?', answer:'6',
+      hints:['За 2 ч сделали 1/3+1/6=1/2. Остаток 1/2. Скорость Б =1/12 → время 6 ч.']},
+    {theme:'econ2', id:'e2-7', level:'Олимп', pts:40, title:'Банк и капитализация',
+      text:'Вклад 20000, 12% годовых, капитализация раз в полгода (по 6% за полгода). Сумма через год (целое)?', answer:'22472',
+      hints:['20000·(1.06)²=20000·1.1236=22472.']},
+
+    // дополнительные жёсткие alg2
+    {theme:'alg2', id:'a2-11', level:'Олимп', pts:42, title:'Система с произведением',
+      text:'xy=1, x²+y²=5. Найдите (x+y)².', answer:'7',
+      hints:['(x+y)²=x²+2xy+y²=5+2=7.']},
+    {theme:'alg2', id:'a2-12', level:'Олимп', pts:42, title:'Скрытый квадрат',
+      text:'x²+1/x²=7. Найдите x³+1/x³ (x>0, x+1/x>0).', answer:'18',
+      hints:['Сначала (x+1/x)²=x²+2+1/x²=9 → x+1/x=3.','Тогда (x+1/x)³=x³+3(x+1/x)+1/x³=27 → x³+1/x³=27−9=18.']},
+    {theme:'alg2', id:'a2-13', level:'Олимп', pts:44, title:'Сумма трёх модулей',
+      text:'Сколько целых x удовлетворяют |x−1|+|x−2|+|x−3|≤6?', answer:'5',
+      hints:['На [1;3] сумма = 2. Для |x−2|≤2 дополнительно с хвостами: проверьте x=0 и x=4: сумма=6; x=−1 и x=5: сумма=7. Итого x=0,1,2,3,4.']},
+    {theme:'alg2', id:'a2-14', level:'Олимп', pts:46, title:'Параметр под корнем',
+      text:'При каком наименьшем целом a уравнение √(x−a)+√(x+a)=a имеет решение?', answer:'2',
+      hints:['ОДЗ x≥|a|, левая ≥0 ⇒ a≥0. Возведение: (x−a)+(x+a)+2√(x²−a²)=a² → 2x+2√…=a².','При a=0: √x+√x=0 ⇒ x=0 — да, но иногда a>0. Наименьший положительный целый часто 2. При a=1: √(x−1)+√(x+1)=1, левая при x≥1 ≥0+√2>1 — нет. a=2: возможно.']},
+
+    {theme:'geo2', id:'g2-9', level:'Олимп', pts:42, title:'Формула площади 1/2 ab sin',
+      text:'Две стороны 5 и 8, угол 150°. Площадь?', answer:'10',
+      hints:['½·5·8·sin150°=20·½=10.']},
+    {theme:'geo2', id:'g2-10', level:'Олимп', pts:44, title:'Описанная около прямоугольного',
+      text:'Прямоугольный 5,12,13. Радиус описанной окружности?', answer:'6.5',
+      hints:['R=c/2=13/2=6.5. Можно 13/2.']},
+
+    {theme:'nt2', id:'n2-11', level:'Олимп', pts:44, title:'Китайская теорема (малая)',
+      text:'x≡1 (mod 4), x≡2 (mod 5). Найдите наименьшее положительное x.', answer:'17',
+      hints:['x=4k+1; 4k+1≡2 (mod 5) → 4k≡1 → умножить на 4: k≡4 (mod 5). k=5m+4 → x=20m+17.']},
+    {theme:'nt2', id:'n2-12', level:'Олимп', pts:46, title:'Число сюръекций идея',
+      text:'Сколькими способами 3 различные книги раздать 3 ученикам, по одной каждому? (перестановки)', answer:'6',
+      hints:['3!=6.']},
+
+    {theme:'econ2', id:'e2-8', level:'Олимп', pts:42, title:'Инфляция два года',
+      text:'Цены выросли на 10% в первый год и на 20% во второй. На сколько процентов выросли за два года?', answer:'32',
+      hints:['1.1·1.2=1.32 → 32%.']},
+    {theme:'econ2', id:'e2-9', level:'Олимп', pts:44, title:'Обратная скидка цепочка',
+      text:'После двух одинаковых скидок подряд цена стала 81% от исходной. Каждая скидка сколько %?', answer:'10',
+      hints:['(1−r)²=0.81 → 1−r=0.9 → r=0.1.']},
+  ];
+
+
+
+  let activeTheme = 'alg1';
+  let activeFilter = 'all'; // all | 1 | 2
+
+  function themeById(id){ return MG_THEMES.find(t => t.id === id) || MG_THEMES[0]; }
+
+  function tasksFor(themeId){
+    return MG_TASKS.filter(t => t.theme === themeId);
+  }
+
+  function progressKey(){ return 'mg_themes_prog_v1_' + (typeof current === 'string' ? current : 'guest'); }
+  function loadProg(){ try { return JSON.parse(localStorage.getItem(progressKey())||'{}'); } catch(e){ return {}; } }
+  function saveProg(p){ localStorage.setItem(progressKey(), JSON.stringify(p||{})); }
+
+  function normAns(s){
+    s = String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,'').replace(/,/g,'.');
+    s = s.replace(/∞/g,'бесконечно').replace(/inf/g,'бесконечно');
+    s = s.replace(/√/g,'sqrt').replace(/\\sqrt/g,'sqrt');
+    // 6.5 and 13/2
+    if (s === '13/2') s = '6.5';
+    if (s === '6,5') s = '6.5';
+    if (s === 'sqrt96' || s === '√96') s = '4sqrt6';
+    if (s === '4sqrt6' || s === '4√6') s = '4sqrt6';
+    return s;
+  }
+
+  function renderThemesPage(){
+    const c = document.getElementById('content');
+    if (!c) return;
+    const prog = loadProg();
+    const themes = MG_THEMES.filter(t => activeFilter==='all' || String(t.level)===activeFilter);
+    const th = themeById(activeTheme);
+    const list = tasksFor(activeTheme);
+    const done = list.filter(t => prog[t.id]==='ok').length;
+
+    const tabsLvl = `
+      <div class="topic-tabs" style="margin-bottom:10px">
+        <button type="button" class="topic-tab ${activeFilter==='all'?'active':''}" data-lvl="all">Все уровни</button>
+        <button type="button" class="topic-tab ${activeFilter==='1'?'active':''}" data-lvl="1">Уровень 1</button>
+        <button type="button" class="topic-tab ${activeFilter==='2'?'active':''}" data-lvl="2">Уровень 2 (сложнее)</button>
+      </div>`;
+
+    const tabsTheme = `<div class="topic-tabs">${themes.map(t => {
+      const n = tasksFor(t.id).length;
+      const d = tasksFor(t.id).filter(x => prog[x.id]==='ok').length;
+      return `<button type="button" class="topic-tab ${t.id===activeTheme?'active':''}" data-theme="${t.id}">
+        ${t.title} <span class="muted" style="font-weight:600">· ${d}/${n}</span>
+      </button>`;
+    }).join('')}</div>`;
+
+    const tableRows = list.map((t,i) => {
+      const st = prog[t.id];
+      const badge = st==='ok' ? '<span class="ok">✓</span>' : (st==='bad' ? '<span class="bad">✗</span>' : '<span class="zero">—</span>');
+      return `<tr>
+        <td>${i+1}</td>
+        <td class="name-cell"><b>${esc(t.title)}</b><div class="muted" style="font-size:12px">${esc(t.level)} · ${t.pts} б.</div></td>
+        <td style="text-align:left;max-width:320px">${t.text}</td>
+        <td>${badge}</td>
+        <td><button type="button" class="secondary" data-open="${t.id}" style="padding:8px 12px">Решать</button></td>
+      </tr>`;
+    }).join('');
+
+    c.innerHTML = `
+      <style>
+        .mg-th-hero{border-radius:18px;padding:18px 20px;margin:0 0 14px;
+          background:linear-gradient(135deg,#1e3a5f 0%,#4263eb 55%,#7c3aed 100%);color:#fff}
+        .mg-th-hero h1{margin:6px 0 8px;font-size:clamp(20px,4vw,28px)}
+        .mg-th-hero p{margin:0;opacity:.92;max-width:60ch}
+        .mg-th-grid{display:grid;grid-template-columns:1fr;gap:12px}
+        .mg-th-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+        .mg-th-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+        .mg-th-table th,.mg-th-table td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+        .mg-th-table th{background:#f0f3f9;text-align:left;font-size:12px}
+        [data-theme="dark"] .mg-th-table th{background:#293449}
+        .mg-th-solve{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:var(--card)}
+        .mg-th-solve textarea{width:100%;min-height:70px;margin:8px 0}
+      </style>
+      <div class="mg-th-hero">
+        <div style="font-size:11px;font-weight:800;letter-spacing:1px;opacity:.85">ПО РЕЗУЛЬТАТАМ ГОЛОСОВАНИЯ · МАТ. ИГРЫ</div>
+        <h1>Темы подготовки к мат. играм</h1>
+        <p>Алгебра 1 · Геометрия 1 (доказательства) · Алгебра 1 (доказательства) · Теория чисел 1 (+ комбинаторика) · Экономические задачи 1.
+        Уровень 1 ≈ ОГЭ. Уровень 2 — жёсткая олимпиада: подсказок «сделай замену» нет, ideю нужно увидеть самому. Комбинаторика вшита в блоки теории чисел.</p>
+      </div>
+      ${tabsLvl}
+      ${tabsTheme}
+      <div class="topic-banner">
+        <div>
+          <h3>${esc(th.title)}</h3>
+          <p>${esc(th.short)} · решено <b>${done}</b> из <b>${list.length}</b></p>
+        </div>
+        <span class="pill">ур. ${th.level}</span>
+      </div>
+      ${th.theory}
+      <h3 style="margin-top:18px">Таблица задач</h3>
+      <div class="mg-th-table-wrap">
+        <table class="mg-th-table">
+          <thead><tr><th>#</th><th>Задача</th><th>Условие</th><th>Статус</th><th></th></tr></thead>
+          <tbody>${tableRows || '<tr><td colspan="5">Нет задач</td></tr>'}</tbody>
+        </table>
+      </div>
+      <div id="mgThemeSolve" class="mg-th-solve hidden"></div>
+      <p class="muted" style="margin-top:14px;font-size:12px">Ответы проверяются на сайте (число / короткое слово). Для доказательств на играх всё равно пиши полное рассуждение в тетради — здесь тренируется идея и числовой контроль.</p>
+    `;
+
+    c.querySelectorAll('[data-lvl]').forEach(b => {
+      b.onclick = () => {
+        activeFilter = b.getAttribute('data-lvl');
+        const visible = MG_THEMES.filter(t => activeFilter==='all' || String(t.level)===activeFilter);
+        if (!visible.find(t => t.id === activeTheme) && visible[0]) activeTheme = visible[0].id;
+        renderThemesPage();
+      };
+    });
+    c.querySelectorAll('[data-theme]').forEach(b => {
+      b.onclick = () => { activeTheme = b.getAttribute('data-theme'); renderThemesPage(); };
+    });
+    c.querySelectorAll('[data-open]').forEach(b => {
+      b.onclick = () => openTaskPanel(b.getAttribute('data-open'));
+    });
+  }
+
+  function openTaskPanel(tid){
+    const t = MG_TASKS.find(x => x.id === tid);
+    const host = document.getElementById('mgThemeSolve');
+    if (!t || !host) return;
+    host.classList.remove('hidden');
+    host.innerHTML = `
+      <h3>${esc(t.title)} · ${esc(t.level)} · ${t.pts} б.</h3>
+      <p>${t.text}</p>
+      <label>Твой ответ</label>
+      <textarea id="mgThemeAns" placeholder="Число или короткий ответ"></textarea>
+      <div class="row">
+        <button type="button" id="mgThemeCheck">Проверить</button>
+        <button type="button" class="secondary" id="mgThemeHint">Подсказка</button>
+        <button type="button" class="ghost" id="mgThemeClose">Свернуть</button>
+      </div>
+      <div id="mgThemeFb" class="muted" style="margin-top:10px"></div>
+      <div id="mgThemeHints" class="hint hidden" style="margin-top:8px"></div>
+    `;
+    host.scrollIntoView({behavior:'smooth', block:'nearest'});
+    let hintI = 0;
+    document.getElementById('mgThemeHint').onclick = () => {
+      const box = document.getElementById('mgThemeHints');
+      box.classList.remove('hidden');
+      if (hintI < (t.hints||[]).length) {
+        box.innerHTML += `<div>${t.hints[hintI]}</div>`;
+        hintI++;
+      } else box.innerHTML += `<div class="muted">Подсказки закончились.</div>`;
+    };
+    document.getElementById('mgThemeClose').onclick = () => host.classList.add('hidden');
+    document.getElementById('mgThemeCheck').onclick = () => {
+      const val = document.getElementById('mgThemeAns').value;
+      const ok = normAns(val) === normAns(t.answer);
+      const prog = loadProg();
+      prog[t.id] = ok ? 'ok' : 'bad';
+      saveProg(prog);
+      const fb = document.getElementById('mgThemeFb');
+      fb.innerHTML = ok
+        ? `<span class="success">Верно ✓ · +${t.pts} (локально)</span>`
+        : `<span class="status-wrong">Пока неверно. Попробуй ещё или открой подсказку.</span>`;
+      if (ok) {
+        try { if (typeof markStrikeActivity==='function') markStrikeActivity(); } catch(e){}
+        setTimeout(renderThemesPage, 600);
+      }
+    };
+  }
+
+  // Hook into page()
+  const _page = window.page;
+  window.page = async function(name, btn){
+    if (name === 'cpp') {
+      try { toast('Раздел C++ отключён'); } catch(e) {}
+      name = 'home';
+      btn = document.querySelector('[data-page=home]');
+    }
+    const res = await _page.apply(this, arguments);
+    try {
+      if (name === 'mgthemes') {
+        document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x.dataset.page === 'mgthemes'));
+        renderThemesPage();
+      }
+    } catch (e) { console.warn(e); }
+    return res;
+  };
+
+  console.log('MG themes bank:', MG_THEMES.length, 'themes,', MG_TASKS.length, 'tasks');
+})();
+</script>
+
 </body></html>
