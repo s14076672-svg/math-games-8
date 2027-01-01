@@ -731,6 +731,77 @@ function saveTeamsStore(st) {
   localStorage.setItem('math_teams_v2', JSON.stringify(st));
 }
 
+/** Сид: команда Тубленуса (8.1) — Макс Ябл, Мопсик, Амиев Амиевич, Тубленус */
+const TUBLENUS_TEAM_SEED = Object.freeze({
+  classGroup: '8.1',
+  teamName: 'Тубленус',
+  members: [
+    { login: 'Tublenus', displayName: 'Тубленус' },
+    { login: 'MaksimYabl', displayName: 'Макс Ябл' },
+    { login: 'Mopsik', displayName: 'Мопсик' },
+    { login: 'Amiev_amievich', displayName: 'Амиев Амиевич' }
+  ]
+});
+function ensureTublenusTeamSeed() {
+  const flag = 'math_team_seed_tublenus_v1';
+  try {
+    // всегда поддерживаем состав команды актуально (можно вызывать многократно)
+  } catch (e) {}
+  const st = getTeamsStore();
+  const cg = TUBLENUS_TEAM_SEED.classGroup;
+  const name = TUBLENUS_TEAM_SEED.teamName;
+  if (!st[cg]) st[cg] = {};
+  const prev = st[cg][name] || { members: [], createdBy: 'Tublenus', createdAt: new Date().toISOString() };
+  const byLogin = new Map();
+  for (const m of (prev.members || [])) {
+    if (m && m.login) byLogin.set(m.login, m);
+  }
+  const now = new Date().toISOString();
+  for (const m of TUBLENUS_TEAM_SEED.members) {
+    const old = byLogin.get(m.login) || {};
+    byLogin.set(m.login, {
+      ...old,
+      login: m.login,
+      displayName: m.displayName,
+      joinedAt: old.joinedAt || now,
+      removed: false
+    });
+  }
+  st[cg][name] = {
+    name,
+    createdBy: prev.createdBy || 'Tublenus',
+    createdAt: prev.createdAt || now,
+    members: [...byLogin.values()]
+  };
+  saveTeamsStore(st);
+
+  // профили участников → та же команда и класс
+  for (const m of TUBLENUS_TEAM_SEED.members) {
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem('math_profile2_' + m.login) || 'null'); } catch (e) { p = null; }
+    const meta = (typeof USER_META !== 'undefined' && USER_META[m.login]) ? USER_META[m.login] : {};
+    const profile = {
+      ...(p || {}),
+      login: m.login,
+      displayName: (p && p.displayName) || m.displayName,
+      grade: (p && p.grade) || meta.grade || 8,
+      classGroup: (p && p.classGroup) || meta.class_group || cg,
+      team: name,
+      teamBucket: cg,
+      otherSchool: !!(p && p.otherSchool)
+    };
+    try { localStorage.setItem('math_profile2_' + m.login, JSON.stringify(profile)); } catch (e) {}
+    try {
+      const map = JSON.parse(localStorage.getItem('math_profiles') || '{}');
+      map[m.login] = { ...(map[m.login] || {}), displayName: profile.displayName, team: name, classGroup: profile.classGroup };
+      localStorage.setItem('math_profiles', JSON.stringify(map));
+    } catch (e) {}
+  }
+  try { localStorage.setItem(flag, '1'); } catch (e) {}
+  return st[cg][name];
+}
+try { ensureTublenusTeamSeed(); } catch (e) { console.warn('tublenus team seed', e); }
+
 /** Rebuild team.members from every saved profile (fixes "0 участников" when people joined on other sessions/devices locally). */
 function rebuildTeamsFromProfiles() {
   const st = getTeamsStore();
@@ -1267,6 +1338,7 @@ function enterApp(profile) {
     }
     current = profile.login;
     try { if (typeof ensureAdminStrikeSeed === 'function') ensureAdminStrikeSeed(current); } catch (e) {}
+    try { if (typeof ensureTublenusTeamSeed === 'function') ensureTublenusTeamSeed(); } catch (e) {}
     try { saveSession(profile.login); } catch (e) { console.warn(e); }
     if (profile.grade === 7) selectedTopicId = 'induction-algebra-2026-12-27';
     else if (!selectedTopicId || String(selectedTopicId).startsWith('g7-')) selectedTopicId = 'induction-algebra-2026-12-27';
